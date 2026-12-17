@@ -1,0 +1,28 @@
+- name: Getting started
+  href: getting-started.md
+- name: Text and fonts
+  href: text-and-fonts.md
+- name: Images
+  href: images.md
+- name: Barcodes and 2D codes
+  href: barcodes.md
+- name: The layout engine
+  href: layout.md
+- name: "XSL-FO: XML and a stylesheet to PDF"
+  href: xsl-fo.md
+- name: "HTML: templates to PDF"
+  href: html.md
+- name: Opening, editing and merging
+  href: editing.md
+- name: Text extraction
+  href: text-extraction.md
+- name: Annotations and flattening
+  href: annotations.md
+- name: Redaction
+  href: redaction.md
+- name: Forms, signatures and encryption
+  href: forms-and-signatures.md
+- name: PDF/A and PDF/UA
+  href: standards.md
+- name: From .NET Framework
+  href: net-framework.md

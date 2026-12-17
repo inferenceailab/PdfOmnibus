@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- PdfWorker: the program a .NET Framework application starts to make PDFs. LegacyApp, in a folder
+       inside this one, is such an application and a project of its own; DirectApp, next to it, references PdfOmnibus
+       instead. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>PdfWorker</AssemblyName>
+    <RootNamespace>PdfWorker</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);LegacyApp/**;DirectApp/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PdfOmnibus.Fo\PdfOmnibus.Fo.csproj" />
+    <ProjectReference Include="..\..\src\PdfOmnibus.Html\PdfOmnibus.Html.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="example-request.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

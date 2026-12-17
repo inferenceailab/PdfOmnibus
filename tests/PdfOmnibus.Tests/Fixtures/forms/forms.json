@@ -1,0 +1,170 @@
+{
+ "reportlab.pdf": {
+  "name": {
+   "type": "/Tx",
+   "flags": 0,
+   "value": "",
+   "options": []
+  },
+  "comments": {
+   "type": "/Tx",
+   "flags": 4096,
+   "value": "First line",
+   "options": []
+  },
+  "pin": {
+   "type": "/Tx",
+   "flags": 8192,
+   "value": "",
+   "options": []
+  },
+  "code": {
+   "type": "/Tx",
+   "flags": 16777216,
+   "value": "",
+   "options": []
+  },
+  "agree": {
+   "type": "/Btn",
+   "flags": 2,
+   "value": "/Off",
+   "options": [
+    "/Off",
+    "/Yes"
+   ]
+  },
+  "colour": {
+   "type": "/Btn",
+   "flags": 49154,
+   "value": "/green",
+   "options": [
+    "/red",
+    "/green",
+    "/blue"
+   ]
+  },
+  "country": {
+   "type": "/Ch",
+   "flags": 131072,
+   "value": "NL",
+   "options": [
+    [
+     "BE",
+     "Belgium"
+    ],
+    [
+     "NL",
+     "Netherlands"
+    ],
+    [
+     "MA",
+     "Morocco"
+    ]
+   ]
+  },
+  "city": {
+   "type": "/Ch",
+   "flags": 393216,
+   "value": "Rabat",
+   "options": [
+    "Brussels",
+    "Rabat"
+   ]
+  },
+  "fruit": {
+   "type": "/Ch",
+   "flags": 2097152,
+   "value": "Banana",
+   "options": [
+    "Apple",
+    "Banana",
+    "Cherry",
+    "Date"
+   ]
+  }
+ },
+ "nested.pdf": {
+  "comments": {
+   "type": "/Tx",
+   "flags": 4096,
+   "value": "First line",
+   "options": []
+  },
+  "pin": {
+   "type": "/Tx",
+   "flags": 8192,
+   "value": "",
+   "options": []
+  },
+  "code": {
+   "type": "/Tx",
+   "flags": 16777216,
+   "value": "",
+   "options": []
+  },
+  "agree": {
+   "type": "/Btn",
+   "flags": 2,
+   "value": "/Off",
+   "options": [
+    "/Off",
+    "/Yes"
+   ]
+  },
+  "colour": {
+   "type": "/Btn",
+   "flags": 49154,
+   "value": "/green",
+   "options": [
+    "/red",
+    "/green",
+    "/blue"
+   ]
+  },
+  "country": {
+   "type": "/Ch",
+   "flags": 131072,
+   "value": "NL",
+   "options": [
+    [
+     "BE",
+     "Belgium"
+    ],
+    [
+     "NL",
+     "Netherlands"
+    ],
+    [
+     "MA",
+     "Morocco"
+    ]
+   ]
+  },
+  "fruit": {
+   "type": "/Ch",
+   "flags": 2097152,
+   "value": "Banana",
+   "options": [
+    "Apple",
+    "Banana",
+    "Cherry",
+    "Date"
+   ]
+  },
+  "address.street": {
+   "type": "/Tx",
+   "flags": 0,
+   "value": "",
+   "options": []
+  },
+  "address.city": {
+   "type": "/Ch",
+   "flags": 393216,
+   "value": "Rabat",
+   "options": [
+    "Brussels",
+    "Rabat"
+   ]
+  }
+ }
+}

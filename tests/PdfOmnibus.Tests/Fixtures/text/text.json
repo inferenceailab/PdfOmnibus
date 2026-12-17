@@ -1,0 +1,36 @@
+{
+ "producers/chromium.pdf": [
+  "Reading real ﬁles\nA small document for testing how PdfLib reads PDF ﬁles from other producers: a heading,\na paragraph with a link, a table, an image and a second page.\nProducer Text\nCafé Ωμεγα\n",
+  "Second page."
+ ],
+ "producers/ghostscript.pdf": [
+  "Reading real \u000bles\nA small document for testing how PdfLib reads PDF \u0019les from other producers: a \nheading, a paragraph with a link, a table, an image and a second page.\nProducer Text\nCafé Ωμεγα",
+  "Second page."
+ ],
+ "producers/libreoffice.pdf": [
+  "Reading real files\nA small document for testing how PdfLib reads PDF files from other producers: a \nheading, a paragraph with a link, a table, an image and a second page.\nProducer Text\nCafé Ωμεγα\n",
+  "Second page."
+ ],
+ "producers/qpdf-objstm.pdf": [
+  "Reading real ﬁles\nA small document for testing how PdfLib reads PDF ﬁles from other producers: a heading,\na paragraph with a link, a table, an image and a second page.\nProducer Text\nCafé Ωμεγα\n",
+  "Second page."
+ ],
+ "producers/word.pdf": [
+  "Reading real files \nA small document for testing how PdfLib reads PDF files from other producers: a heading, a \nparagraph with a link, a table, an image and a second page. \nProducer Text \nCafé Ωμεγα \n \n",
+  "Second page. "
+ ],
+ "encrypted/r6-aes-256.pdf": [
+  "Reading real ﬁles\nA small document for testing how PdfLib reads PDF ﬁles from other producers: a heading,\na paragraph with a link, a table, an image and a second page.\nProducer Text\nCafé Ωμεγα\n",
+  "Second page."
+ ],
+ "text/encodings.pdf": [
+  "Café – 5 € naïve",
+  "Straße € oﬁce ﬂy Łod",
+  "Grün • “quoted”",
+  "αβγ π",
+  "✓✔",
+  "Hef\u0004\u0004\u0004ffie",
+  "中文",
+  "ABC"
+ ]
+}

@@ -1,0 +1,89 @@
+[
+ {
+  "file": "incremental.pdf",
+  "pages": 3,
+  "title": "Second update",
+  "inUse": {
+   "1": [
+    990,
+    0
+   ],
+   "2": [
+    626,
+    0
+   ],
+   "3": [
+    133,
+    0
+   ],
+   "4": [
+    182,
+    0
+   ],
+   "5": [
+    276,
+    0
+   ],
+   "6": [
+    697,
+    0
+   ]
+  },
+  "qpdfWarnings": [
+   "reported number of objects (8) is not one plus the highest object number (6)"
+  ],
+  "sections": 3
+ },
+ {
+  "file": "hybrid.pdf",
+  "pages": 1,
+  "title": "Hidden from old readers",
+  "inUse": {
+   "1": [
+    15,
+    0
+   ],
+   "2": [
+    64,
+    0
+   ],
+   "3": [
+    121,
+    0
+   ],
+   "4": [
+    192,
+    0
+   ]
+  },
+  "qpdfWarnings": [
+   "reported number of objects (6) is not one plus the highest object number (4)"
+  ],
+  "sections": 2
+ },
+ {
+  "file": "odd-table.pdf",
+  "pages": 1,
+  "title": "Generation two",
+  "inUse": {
+   "1": [
+    15,
+    0
+   ],
+   "2": [
+    64,
+    0
+   ],
+   "3": [
+    121,
+    0
+   ],
+   "4": [
+    192,
+    2
+   ]
+  },
+  "qpdfWarnings": [],
+  "sections": 1
+ }
+]

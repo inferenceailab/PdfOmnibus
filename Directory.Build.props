@@ -1,0 +1,30 @@
+<Project>
+
+  <!-- What the NuGet packages say about themselves. Only the libraries under src/ are packed: they set
+       IsPackable; tests, samples and tools stay unpacked. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <Version>2.0.0</Version>
+    <Authors>Hicham Chfiri</Authors>
+    <Copyright>Copyright (c) 2026 Hicham Chfiri</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/inferenceailab/PdfOmnibus</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/inferenceailab/PdfOmnibus.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>pdf;pdf-generation;pdf-parsing;text-extraction;pdf-forms;digital-signatures;pdfa;pdfua;layout</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageReleaseNotes>What changed in each version: https://github.com/inferenceailab/PdfOmnibus/blob/main/CHANGELOG.md</PackageReleaseNotes>
+  </PropertyGroup>
+
+  <!-- Reproducible packages: the same source gives the same bytes; CI builds map paths to the repository, and Source
+       Link (part of the SDK) points debuggers at the commit's sources on GitHub. -->
+  <PropertyGroup>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+</Project>

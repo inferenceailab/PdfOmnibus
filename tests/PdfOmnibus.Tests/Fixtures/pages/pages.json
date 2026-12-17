@@ -1,0 +1,195 @@
+{
+ "pages/page-tree.pdf": {
+  "pages": 6,
+  "sizes": [
+   [
+    420.0,
+    595.0,
+    90
+   ],
+   [
+    200.0,
+    300.0,
+    0
+   ],
+   [
+    500.0,
+    700.0,
+    90
+   ],
+   [
+    612.0,
+    792.0,
+    270
+   ],
+   [
+    612.0,
+    792.0,
+    270
+   ],
+   [
+    612.0,
+    792.0,
+    180
+   ]
+  ],
+  "labels": [
+   "i",
+   "ii",
+   "A-1",
+   "A-2",
+   "C",
+   "D"
+  ],
+  "title": "Inherited and indirect",
+  "layout": "TwoColumnLeft",
+  "outline": [
+   "First",
+   "Second"
+  ]
+ },
+ "producers/chromium.pdf": {
+  "pages": 2,
+  "sizes": [
+   [
+    612.0,
+    792.0,
+    0
+   ],
+   [
+    612.0,
+    792.0,
+    0
+   ]
+  ],
+  "labels": [
+   "1",
+   "2"
+  ],
+  "title": "PdfLib parser fixture",
+  "layout": null,
+  "outline": []
+ },
+ "producers/ghostscript.pdf": {
+  "pages": 2,
+  "sizes": [
+   [
+    595.3,
+    841.89,
+    0
+   ],
+   [
+    595.3,
+    841.89,
+    0
+   ]
+  ],
+  "labels": [
+   "1",
+   "2"
+  ],
+  "title": "PdfLib parser fixture",
+  "layout": null,
+  "outline": []
+ },
+ "producers/libreoffice.pdf": {
+  "pages": 2,
+  "sizes": [
+   [
+    595.303937007874,
+    841.889763779528,
+    0
+   ],
+   [
+    595.303937007874,
+    841.889763779528,
+    0
+   ]
+  ],
+  "labels": [
+   "1",
+   "2"
+  ],
+  "title": "PdfLib parser fixture",
+  "layout": null,
+  "outline": []
+ },
+ "producers/qpdf-objstm.pdf": {
+  "pages": 2,
+  "sizes": [
+   [
+    612.0,
+    792.0,
+    0
+   ],
+   [
+    612.0,
+    792.0,
+    0
+   ]
+  ],
+  "labels": [
+   "1",
+   "2"
+  ],
+  "title": "PdfLib parser fixture",
+  "layout": null,
+  "outline": []
+ },
+ "producers/word.pdf": {
+  "pages": 2,
+  "sizes": [
+   [
+    595.2,
+    841.8,
+    0
+   ],
+   [
+    595.2,
+    841.8,
+    0
+   ]
+  ],
+  "labels": [
+   "1",
+   "2"
+  ],
+  "title": "PdfLib parser fixture",
+  "layout": null,
+  "outline": [
+   "Reading real files"
+  ]
+ },
+ "xref/hybrid.pdf": {
+  "pages": 1,
+  "sizes": [
+   [
+    400.0,
+    500.0,
+    0
+   ]
+  ],
+  "labels": [
+   "1"
+  ],
+  "title": "Hidden from old readers",
+  "layout": null,
+  "outline": []
+ },
+ "xref/odd-table.pdf": {
+  "pages": 1,
+  "sizes": [
+   [
+    400.0,
+    500.0,
+    0
+   ]
+  ],
+  "labels": [
+   "1"
+  ],
+  "title": "Generation two",
+  "layout": null,
+  "outline": []
+ }
+}

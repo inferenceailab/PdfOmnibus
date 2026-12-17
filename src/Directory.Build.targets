@@ -1,0 +1,23 @@
+<Project>
+
+  <PropertyGroup>
+    <ParentBuildTargets>$([MSBuild]::GetPathOfFileAbove('Directory.Build.targets', '$(MSBuildThisFileDirectory)../'))</ParentBuildTargets>
+  </PropertyGroup>
+  <Import Project="$(ParentBuildTargets)" Condition="'$(ParentBuildTargets)' != ''" />
+
+  <!-- netstandard2.0 has no nullable annotations, so its build would warn where .NET 10's knows better: the .NET 10
+       build checks nulls, and the netstandard2.0 one keeps the annotations for its callers. Here, after
+       the projects, as they turn nullable checking on themselves. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <Nullable>annotations</Nullable>
+  </PropertyGroup>
+
+  <!-- PdfOmnibus's internals, its shims among them, are visible to the other libraries in the netstandard2.0 build.
+       Its RuntimeHelpers shim, which gives PdfOmnibus array ranges, then stands next to the framework's: the others use
+       the framework's (CS1685), so they slice arrays without ranges. And their members may hide PdfOmnibus's internal
+       ones, which the .NET 10 build can't see (CS0108). -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'netstandard2.0' and '$(MSBuildProjectName)' != 'PdfOmnibus'">
+    <NoWarn>$(NoWarn);CS1685;CS0108</NoWarn>
+  </PropertyGroup>
+
+</Project>

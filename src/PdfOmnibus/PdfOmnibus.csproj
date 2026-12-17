@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>PdfOmnibus</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>PdfOmnibus</PackageId>
+    <Description>A PDF library written from ISO 32000: create and lay out documents, open and edit existing files, extract text, fill and create forms, sign and verify signatures, encrypt, and write PDF/A and PDF/UA. No native dependencies.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- In the package: its README, and the notices of the data embedded below. -->
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PdfOmnibus.Tests" />
+    <InternalsVisibleTo Include="CorpusCheck" />
+  </ItemGroup>
+
+  <!-- netstandard2.0: the shims, for this build only, and the other libraries see them. The .NET 10 build
+       keeps them to PdfOmnibus's public API. -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <InternalsVisibleTo Include="PdfOmnibus.Fo" />
+    <InternalsVisibleTo Include="PdfOmnibus.Html" />
+    <InternalsVisibleTo Include="PdfOmnibus.Shaping.HarfBuzz" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'netstandard2.0'">
+    <Compile Remove="Polyfills\**" />
+  </ItemGroup>
+
+  <!-- Adobe's Core 14 font metrics, unmodified, with the notice that must travel with them. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Fonts\Afm\*" LogicalName="PdfOmnibus.Fonts.Afm.%(Filename)%(Extension)" />
+    <!-- Unicode → glyph names for Symbol and ZapfDingbats, from the Adobe Glyph List (license in the file). -->
+    <EmbeddedResource Include="Fonts\SymbolicGlyphNames.txt" LogicalName="PdfOmnibus.Fonts.SymbolicGlyphNames.txt" />
+    <!-- Glyph names → Unicode, for reading text: the whole Adobe Glyph List and Zapf Dingbats' names (license in the file). -->
+    <EmbeddedResource Include="Reading\GlyphList.txt" LogicalName="PdfOmnibus.Reading.GlyphList.txt" />
+    <!-- Unicode line break data (UAX #14), generated from the Unicode Character Database (license in the file). -->
+    <EmbeddedResource Include="Text\LineBreakData.txt" LogicalName="PdfOmnibus.Text.LineBreakData.txt" />
+    <!-- Unicode bidi data (UAX #9), generated from the Unicode Character Database (license in the file). -->
+    <EmbeddedResource Include="Text\BidiData.txt" LogicalName="PdfOmnibus.Text.BidiData.txt" />
+    <!-- The sRGB ICC profile of PDF/A's output intent: Compact-ICC-Profiles by Clinton Ingram, CC0 (public domain). -->
+    <EmbeddedResource Include="Color\sRGB-v2-magic.icc" LogicalName="PdfOmnibus.Color.sRGB-v2-magic.icc" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Quarterly report</title><link rel="stylesheet" href="fonts.css">
+<style>
+  @page { size: A4; margin: 25mm 22mm;
+    @top-left { content: "Quarterly report, Q3 2026"; font-size: 8pt; color: #555 }
+    @top-right { content: string(section); font-size: 8pt; color: #555 }
+    @bottom-center { content: counter(page); font-size: 8pt } }
+  @page :first { @top-left { content: none } @top-right { content: none } }
+  body { font-size: 10.5pt; line-height: 1.45; color: #111 }
+  .cover { text-align: center; padding-top: 60mm; break-after: page }
+  .cover h1 { font-size: 26pt; margin: 0 0 8pt } .cover p { color: #555; margin: 0 }
+  h2 { string-set: section content(text); font-size: 15pt; color: #1d4e89; margin: 18pt 0 6pt; break-after: avoid }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt }
+  p { margin: 0 0 7pt; text-align: justify }
+  table { width: 100%; border-collapse: collapse; margin: 8pt 0 10pt; font-size: 9.5pt }
+  th { text-align: left; border-bottom: 1pt solid #333; padding: 3pt 4pt } td { padding: 3pt 4pt; border-bottom: 0.5pt solid #ddd }
+  .num { text-align: right } .callout { border: 1pt solid #1d4e89; padding: 6pt 9pt; margin: 10pt 0; background: #f3f6fa }
+  ol li, ul li { margin-bottom: 3pt }
+</style></head>
+<body>
+  <div class="cover"><h1>Quarterly report</h1><p>Third quarter 2026</p><p>Prepared for the board</p></div>
+  <h2>Summary</h2>
+  <p>Revenue rose in the third quarter for the fourth quarter running, carried by the services business, while costs
+  stayed within the plan agreed at the start of the year. This report sets out the figures, the reasons behind them
+  and the steps proposed for the coming quarter.</p>
+  <div class="callout"><b>In short:</b> revenue up 6.2% on the quarter before, operating margin 18.4%, cash steady.</div>
+  <p>The figures for the year so far are in the <a href="https://example.org/annual-report">annual report</a>, which
+  this report follows.</p>
+  <h2>Figures</h2>
+  <h3>Revenue by line</h3>
+  <table><thead><tr><th>Line</th><th class="num">Q2</th><th class="num">Q3</th><th class="num">Change</th></tr></thead>
+    <tr><td>Products</td><td class="num">1,240</td><td class="num">1,268</td><td class="num">+2.3%</td></tr>
+    <tr><td>Services</td><td class="num">860</td><td class="num">962</td><td class="num">+11.9%</td></tr>
+    <tr><td>Licences</td><td class="num">310</td><td class="num">329</td><td class="num">+6.1%</td></tr>
+    <tr><td><b>Total</b></td><td class="num"><b>2,410</b></td><td class="num"><b>2,559</b></td><td class="num"><b>+6.2%</b></td></tr></table>
+  <p>Services grew fastest: three large contracts started in July, and the maintenance renewals in September came in
+  above the plan. Products grew slowly, as the market did; licences grew with the number of seats sold.</p>
+  <h3>Costs</h3>
+  <p>Costs rose by 4.1%, less than revenue: the new support team joined in August, and the move to the new office
+  finished in the quarter, as planned. Travel stayed below the budget.</p>
+  <h2>Risks</h2>
+  <ol><li>Two of the large service contracts end in the second quarter of next year.</li>
+    <li>Prices for hardware components may rise if supply stays tight.</li>
+    <li>Hiring for the support team is slower than planned in two regions.</li></ol>
+  <h2>Next quarter</h2>
+  <ul><li>Renew the two large service contracts early.</li><li>Agree component prices for the first half of next year.</li>
+    <li>Open the second support office.</li></ul>
+  <p>The board is asked to note the report and to approve the plan for the fourth quarter set out above.</p>
+</body></html>

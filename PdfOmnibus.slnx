@@ -1,0 +1,49 @@
+<Solution>
+  <Folder Name="/docs/">
+    <Project Path="docs/snippets/Snippets.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Accessible/Accessible.csproj" />
+    <Project Path="samples/CreateForm/CreateForm.csproj" />
+    <Project Path="samples/Document/Document.csproj" />
+    <Project Path="samples/Annotations/Annotations.csproj" />
+    <Project Path="samples/Barcodes/Barcodes.csproj" />
+    <Project Path="samples/EInvoice/EInvoice.csproj" />
+    <Project Path="samples/Edit/Edit.csproj" />
+    <Project Path="samples/ExtractText/ExtractText.csproj" />
+    <Project Path="samples/FillForm/FillForm.csproj" />
+    <Project Path="samples/Fonts/Fonts.csproj" />
+    <Project Path="samples/HelloWorld/HelloWorld.csproj" />
+    <Project Path="samples/Html/Html.csproj" />
+    <Project Path="samples/Images/Images.csproj" />
+    <Project Path="samples/Invoice/Invoice.csproj" />
+    <Project Path="samples/Layout/Layout.csproj" />
+    <Project Path="samples/Merge/Merge.csproj" />
+    <Project Path="samples/NetFramework/NetFramework.csproj" />
+    <Project Path="samples/NetFramework/LegacyApp/LegacyApp.csproj" />
+    <Project Path="samples/NetFramework/DirectApp/DirectApp.csproj" />
+    <Project Path="samples/Redaction/Redaction.csproj" />
+    <Project Path="samples/Report/Report.csproj" />
+    <Project Path="samples/Shapes/Shapes.csproj" />
+    <Project Path="samples/Shaping/Shaping.csproj" />
+    <Project Path="samples/Sign/Sign.csproj" />
+    <Project Path="samples/TextLayout/TextLayout.csproj" />
+    <Project Path="samples/Watermark/Watermark.csproj" />
+    <Project Path="samples/XslFo/XslFo.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/PdfOmnibus/PdfOmnibus.csproj" />
+    <Project Path="src/PdfOmnibus.Fo/PdfOmnibus.Fo.csproj" />
+    <Project Path="src/PdfOmnibus.Html/PdfOmnibus.Html.csproj" />
+    <Project Path="src/PdfOmnibus.Shaping.HarfBuzz/PdfOmnibus.Shaping.HarfBuzz.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PdfOmnibus.NetStandard.Tests/PdfOmnibus.NetStandard.Tests.csproj" />
+    <Project Path="tests/PdfOmnibus.Tests/PdfOmnibus.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/corpus/CorpusCheck/CorpusCheck.csproj" />
+    <Project Path="tools/fo-compare/FoRender/FoRender.csproj" />
+    <Project Path="tools/html-compare/HtmlRender/HtmlRender.csproj" />
+  </Folder>
+</Solution>

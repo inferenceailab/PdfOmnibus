@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The libraries' netstandard2.0 build, through their public API only: on .NET Framework 4.8 where
+       Windows runs the tests, and on .NET 10 everywhere, so CI runs that build's own code too: the shims, the CMS
+       writer, the RFC 3161 classes, the chain check. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(OS)' == 'Windows_NT'">net10.0;net48</TargetFrameworks>
+    <LangVersion>14</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="JunitXml.TestLogger" Version="8.1.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <Using Remove="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PdfOmnibus\PdfOmnibus.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="..\..\src\PdfOmnibus.Fo\PdfOmnibus.Fo.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="..\..\src\PdfOmnibus.Html\PdfOmnibus.Html.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="..\..\src\PdfOmnibus.Shaping.HarfBuzz\PdfOmnibus.Shaping.HarfBuzz.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+  </ItemGroup>
+
+  <!-- PdfOmnibus.Tests' files: the encrypted fixtures and the files they were made from, images, and fonts. -->
+  <ItemGroup>
+    <None Include="..\PdfOmnibus.Tests\Fixtures\encrypted\*" Link="Fixtures\encrypted\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\PdfOmnibus.Tests\Fixtures\producers\chromium.pdf;..\PdfOmnibus.Tests\Fixtures\producers\word.pdf" Link="Fixtures\producers\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\PdfOmnibus.Tests\Fixtures\pngsuite\basi0g16.png;..\PdfOmnibus.Tests\Fixtures\pngsuite\basn2c08.png;..\PdfOmnibus.Tests\Fixtures\pngsuite\basn6a08.png;..\PdfOmnibus.Tests\Fixtures\pngsuite\basn3p04.png" Link="Fixtures\images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\PdfOmnibus.Tests\Fixtures\jpeg\rgb.jpg;..\PdfOmnibus.Tests\Fixtures\jpeg\gray.jpg" Link="Fixtures\images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\samples\Document\assets\liberation\*.ttf" Link="Fixtures\fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\samples\Shaping\assets\NotoSansArabic-Regular.ttf" Link="Fixtures\fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,19 @@
+{
+  "documents": [
+    {
+      "kind": "html",
+      "text": "<!DOCTYPE html><html><head><title>Delivery note</title><style>@page { size: A5; margin: 15mm } body { font-family: sans-serif; font-size: 10pt } td { padding: 2pt 12pt 2pt 0 }</style></head><body><h1>Delivery note</h1><p>No. 2026-117 for Example Trading Ltd.</p><table><tr><td>Paper, A4, 500 sheets</td><td>4</td></tr><tr><td>Toner, black</td><td>1</td></tr></table></body></html>",
+      "output": "worker-note.pdf"
+    },
+    {
+      "kind": "fo",
+      "text": "<fo:root xmlns:fo='http://www.w3.org/1999/XSL/Format'><fo:layout-master-set><fo:simple-page-master master-name='a4' page-width='210mm' page-height='297mm' margin='25mm'><fo:region-body/></fo:simple-page-master></fo:layout-master-set><fo:page-sequence master-reference='a4'><fo:flow flow-name='xsl-region-body'><fo:block font-size='16pt' font-weight='bold' space-after='12pt'>Order confirmation</fo:block><fo:block>Thank you for order No. 2026-117. It leaves our warehouse on Monday.</fo:block></fo:flow></fo:page-sequence></fo:root>",
+      "output": "worker-letter.pdf"
+    },
+    {
+      "kind": "merge",
+      "inputs": [ "worker-note.pdf", "worker-letter.pdf" ],
+      "output": "worker-both.pdf"
+    }
+  ]
+}

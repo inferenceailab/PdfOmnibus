@@ -1,0 +1,4 @@
+/* Noto Sans from the test fixtures (SIL OFL 1.1), so WeasyPrint and PdfOmnibus draw the same glyphs. */
+@font-face { font-family: Doc; src: url(../../../tests/PdfOmnibus.Tests/Fixtures/fonts/noto/NotoSans-Regular.ttf) }
+@font-face { font-family: Doc; font-weight: bold; src: url(../../../tests/PdfOmnibus.Tests/Fixtures/fonts/noto/NotoSans-Bold.ttf) }
+html { font-family: Doc }

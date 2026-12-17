@@ -1,0 +1,26 @@
+# Store text with LF in the repo and check it out with LF everywhere, whatever core.autocrlf says.
+* text=auto eol=lf
+
+# Windows scripts need CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files: never convert or diff as text. PDFs mix text and binary data,
+# and a changed byte would break their xref offsets.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ttf binary
+*.otf binary
+*.ttc binary
+*.icc binary
+*.snk binary
+*.gz binary
+
+# Adobe's Core 14 AFM files and their notice must stay byte-for-byte unmodified (see MustRead.html).
+src/PdfOmnibus/Fonts/Afm/* -text
+
+# html5lib-tests: carriage returns and NULs in them are test data, kept byte for byte.
+tests/PdfOmnibus.Tests/Fixtures/html5lib/** -text

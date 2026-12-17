@@ -1,0 +1,26 @@
+{
+ "pypdf.pdf": [
+  {
+   "name": "notes.txt",
+   "data": "Notes attached by pypdf.\n"
+  },
+  {
+   "name": "Übersicht.csv",
+   "data": "Spalte;Wert\nä;1\n"
+  }
+ ],
+ "deep.pdf": [
+  {
+   "name": "a.txt",
+   "data": "First"
+  },
+  {
+   "name": "b.txt",
+   "data": "Second"
+  },
+  {
+   "name": "outside.dat",
+   "data": null
+  }
+ ]
+}

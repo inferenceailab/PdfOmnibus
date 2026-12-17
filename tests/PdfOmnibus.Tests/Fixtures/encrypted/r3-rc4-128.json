@@ -1,0 +1,856 @@
+{
+ "from": "producers/chromium.pdf",
+ "user": "user",
+ "owner": "owner",
+ "P": -4,
+ "encryption": [
+  "R = 3",
+  "P = -4",
+  "User password = user",
+  "Supplied password is owner password",
+  "extract for accessibility: allowed",
+  "extract for any purpose: allowed",
+  "print low resolution: allowed",
+  "print high resolution: allowed",
+  "modify document assembly: allowed",
+  "modify forms: allowed",
+  "modify annotations: allowed",
+  "modify other: allowed",
+  "modify anything: allowed"
+ ],
+ "pages": 2,
+ "streams": {
+  "11": "e2327a2239699c2b863b1432a3490e4ed4e89ca8139e9aa8619f5003764e61ad",
+  "15": "ebfc84a93893d1ad3cdcdac07ce2796f874193cca91ff66eea8b804b2043dcf7",
+  "16": "382a338449cde475270c1f875a52653d0693aa312364b088bdcd1a59d22902b1",
+  "27": "e76dc5c00483001594d13e28cd5f8132fe62fa212d62347f9e5eb983cf53a466",
+  "29": "70ee7c452fb6a098da09f0b7a9e2fe3bbbf5c213abb029ebc3c10f46217c2e66",
+  "30": "d9f822e8083f2f4d1c91e887454be5f75e8c7144b2853408f361e3c4a7a6b36d",
+  "49": "e33cb5f8d47eb17008c8418a3adf8516d6fab988600d310267022e2d14b6a731",
+  "50": "61a3d1af8fd25bdd5292b235d1995e77dd96f52adf969ecea31f8781c4fc51a9"
+ },
+ "objects": {
+  "obj:1 0 R": {
+   "value": {
+    "/Lang": "u:en",
+    "/MarkInfo": {
+     "/Marked": true,
+     "/Type": "/MarkInfo"
+    },
+    "/Pages": "3 0 R",
+    "/StructTreeRoot": "4 0 R",
+    "/Type": "/Catalog",
+    "/ViewerPreferences": {
+     "/DisplayDocTitle": true,
+     "/Type": "/ViewerPreferences"
+    }
+   }
+  },
+  "obj:2 0 R": {
+   "value": {
+    "/CreationDate": "u:D:20261130144144+00'00'",
+    "/Creator": "u:Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "/ModDate": "u:D:20261130144144+00'00'",
+    "/Producer": "u:Skia/PDF m156",
+    "/Title": "u:PdfLib parser fixture"
+   }
+  },
+  "obj:3 0 R": {
+   "value": {
+    "/Count": 2,
+    "/Kids": [
+     "5 0 R",
+     "6 0 R"
+    ],
+    "/Type": "/Pages"
+   }
+  },
+  "obj:4 0 R": {
+   "value": {
+    "/IDTree": "7 0 R",
+    "/K": "8 0 R",
+    "/ParentTree": "9 0 R",
+    "/ParentTreeNextKey": 3,
+    "/Type": "/StructTreeRoot"
+   }
+  },
+  "obj:5 0 R": {
+   "value": {
+    "/Annots": [
+     "10 0 R"
+    ],
+    "/Contents": "11 0 R",
+    "/MediaBox": [
+     0,
+     0,
+     612,
+     792
+    ],
+    "/Parent": "3 0 R",
+    "/Resources": {
+     "/ExtGState": {
+      "/G3": "12 0 R"
+     },
+     "/Font": {
+      "/F4": "13 0 R",
+      "/F5": "14 0 R"
+     },
+     "/ProcSet": [
+      "/PDF",
+      "/Text",
+      "/ImageB",
+      "/ImageC",
+      "/ImageI"
+     ],
+     "/XObject": {
+      "/X6": "15 0 R"
+     }
+    },
+    "/StructParents": 0,
+    "/Tabs": "/S",
+    "/Type": "/Page"
+   }
+  },
+  "obj:6 0 R": {
+   "value": {
+    "/Contents": "16 0 R",
+    "/MediaBox": [
+     0,
+     0,
+     612,
+     792
+    ],
+    "/Parent": "3 0 R",
+    "/Resources": {
+     "/ExtGState": {
+      "/G3": "12 0 R"
+     },
+     "/Font": {
+      "/F5": "14 0 R"
+     },
+     "/ProcSet": [
+      "/PDF",
+      "/Text",
+      "/ImageB",
+      "/ImageC",
+      "/ImageI"
+     ]
+    },
+    "/StructParents": 2,
+    "/Tabs": "/S",
+    "/Type": "/Page"
+   }
+  },
+  "obj:7 0 R": {
+   "value": {
+    "/Kids": [
+     "17 0 R"
+    ]
+   }
+  },
+  "obj:8 0 R": {
+   "value": {
+    "/K": [
+     "18 0 R",
+     "19 0 R",
+     "20 0 R",
+     "21 0 R",
+     "22 0 R"
+    ],
+    "/Lang": "u:en",
+    "/P": "4 0 R",
+    "/S": "/Document",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:9 0 R": {
+   "value": {
+    "/Nums": [
+     0,
+     "23 0 R",
+     1,
+     "24 0 R",
+     2,
+     "25 0 R"
+    ],
+    "/Type": "/ParentTree"
+   }
+  },
+  "obj:10 0 R": {
+   "value": {
+    "/A": {
+     "/S": "/URI",
+     "/Type": "/Action",
+     "/URI": "u:https://example.com/"
+    },
+    "/Border": [
+     0,
+     0,
+     0
+    ],
+    "/F": 4,
+    "/Rect": [
+     140.25,
+     675,
+     172.5,
+     689.25
+    ],
+    "/StructParent": 1,
+    "/Subtype": "/Link",
+    "/Type": "/Annot"
+   }
+  },
+  "obj:11 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 871
+    }
+   }
+  },
+  "obj:12 0 R": {
+   "value": {
+    "/BM": "/Normal",
+    "/ca": 1
+   }
+  },
+  "obj:13 0 R": {
+   "value": {
+    "/BaseFont": "/AAAAAA+DejaVuSans-Bold",
+    "/DescendantFonts": [
+     "26 0 R"
+    ],
+    "/Encoding": "/Identity-H",
+    "/Subtype": "/Type0",
+    "/ToUnicode": "27 0 R",
+    "/Type": "/Font"
+   }
+  },
+  "obj:14 0 R": {
+   "value": {
+    "/BaseFont": "/BAAAAA+DejaVuSans",
+    "/DescendantFonts": [
+     "28 0 R"
+    ],
+    "/Encoding": "/Identity-H",
+    "/Subtype": "/Type0",
+    "/ToUnicode": "29 0 R",
+    "/Type": "/Font"
+   }
+  },
+  "obj:15 0 R": {
+   "stream": {
+    "dict": {
+     "/BitsPerComponent": 8,
+     "/ColorSpace": [
+      "/ICCBased",
+      "30 0 R"
+     ],
+     "/Filter": "/FlateDecode",
+     "/Height": 16,
+     "/Length": 656,
+     "/Subtype": "/Image",
+     "/Type": "/XObject",
+     "/Width": 24
+    }
+   }
+  },
+  "obj:16 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 182
+    }
+   }
+  },
+  "obj:17 0 R": {
+   "value": {
+    "/Limits": [
+     "u:node00000014",
+     "u:node00000015"
+    ],
+    "/Names": [
+     "u:node00000014",
+     "31 0 R",
+     "u:node00000015",
+     "32 0 R"
+    ]
+   }
+  },
+  "obj:18 0 R": {
+   "value": {
+    "/K": "33 0 R",
+    "/P": "8 0 R",
+    "/S": "/H1",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:19 0 R": {
+   "value": {
+    "/K": [
+     "34 0 R",
+     "24 0 R",
+     "35 0 R"
+    ],
+    "/P": "8 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:20 0 R": {
+   "value": {
+    "/K": [
+     0,
+     "36 0 R",
+     "37 0 R"
+    ],
+    "/P": "8 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/Table",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:21 0 R": {
+   "value": {
+    "/K": "38 0 R",
+    "/P": "8 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:22 0 R": {
+   "value": {
+    "/K": "39 0 R",
+    "/P": "8 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:23 0 R": {
+   "value": [
+    "20 0 R",
+    "31 0 R",
+    "32 0 R",
+    "40 0 R",
+    "41 0 R",
+    "33 0 R",
+    "34 0 R",
+    "42 0 R",
+    "35 0 R",
+    "43 0 R",
+    "44 0 R",
+    "45 0 R",
+    "46 0 R",
+    "38 0 R"
+   ]
+  },
+  "obj:24 0 R": {
+   "value": {
+    "/K": [
+     "42 0 R",
+     {
+      "/Obj": "10 0 R",
+      "/Pg": "5 0 R",
+      "/Type": "/OBJR"
+     }
+    ],
+    "/P": "19 0 R",
+    "/S": "/Link",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:25 0 R": {
+   "value": [
+    "39 0 R"
+   ]
+  },
+  "obj:26 0 R": {
+   "value": {
+    "/BaseFont": "/AAAAAA+DejaVuSans-Bold",
+    "/CIDSystemInfo": {
+     "/Ordering": "u:Identity",
+     "/Registry": "u:Adobe",
+     "/Supplement": 0
+    },
+    "/CIDToGIDMap": "/Identity",
+    "/DW": 0,
+    "/FontDescriptor": "47 0 R",
+    "/Subtype": "/CIDFontType2",
+    "/Type": "/Font",
+    "/W": [
+     0,
+     [
+      600.09766,
+      0,
+      0,
+      348.14453
+     ],
+     51,
+     [
+      732.91016,
+      0,
+      770.01953,
+      0,
+      682.12891
+     ],
+     68,
+     [
+      674.80469,
+      0,
+      592.77344,
+      715.82031,
+      678.22266,
+      0,
+      715.82031,
+      0,
+      342.77344,
+      0,
+      0,
+      342.77344,
+      0,
+      711.91406,
+      687.01172,
+      0,
+      0,
+      493.16406,
+      595.21484,
+      478.02734,
+      711.91406,
+      0,
+      0,
+      645.01953
+     ],
+     5038,
+     [
+      741.21094
+     ]
+    ]
+   }
+  },
+  "obj:27 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 307
+    }
+   }
+  },
+  "obj:28 0 R": {
+   "value": {
+    "/BaseFont": "/BAAAAA+DejaVuSans",
+    "/CIDSystemInfo": {
+     "/Ordering": "u:Identity",
+     "/Registry": "u:Adobe",
+     "/Supplement": 0
+    },
+    "/CIDToGIDMap": "/Identity",
+    "/DW": 0,
+    "/FontDescriptor": "48 0 R",
+    "/Subtype": "/CIDFontType2",
+    "/Type": "/Font",
+    "/W": [
+     0,
+     [
+      600.09766
+     ],
+     3,
+     17,
+     317.87109,
+     29,
+     [
+      336.91406
+     ],
+     36,
+     [
+      684.08203,
+      0,
+      698.24219,
+      770.01953,
+      0,
+      575.19531
+     ],
+     47,
+     [
+      557.12891,
+      0,
+      0,
+      0,
+      603.02734,
+      0,
+      0,
+      634.76563
+     ],
+     68,
+     [
+      612.79297,
+      634.76563,
+      549.80469,
+      634.76563,
+      615.23438,
+      352.05078,
+      634.76563,
+      633.78906,
+      277.83203,
+      0,
+      579.10156,
+      277.83203,
+      974.12109,
+      633.78906,
+      611.81641,
+      634.76563,
+      0,
+      411.13281,
+      520.99609,
+      392.08984,
+      633.78906,
+      0,
+      817.87109
+     ],
+     171,
+     [
+      615.23438
+     ],
+     830,
+     [
+      764.16016
+     ],
+     838,
+     [
+      659.17969,
+      0,
+      591.79688,
+      0,
+      540.52734
+     ],
+     849,
+     [
+      636.23047
+     ],
+     5042,
+     [
+      629.88281
+     ]
+    ]
+   }
+  },
+  "obj:29 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 350
+    }
+   }
+  },
+  "obj:30 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 296,
+     "/N": 3
+    }
+   }
+  },
+  "obj:31 0 R": {
+   "value": {
+    "/A": [
+     {
+      "/O": "/Table",
+      "/Scope": "/Column"
+     },
+     {
+      "/O": "/Table",
+      "/RowSpan": 1
+     },
+     {
+      "/ColSpan": 1,
+      "/O": "/Table"
+     }
+    ],
+    "/ID": "u:node00000014",
+    "/K": [
+     1,
+     "43 0 R"
+    ],
+    "/P": "36 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/TH",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:32 0 R": {
+   "value": {
+    "/A": [
+     {
+      "/O": "/Table",
+      "/Scope": "/Column"
+     },
+     {
+      "/O": "/Table",
+      "/RowSpan": 1
+     },
+     {
+      "/ColSpan": 1,
+      "/O": "/Table"
+     }
+    ],
+    "/ID": "u:node00000015",
+    "/K": [
+     2,
+     "44 0 R"
+    ],
+    "/P": "36 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/TH",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:33 0 R": {
+   "value": {
+    "/K": 5,
+    "/P": "18 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/NonStruct",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:34 0 R": {
+   "value": {
+    "/K": 6,
+    "/P": "19 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/NonStruct",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:35 0 R": {
+   "value": {
+    "/K": 8,
+    "/P": "19 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/NonStruct",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:36 0 R": {
+   "value": {
+    "/K": [
+     "31 0 R",
+     "32 0 R"
+    ],
+    "/P": "20 0 R",
+    "/S": "/TR",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:37 0 R": {
+   "value": {
+    "/K": [
+     "40 0 R",
+     "41 0 R"
+    ],
+    "/P": "20 0 R",
+    "/S": "/TR",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:38 0 R": {
+   "value": {
+    "/Alt": "u:A gradient",
+    "/K": 13,
+    "/P": "21 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/Figure",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:39 0 R": {
+   "value": {
+    "/K": 0,
+    "/P": "22 0 R",
+    "/Pg": "6 0 R",
+    "/S": "/NonStruct",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:40 0 R": {
+   "value": {
+    "/A": [
+     {
+      "/Headers": [
+       "u:node00000014"
+      ],
+      "/O": "/Table"
+     },
+     {
+      "/O": "/Table",
+      "/RowSpan": 1
+     },
+     {
+      "/ColSpan": 1,
+      "/O": "/Table"
+     }
+    ],
+    "/K": [
+     3,
+     "45 0 R"
+    ],
+    "/P": "37 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/TD",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:41 0 R": {
+   "value": {
+    "/A": [
+     {
+      "/Headers": [
+       "u:node00000015"
+      ],
+      "/O": "/Table"
+     },
+     {
+      "/O": "/Table",
+      "/RowSpan": 1
+     },
+     {
+      "/ColSpan": 1,
+      "/O": "/Table"
+     }
+    ],
+    "/K": [
+     4,
+     "46 0 R"
+    ],
+    "/P": "37 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/TD",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:42 0 R": {
+   "value": {
+    "/K": 7,
+    "/P": "24 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/NonStruct",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:43 0 R": {
+   "value": {
+    "/K": 9,
+    "/P": "31 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/NonStruct",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:44 0 R": {
+   "value": {
+    "/K": 10,
+    "/P": "32 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/NonStruct",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:45 0 R": {
+   "value": {
+    "/K": 11,
+    "/P": "40 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/NonStruct",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:46 0 R": {
+   "value": {
+    "/K": 12,
+    "/P": "41 0 R",
+    "/Pg": "5 0 R",
+    "/S": "/NonStruct",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:47 0 R": {
+   "value": {
+    "/Ascent": 928.22266,
+    "/CapHeight": 358.39844,
+    "/Descent": -235.83984,
+    "/Flags": 4,
+    "/FontBBox": [
+     -1069.33594,
+     -415.03906,
+     1975.0977,
+     1175.29297
+    ],
+    "/FontFile2": "49 0 R",
+    "/FontName": "/AAAAAA+DejaVuSans-Bold",
+    "/ItalicAngle": 0,
+    "/StemV": 91.796875,
+    "/Type": "/FontDescriptor"
+   }
+  },
+  "obj:48 0 R": {
+   "value": {
+    "/Ascent": 928.22266,
+    "/CapHeight": 358.39844,
+    "/Descent": -235.83984,
+    "/Flags": 4,
+    "/FontBBox": [
+     -1020.50781,
+     -462.89063,
+     1793.457,
+     1232.42188
+    ],
+    "/FontFile2": "50 0 R",
+    "/FontName": "/BAAAAA+DejaVuSans",
+    "/ItalicAngle": 0,
+    "/StemV": 45.898438,
+    "/Type": "/FontDescriptor"
+   }
+  },
+  "obj:49 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 5763,
+     "/Length1": 38000
+    }
+   }
+  },
+  "obj:50 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 8580,
+     "/Length1": 42244
+    }
+   }
+  },
+  "obj:51 0 R": {
+   "value": {
+    "/Filter": "/Standard",
+    "/Length": 128,
+    "/O": "b:0ba3835f88f90388e74e54584125ce142be0de24c6b0d37746e075b891756671",
+    "/P": -4,
+    "/R": 3,
+    "/U": "b:763f954d16622015ee88b60b3eb8f7590122456a91bae5134273a6db134c87c4",
+    "/V": 2
+   }
+  },
+  "trailer": {
+   "value": {
+    "/Encrypt": "51 0 R",
+    "/ID": [
+     "b:31415926535897932384626433832795",
+     "b:31415926535897932384626433832795"
+    ],
+    "/Info": "2 0 R",
+    "/Root": "1 0 R",
+    "/Size": 52
+   }
+  }
+ }
+}

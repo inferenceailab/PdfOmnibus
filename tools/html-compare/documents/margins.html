@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Margin boxes</title><link rel="stylesheet" href="fonts.css">
+<style>
+  /* Margin boxes sized from their content on each page (Paged Media 3, 5.3.2): backgrounds show how wide each is. */
+  @page { size: A6; margin: 18mm 12mm;
+    @top-left { content: string(title); font-size: 8pt; background: #dde }
+    @top-right { content: "Page " counter(page); font-size: 8pt; background: #ede }
+    @bottom-left { content: "Left"; font-size: 7pt; background: #eee; padding: 0 2mm }
+    @bottom-center { content: string(chapter); font-size: 7pt; background: #dde; border: 1px solid #889 }
+    @bottom-right { content: counter(page) " / " counter(pages); font-size: 7pt; background: #ede }
+    @left-top { content: "top"; font-size: 6pt; background: #eed }
+    @left-bottom { content: "bottom"; font-size: 6pt; background: #ded }
+    @right-middle { content: "middle"; font-size: 6pt; background: #dee; padding: 1mm } }
+  @page :first { @bottom-center { content: none } }
+  body { font-size: 9pt }
+  h1 { string-set: chapter content(text); font-size: 12pt; break-before: page }
+  h1:first-of-type { break-before: auto }
+  .title { string-set: title content(text); font-size: 10pt }
+</style></head>
+<body>
+  <p class="title">A document title long enough to take more than half of the page's width</p>
+  <h1>Short</h1>
+  <p>The title at the top left is wider than half the page, and stays on one line beside the page's number.</p>
+  <h1>A chapter whose name is long enough to need room in the middle</h1>
+  <p class="title">Short title</p>
+  <p>On this page the chapter's name in the bottom middle is wide, and the boxes either side of it get what it leaves.</p>
+  <h1>Last</h1>
+  <p>The last page, with a short chapter name centred at the bottom.</p>
+</body></html>

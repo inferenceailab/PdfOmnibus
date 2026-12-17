@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A made-up order: the XSLT stylesheet next to it turns it into XSL-FO, which PdfOmnibus formats. -->
+<order number="2026-0042" date="30 November 2026" currency="EUR" vat="21">
+  <seller name="Lumen Paper Co." street="1 Example Street" city="1234 AB Exampletown"/>
+  <buyer name="A Customer Ltd." street="2 Sample Road" city="5678 CD Sampleville"/>
+  <item name="Copy paper A4, 500 sheets" quantity="10" price="4.95"/>
+  <item name="Ballpoint pens, box of 50" quantity="2" price="12.40"/>
+  <item name="Lever arch files" quantity="24" price="2.35"/>
+  <item name="Sticky notes, 76 × 76 mm" quantity="12" price="1.15"/>
+  <item name="Stapler, 25 sheets" quantity="3" price="8.90"/>
+  <item name="Staples 24/6, box of 1000" quantity="6" price="1.45"/>
+  <item name="Whiteboard markers" quantity="8" price="3.20"/>
+  <item name="Envelopes C4, pack of 250" quantity="4" price="17.50"/>
+  <item name="Printer toner, black" quantity="2" price="64.00"/>
+  <item name="Notebooks A5, ruled" quantity="20" price="2.80"/>
+  <item name="Scissors, 21 cm" quantity="5" price="4.10"/>
+  <item name="Desk organiser" quantity="2" price="15.75"/>
+</order>

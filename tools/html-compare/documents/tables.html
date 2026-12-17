@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tables</title><link rel="stylesheet" href="fonts.css">
+<style>
+  @page { size: A5; margin: 15mm } body { font-size: 9pt }
+  table { margin-bottom: 12pt } td, th { padding: 3pt }
+  .grid { border-collapse: collapse; width: 100% } .grid td, .grid th { border: 0.75pt solid #444 }
+  .apart { border: 1pt solid; border-spacing: 4pt } .apart td { border: 0.75pt solid #888 }
+  th { background: #e8e8e8; text-align: left } .num { text-align: right }
+</style></head>
+<body>
+  <table class="grid">
+    <thead><tr><th>Item</th><th>Description</th><th class="num">Qty</th><th class="num">Price</th></tr></thead>
+    <tr><td>A-100</td><td>A widget with a description long enough to wrap in its column</td><td class="num">2</td><td class="num">10.00</td></tr>
+    <tr><td>B-200</td><td>A gadget</td><td class="num">1</td><td class="num">250.00</td></tr>
+    <tr><td colspan="3" class="num">Total</td><td class="num">270.00</td></tr>
+  </table>
+  <table class="apart"><tr><td>Separate</td><td>borders</td></tr><tr><td>with</td><td>spacing between the cells</td></tr></table>
+  <table class="grid"><tr><td style="width: 25%">A quarter</td><td>The rest of the width</td><td style="width: 60pt">60pt</td></tr></table>
+  <table class="grid" style="width: auto"><tr><td colspan="2">A cell spanning two columns</td></tr><tr><td>left</td><td>right</td></tr></table>
+</body></html>

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PdfOmnibus\PdfOmnibus.csproj" />
+  </ItemGroup>
+
+  <!-- The file to stamp: a page Chromium printed, its objects packed into object streams by qpdf (a parser fixture). -->
+  <ItemGroup>
+    <Content Include="..\..\tests\PdfOmnibus.Tests\Fixtures\producers\qpdf-objstm.pdf" Link="assets\document.pdf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

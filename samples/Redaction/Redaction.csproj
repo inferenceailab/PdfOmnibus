@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PdfOmnibus\PdfOmnibus.csproj" />
+  </ItemGroup>
+
+  <!-- The photo of a parcel and the scans, drawn by tools/fixtures/make_jpeg_fixtures.py, make_ccitt_fixtures.py and make_jbig2_fixtures.py. -->
+  <ItemGroup>
+    <None Include="assets\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

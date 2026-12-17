@@ -1,0 +1,275 @@
+# Build and test PdfOmnibus on every push to main and every pull request, then check the PDFs the samples write with
+# independent tools. A version tag (v2.0.0) runs everything, then publishes the packages to nuget.org and creates the
+# GitHub release.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj', '**/Directory.Build.*', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-
+      - run: dotnet --info | head -n 5
+      - run: dotnet restore
+      - run: dotnet build --no-restore --configuration Release
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet test --no-build --configuration Release --logger "junit;LogFilePath=$GITHUB_WORKSPACE/test-results/{assembly}.xml;MethodFormat=Class;FailureBodyFormat=Verbose"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 30
+
+  # Opens pdf.js's test PDFs with PdfOmnibus: the 889 files listed in tools/corpus/corpus.json, downloaded from the
+  # pinned pdf.js release (their licenses vary, so they are never committed) and cached between runs. Each file
+  # must give the result recorded in the list: its page count, which is qpdf's wherever qpdf can read the file,
+  # or the error expected for the few no tool can open.
+  corpus:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj', '**/Directory.Build.*', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-
+      - uses: actions/cache@v6
+        with:
+          path: corpus/
+          key: pdfjs-corpus-${{ hashFiles('tools/corpus/corpus.json') }}
+          restore-keys: pdfjs-corpus-
+      - run: dotnet run --project tools/corpus/CorpusCheck --configuration Release -- corpus tools/corpus/corpus.json --download --roundtrip roundtrip
+      # The text extraction sample over the whole corpus: any error but an unreadable file fails.
+      - run: dotnet run --project samples/ExtractText --configuration Release -- corpus --output corpus-text
+      - uses: actions/upload-artifact@v7
+        with:
+          name: corpus
+          path: |
+            corpus/
+            corpus-text/
+            roundtrip/
+          retention-days: 1
+
+  # Every corpus file PdfOmnibus opened is also saved again: pypdf and qpdf must read each saved file
+  # with the page count PdfOmnibus found. PdfOmnibus's text must have the same characters as pypdf's for at least as many
+  # files as it does now, whitespace aside.
+  corpus-roundtrip:
+    runs-on: ubuntu-latest
+    container: python:3.13-slim
+    needs: [corpus]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: corpus
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends qpdf > /dev/null
+      - run: pip install --quiet --root-user-action=ignore --disable-pip-version-check pypdf==7.2.0
+      - run: python tools/corpus/check_roundtrip.py roundtrip
+      - run: python tools/corpus/compare_text.py corpus-text corpus --at-least 764
+
+  # Runs every project under samples/ and keeps the PDFs they write.
+  samples:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj', '**/Directory.Build.*', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-
+      - run: bash tools/validate/run-samples.sh output
+      - uses: actions/upload-artifact@v7
+        with:
+          name: output
+          path: output/
+          retention-days: 30
+
+  # veraPDF, the reference PDF/A and PDF/UA validator, on every sample output that claims either: any
+  # failed rule fails the job. The self-test proves the check bites: LibreOffice's PDF/A-2b and PDF/UA-1 exports must
+  # pass, and files that only claim conformance must fail (tools/fixtures/make_pdfa_fixtures.py). The image runs
+  # through docker: it has no glibc for the actions a job container needs.
+  verapdf:
+    runs-on: ubuntu-latest
+    needs: [samples]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: output
+          path: output/
+      - run: >-
+          docker run --rm -v "$PWD:/work" -w /work --entrypoint sh verapdf/cli:v1.30.4 -c
+          '/opt/verapdf/verapdf --version | head -n 1
+          && sh tools/validate/verapdf.sh output
+          && sh tools/validate/verapdf.sh --self-test tests/PdfOmnibus.Tests/Fixtures/pdfa'
+
+  # Mustang, the free ZUGFeRD / Factur-X validator, on every sample e-invoice: the PDF side and the
+  # invoice's XML. The jar is pinned and checked against its SHA-256 (tools/validate/mustang.sh).
+  mustang:
+    runs-on: ubuntu-latest
+    container: eclipse-temurin:21-jre
+    needs: [samples]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: output
+          path: output/
+      - run: java -version 2>&1 | head -n 1
+      - run: sh tools/validate/mustang.sh output
+
+  # qpdf --check and pypdf (strict) on every sample PDF, and the checks validate.py describes (text, fonts, forms
+  # with poppler and MuPDF). Any error or warning fails the job.
+  # The self-test corrupts a copy of a valid file and fails if the tools don't notice.
+  validate-pdfs:
+    runs-on: ubuntu-latest
+    container: python:3.13-slim
+    needs: [samples]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: output
+          path: output/
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends qpdf poppler-utils mupdf-tools > /dev/null
+      - run: pip install --quiet --root-user-action=ignore --disable-pip-version-check -r tools/validate/requirements.txt
+      - run: qpdf --version | head -n 1
+      - run: python tools/validate/validate.py output
+      - run: python tools/validate/validate.py --self-test output
+
+  # Packs the libraries and checks the packages: contents, license, Source Link commit, symbols, and an install into
+  # a new project that writes a PDF and reads it back.
+  packages:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@v7
+      # The checkout belongs to the runner's user, the container runs as root: let Git read it for Source Link.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj', '**/Directory.Build.*', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-
+      - run: bash tools/package/check-packages.sh packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: packages/
+          retention-days: 30
+
+  # The documentation site: the guides and the API reference, which docfx reads from
+  # the libraries' XML documentation. The guides' examples (docs/snippets) are run first; any docfx warning (a broken
+  # link, reference or code include) fails the job. The site is the job's artifact `docs-site`.
+  docs:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj', '**/Directory.Build.*', '.config/dotnet-tools.json') }}
+          restore-keys: nuget-
+      - run: dotnet run --project docs/snippets --configuration Release -- snippets-output
+      - run: dotnet build src/PdfOmnibus.Shaping.HarfBuzz --configuration Release
+      - run: dotnet build src/PdfOmnibus.Fo --configuration Release
+      - run: dotnet tool restore
+      - run: dotnet docfx docs/site/docfx.json --warningsAsErrors
+      - uses: actions/upload-artifact@v7
+        with:
+          name: docs-site
+          path: docs/site/_site/
+          retention-days: 30
+
+  # On a version tag, once every other job passed: the packages and their symbols go to nuget.org. The tag must match the
+  # version in Directory.Build.props. No API key is stored: nuget.org trusts this workflow (Trusted Publishing: a policy
+  # there names the owner, the repository and ci.yml) and gives the job a key for an hour. The secret NUGET_USER is the
+  # nuget.org user name of the packages' owner.
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    needs: [build-and-test, corpus, corpus-roundtrip, samples, verapdf, mustang, validate-pdfs, packages, docs]
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages/
+      - name: Check the tag against the version
+        run: |
+          version="$(dotnet msbuild src/PdfOmnibus/PdfOmnibus.csproj -getProperty:Version)"
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME, but Directory.Build.props says $version"; exit 1; }
+      - uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - run: >-
+          dotnet nuget push "packages/*.nupkg" --skip-duplicate
+          --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+
+  # The GitHub release for the tag, its notes taken from CHANGELOG.md, with the packages and their symbols attached.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    needs: [publish]
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages/
+      - run: python3 tools/package/create_release.py "$GITHUB_REF_NAME" packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # The published package, installed from nuget.org into a new project that writes a PDF and reads it back.
+  # nuget.org checks and indexes a new version first, which takes minutes.
+  install-published:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/dotnet/sdk:10.0
+    needs: [publish]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          version="$(dotnet msbuild src/PdfOmnibus/PdfOmnibus.csproj -getProperty:Version)"
+          until curl -sfI -o /dev/null "https://api.nuget.org/v3-flatcontainer/pdfomnibus/$version/pdfomnibus.$version.nupkg"; do
+            echo "nuget.org doesn't have PdfOmnibus $version yet"; sleep 30
+          done
+          bash tools/package/smoke-test.sh https://api.nuget.org/v3/index.json "$version"

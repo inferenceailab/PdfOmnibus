@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pages</title><link rel="stylesheet" href="fonts.css">
+<style>
+  @page { size: A6; margin: 18mm 12mm;
+    @top-left { content: element(header); font-size: 7pt }
+    @top-right { content: string(chapter); font-size: 7pt }
+    @bottom-center { content: "Page " counter(page) " of " counter(pages); font-size: 7pt } }
+  @page :first { @top-right { content: none } }
+  @page wide { size: A6 landscape }
+  body { font-size: 9pt } header { position: running(header) }
+  h1 { string-set: chapter content(text); font-size: 12pt; break-before: page }
+  h1:first-of-type { break-before: auto } section.wide { page: wide }
+</style></head>
+<body>
+  <header>Running header</header>
+  <h1>First chapter</h1>
+  <p>The first chapter's text. Its page has no chapter name at the top right, as the first page's rule says.</p>
+  <p>More text in the first chapter, to fill a little more of the page.</p>
+  <h1>Second chapter</h1>
+  <p>The second chapter starts a new page, and its name appears at the top right of the pages it is on.</p>
+  <section class="wide"><h1>A wide chapter</h1><p>This chapter is on landscape pages of its own.</p></section>
+  <h1>Last chapter</h1>
+  <p>The last chapter, back on portrait pages.</p>
+</body></html>

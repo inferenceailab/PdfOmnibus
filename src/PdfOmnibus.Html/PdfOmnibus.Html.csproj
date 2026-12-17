@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>PdfOmnibus.Html</RootNamespace>
+    <IsPackable>true</IsPackable>
+    <PackageId>PdfOmnibus.Html</PackageId>
+    <Description>HTML and CSS to PDF for PdfOmnibus: print templates (invoices, reports, letters) laid out with CSS 2.1 and CSS Paged Media, on PdfOmnibus's XSL-FO formatter, checked against WeasyPrint.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PdfOmnibus.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PdfOmnibus\PdfOmnibus.csproj" />
+    <ProjectReference Include="..\PdfOmnibus.Fo\PdfOmnibus.Fo.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Parsing\NamedCharacters.txt" LogicalName="PdfOmnibus.Html.Parsing.NamedCharacters.txt" />
+    <EmbeddedResource Include="Style\UserAgent.css" LogicalName="PdfOmnibus.Html.Style.UserAgent.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>

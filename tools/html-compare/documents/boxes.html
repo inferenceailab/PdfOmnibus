@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Boxes</title><link rel="stylesheet" href="fonts.css">
+<style>
+  @page { size: A5; margin: 15mm } body { font-size: 10pt }
+  .box { border: 2pt solid #333; padding: 6pt 10pt; margin: 10pt 0; background: #f2f2f2 }
+  .narrow { width: 50%; margin: 10pt auto } .sized { width: 120pt; height: 40pt; border: 1pt solid }
+  .badge { display: inline-block; padding: 1pt 4pt; border: 1pt solid #555; background: #ddd }
+  .mark { background: #ff0; padding: 0 2pt }
+  .neg { margin-top: -6pt }
+</style></head>
+<body>
+  <div class="box">A box with a border, padding and a background, as wide as the page area.</div>
+  <div class="box narrow">Half as wide, and centered.</div>
+  <div class="sized">A fixed size box.</div>
+  <p class="neg">A paragraph pulled up by a negative margin.</p>
+  <p>Inline: <span class="badge">badge</span> and <span class="mark">marked text</span> and an
+  <span class="badge" style="width: 60pt">inline block with a width that wraps</span> in the line.</p>
+  <p>An image: <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==" style="width: 20pt; height: 10pt"> and an SVG
+  <svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#c33"/></svg> in the text.</p>
+</body></html>

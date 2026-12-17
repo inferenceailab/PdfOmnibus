@@ -1,0 +1,102 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf fixture)
+/CreationDate (D\07220260101000000Z)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 1
+/Kids [ 4 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+/Names 7 0 R
+>>
+endobj
+4 0 obj
+<<
+/Type /Page
+/Resources <<
+>>
+/MediaBox [ 0.0 0.0 200 200 ]
+/Parent 2 0 R
+>>
+endobj
+5 0 obj
+<<
+/Type /EmbeddedFile
+/Length 25
+>>
+stream
+Notes attached by pypdf.
+
+endstream
+endobj
+6 0 obj
+<<
+/Type /Filespec
+/F (notes\056txt)
+/EF <<
+/F 5 0 R
+>>
+>>
+endobj
+7 0 obj
+<<
+/EmbeddedFiles 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Names [ (notes\056txt) 6 0 R (\334bersicht\056csv) 10 0 R ]
+>>
+endobj
+9 0 obj
+<<
+/Type /EmbeddedFile
+/Length 17
+>>
+stream
+Spalte;Wert
+√§;1
+
+endstream
+endobj
+10 0 obj
+<<
+/Type /Filespec
+/F (\334bersicht\056csv)
+/EF <<
+/F 9 0 R
+>>
+>>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000099 00000 n 
+0000000158 00000 n 
+0000000220 00000 n 
+0000000314 00000 n 
+0000000409 00000 n 
+0000000483 00000 n 
+0000000525 00000 n 
+0000000607 00000 n 
+0000000694 00000 n 
+trailer
+<<
+/Size 11
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+776
+%%EOF

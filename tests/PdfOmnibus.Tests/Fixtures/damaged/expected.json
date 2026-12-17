@@ -1,0 +1,100 @@
+{
+ "shifted-offsets.pdf": {
+  "from": "producers/libreoffice.pdf",
+  "damage": "A line inserted in the middle of the body, as a text editor would: every object after it is 31 bytes later than the table says. startxref is corrected, so the table itself is found.",
+  "qpdf": {
+   "pages": 2,
+   "title": "PdfLib parser fixture",
+   "warnings": [
+    "file is damaged",
+    "expected n n obj",
+    "Attempting to reconstruct cross-reference table"
+   ],
+   "error": null
+  },
+  "pypdf": {
+   "pages": 2,
+   "error": null
+  }
+ },
+ "no-startxref.pdf": {
+  "from": "producers/chromium.pdf",
+  "damage": "The file ends before startxref, as a download cut short at the very end would.",
+  "qpdf": {
+   "pages": 2,
+   "title": "PdfLib parser fixture",
+   "warnings": [
+    "file is damaged",
+    "can't find startxref",
+    "Attempting to reconstruct cross-reference table"
+   ],
+   "error": null
+  },
+  "pypdf": {
+   "pages": null,
+   "error": "PdfStreamError: Stream has ended unexpectedly"
+  }
+ },
+ "no-xref.pdf": {
+  "from": "producers/chromium.pdf",
+  "damage": "No table, no trailer, no startxref: only the objects are left. The catalog has to be found by its /Type.",
+  "qpdf": {
+   "pages": 2,
+   "title": null,
+   "warnings": [
+    "file is damaged",
+    "can't find startxref",
+    "Attempting to reconstruct cross-reference table",
+    "EOF after endobj",
+    "unable to find trailer dictionary while recovering damaged file"
+   ],
+   "error": null
+  },
+  "pypdf": {
+   "pages": null,
+   "error": "PdfStreamError: Stream has ended unexpectedly"
+  }
+ },
+ "wrong-startxref.pdf": {
+  "from": "producers/ghostscript.pdf",
+  "damage": "A file with a cross-reference stream and object streams whose startxref is 7 bytes off.",
+  "qpdf": {
+   "pages": 2,
+   "title": "PdfLib parser fixture",
+   "warnings": [
+    "file is damaged",
+    "xref not found",
+    "Attempting to reconstruct cross-reference table",
+    "stream dictionary lacks /Length key",
+    "attempting to recover stream length",
+    "recovered stream length: 1313",
+    "stream dictionary lacks /Length key",
+    "attempting to recover stream length",
+    "recovered stream length: 185"
+   ],
+   "error": null
+  },
+  "pypdf": {
+   "pages": 2,
+   "error": null
+  }
+ },
+ "broken-page.pdf": {
+  "from": "producers/chromium.pdf",
+  "damage": "The table is right, but the second page's dictionary can't be parsed.",
+  "qpdf": {
+   "pages": 1,
+   "title": "PdfLib parser fixture",
+   "warnings": [
+    "unexpected )",
+    "expected endobj",
+    "Pages tree includes non-dictionary object; ignoring"
+   ],
+   "error": null
+  },
+  "pypdf": {
+   "pages": null,
+   "error": "PdfReadError: Invalid Elementary Object starting with b')' @3170: b'R>>\\nendobj\\n10 0 obj\\n))/Type /Page\\n/Resources <</ProcSet [/PDF /Text /ImageB /Ima'"
+  }
+ }
+}

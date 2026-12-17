@@ -1,0 +1,516 @@
+{
+ "Pictures": [
+  {
+   "Name": "gray",
+   "Precision": 8,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 61,
+     "Height": 43,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "rgb",
+   "Precision": 8,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 50,
+     "Height": 37,
+     "Dx": 1,
+     "Dy": 1
+    },
+    {
+     "Width": 50,
+     "Height": 37,
+     "Dx": 1,
+     "Dy": 1
+    },
+    {
+     "Width": 50,
+     "Height": 37,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "deep",
+   "Precision": 12,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 33,
+     "Height": 29,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "wide",
+   "Precision": 16,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 40,
+     "Height": 30,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "bilevel",
+   "Precision": 1,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 45,
+     "Height": 20,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "signed",
+   "Precision": 8,
+   "Signed": true,
+   "Planes": [
+    {
+     "Width": 37,
+     "Height": 26,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "yuv",
+   "Precision": 8,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 50,
+     "Height": 36,
+     "Dx": 1,
+     "Dy": 1
+    },
+    {
+     "Width": 50,
+     "Height": 18,
+     "Dx": 1,
+     "Dy": 2
+    },
+    {
+     "Width": 25,
+     "Height": 36,
+     "Dx": 2,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "pair-a",
+   "Precision": 8,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 48,
+     "Height": 32,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "pair-b",
+   "Precision": 8,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 48,
+     "Height": 32,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "rgba",
+   "Precision": 8,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 40,
+     "Height": 30,
+     "Dx": 1,
+     "Dy": 1
+    },
+    {
+     "Width": 40,
+     "Height": 30,
+     "Dx": 1,
+     "Dy": 1
+    },
+    {
+     "Width": 40,
+     "Height": 30,
+     "Dx": 1,
+     "Dy": 1
+    },
+    {
+     "Width": 40,
+     "Height": 30,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  },
+  {
+   "Name": "index",
+   "Precision": 8,
+   "Signed": false,
+   "Planes": [
+    {
+     "Width": 40,
+     "Height": 24,
+     "Dx": 1,
+     "Dy": 1
+    }
+   ]
+  }
+ ],
+ "Cases": [
+  {
+   "Name": "bilevel",
+   "File": "bilevel.j2k",
+   "Picture": "bilevel"
+  },
+  {
+   "Name": "deep",
+   "File": "deep.j2k",
+   "Picture": "deep"
+  },
+  {
+   "Name": "deep-lossy",
+   "File": "deep-lossy.j2k",
+   "Picture": "deep",
+   "Expected": "deep-lossy.expected.bin"
+  },
+  {
+   "Name": "gray-blocks-wide",
+   "File": "gray-blocks-wide.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-blocks4",
+   "File": "gray-blocks4.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-default",
+   "File": "gray-default.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-jp2",
+   "File": "gray-jp2.jp2",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-layers",
+   "File": "gray-layers.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-levels0",
+   "File": "gray-levels0.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-levels1",
+   "File": "gray-levels1.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-lossy",
+   "File": "gray-lossy.j2k",
+   "Picture": "gray",
+   "Expected": "gray-lossy.expected.bin"
+  },
+  {
+   "Name": "gray-lossy-cut",
+   "File": "gray-lossy-cut.j2k",
+   "Picture": "gray",
+   "Expected": "gray-lossy-cut.expected.bin"
+  },
+  {
+   "Name": "gray-lossy-derived",
+   "File": "gray-lossy-derived.j2k",
+   "Picture": "gray",
+   "Expected": "gray-lossy-derived.expected.bin"
+  },
+  {
+   "Name": "gray-lossy-layers",
+   "File": "gray-lossy-layers.j2k",
+   "Picture": "gray",
+   "Expected": "gray-lossy-layers.expected.bin"
+  },
+  {
+   "Name": "gray-lossy-levels0",
+   "File": "gray-lossy-levels0.j2k",
+   "Picture": "gray",
+   "Expected": "gray-lossy-levels0.expected.bin"
+  },
+  {
+   "Name": "gray-lossy-modes",
+   "File": "gray-lossy-modes.j2k",
+   "Picture": "gray",
+   "Expected": "gray-lossy-modes.expected.bin"
+  },
+  {
+   "Name": "gray-lossy-roi",
+   "File": "gray-lossy-roi.j2k",
+   "Picture": "gray",
+   "Expected": "gray-lossy-roi.expected.bin"
+  },
+  {
+   "Name": "gray-lossy-tiles",
+   "File": "gray-lossy-tiles.j2k",
+   "Picture": "gray",
+   "Expected": "gray-lossy-tiles.expected.bin"
+  },
+  {
+   "Name": "gray-mode1",
+   "File": "gray-mode1.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-mode16",
+   "File": "gray-mode16.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-mode2",
+   "File": "gray-mode2.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-mode32",
+   "File": "gray-mode32.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-mode4",
+   "File": "gray-mode4.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-mode63",
+   "File": "gray-mode63.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-mode8",
+   "File": "gray-mode8.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-offset",
+   "File": "gray-offset.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-plt-tlm",
+   "File": "gray-plt-tlm.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-ppm",
+   "File": "gray-ppm.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-ppt",
+   "File": "gray-ppt.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-precincts",
+   "File": "gray-precincts.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-roi",
+   "File": "gray-roi.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-sop-eph",
+   "File": "gray-sop-eph.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-tile-parts",
+   "File": "gray-tile-parts.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-tiles",
+   "File": "gray-tiles.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "gray-tiles-offset",
+   "File": "gray-tiles-offset.j2k",
+   "Picture": "gray"
+  },
+  {
+   "Name": "index",
+   "File": "index.j2k",
+   "Picture": "index"
+  },
+  {
+   "Name": "pair-a",
+   "File": "pair-a.j2k",
+   "Picture": "pair-a"
+  },
+  {
+   "Name": "pair-b",
+   "File": "pair-b.j2k",
+   "Picture": "pair-b"
+  },
+  {
+   "Name": "rgb-cprl",
+   "File": "rgb-cprl.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-ict",
+   "File": "rgb-ict.j2k",
+   "Picture": "rgb",
+   "Expected": "rgb-ict.expected.bin"
+  },
+  {
+   "Name": "rgb-ict-jp2",
+   "File": "rgb-ict-jp2.jp2",
+   "Picture": "rgb",
+   "Expected": "rgb-ict-jp2.expected.bin"
+  },
+  {
+   "Name": "rgb-jp2",
+   "File": "rgb-jp2.jp2",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-lossy-no-mct",
+   "File": "rgb-lossy-no-mct.j2k",
+   "Picture": "rgb",
+   "Expected": "rgb-lossy-no-mct.expected.bin"
+  },
+  {
+   "Name": "rgb-lrcp",
+   "File": "rgb-lrcp.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-pcrl",
+   "File": "rgb-pcrl.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-poc",
+   "File": "rgb-poc.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-poc-components",
+   "File": "rgb-poc-components.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-ppm",
+   "File": "rgb-ppm.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-ppt",
+   "File": "rgb-ppt.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-rct",
+   "File": "rgb-rct.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-rlcp",
+   "File": "rgb-rlcp.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-rpcl",
+   "File": "rgb-rpcl.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-tile-parts",
+   "File": "rgb-tile-parts.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-tiles-rpcl",
+   "File": "rgb-tiles-rpcl.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgb-tiles-sop-eph",
+   "File": "rgb-tiles-sop-eph.j2k",
+   "Picture": "rgb"
+  },
+  {
+   "Name": "rgba",
+   "File": "rgba.j2k",
+   "Picture": "rgba"
+  },
+  {
+   "Name": "signed",
+   "File": "signed.j2k",
+   "Picture": "signed"
+  },
+  {
+   "Name": "signed-lossy",
+   "File": "signed-lossy.j2k",
+   "Picture": "signed",
+   "Expected": "signed-lossy.expected.bin"
+  },
+  {
+   "Name": "wide",
+   "File": "wide.j2k",
+   "Picture": "wide"
+  },
+  {
+   "Name": "wide-lossy",
+   "File": "wide-lossy.j2k",
+   "Picture": "wide",
+   "Expected": "wide-lossy.expected.bin"
+  },
+  {
+   "Name": "yuv",
+   "File": "yuv.j2k",
+   "Picture": "yuv"
+  },
+  {
+   "Name": "yuv-lossy",
+   "File": "yuv-lossy.j2k",
+   "Picture": "yuv",
+   "Expected": "yuv-lossy.expected.bin"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+<Project>
+
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- The libraries are built for .NET 10 and for netstandard2.0, which .NET Framework 4.6.2 and later load.
+       Both builds are C# 14. What .NET 10 has and netstandard2.0 lacks is filled in for that build only: the
+       compiler's attributes by PolySharp, spans by System.Memory, and the rest by the internal shims in
+       src/PdfOmnibus/Polyfills, which the other libraries reach through InternalsVisibleTo in that build. The code that
+       uses them is the same for both builds. -->
+  <PropertyGroup>
+    <LangVersion>14</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" />
+    <PackageReference Include="System.Memory" Version="4.6.3" />
+    <PackageReference Include="Microsoft.Bcl.HashCode" Version="6.0.0" />
+  </ItemGroup>
+
+</Project>

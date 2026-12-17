@@ -1,0 +1,4 @@
+/* Noto Sans (SIL OFL 1.1, OFL.txt), next to this file: the templates look the same wherever they are rendered. */
+@font-face { font-family: Noto Sans; src: url(NotoSans-Regular.ttf) }
+@font-face { font-family: Noto Sans; font-weight: bold; src: url(NotoSans-Bold.ttf) }
+html { font-family: Noto Sans }

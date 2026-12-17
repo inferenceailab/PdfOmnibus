@@ -1,0 +1,152 @@
+[
+ {
+  "Name": "page-t0",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "noise-t0",
+  "Width": 64,
+  "Height": 40,
+  "Globals": false
+ },
+ {
+  "Name": "page-t1",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "noise-t1",
+  "Width": 64,
+  "Height": 40,
+  "Globals": false
+ },
+ {
+  "Name": "page-t2",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "noise-t2",
+  "Width": 64,
+  "Height": 40,
+  "Globals": false
+ },
+ {
+  "Name": "page-t3",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "noise-t3",
+  "Width": 64,
+  "Height": 40,
+  "Globals": false
+ },
+ {
+  "Name": "page-t0-at",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "page-t1-at",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "page-t0-tpgdon",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "page-t2-tpgdon",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "noise-t1-tpgdon",
+  "Width": 64,
+  "Height": 40,
+  "Globals": false
+ },
+ {
+  "Name": "page-mmr",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "noise-mmr",
+  "Width": 64,
+  "Height": 40,
+  "Globals": false
+ },
+ {
+  "Name": "page-striped",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ },
+ {
+  "Name": "combined",
+  "Width": 120,
+  "Height": 60,
+  "Globals": false
+ },
+ {
+  "Name": "text-globals",
+  "Width": 120,
+  "Height": 40,
+  "Globals": true
+ },
+ {
+  "Name": "text-refined-symbols",
+  "Width": 60,
+  "Height": 16,
+  "Globals": false
+ },
+ {
+  "Name": "text-huffman",
+  "Width": 120,
+  "Height": 40,
+  "Globals": true
+ },
+ {
+  "Name": "refinement",
+  "Width": 72,
+  "Height": 48,
+  "Globals": false
+ },
+ {
+  "Name": "refinement-page",
+  "Width": 64,
+  "Height": 40,
+  "Globals": false
+ },
+ {
+  "Name": "halftone",
+  "Width": 48,
+  "Height": 32,
+  "Globals": false
+ },
+ {
+  "Name": "halftone-skip",
+  "Width": 40,
+  "Height": 30,
+  "Globals": false
+ },
+ {
+  "Name": "page-unknown-length",
+  "Width": 301,
+  "Height": 97,
+  "Globals": false
+ }
+]

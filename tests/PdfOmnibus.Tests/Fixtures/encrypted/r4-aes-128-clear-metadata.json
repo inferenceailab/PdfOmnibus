@@ -1,0 +1,1142 @@
+{
+ "from": "producers/word.pdf",
+ "user": "user",
+ "owner": "owner",
+ "P": -4,
+ "encryption": [
+  "R = 4",
+  "P = -4",
+  "User password = user",
+  "Supplied password is owner password",
+  "extract for accessibility: allowed",
+  "extract for any purpose: allowed",
+  "print low resolution: allowed",
+  "print high resolution: allowed",
+  "modify document assembly: allowed",
+  "modify forms: allowed",
+  "modify annotations: allowed",
+  "modify other: allowed",
+  "modify anything: allowed",
+  "stream encryption method: AESv2",
+  "string encryption method: AESv2",
+  "file encryption method: AESv2"
+ ],
+ "pages": 2,
+ "streams": {
+  "3": "577110fe4bc6efe20c7727dd48e4f1a6dafd400194ad7819fa7ee5fb2fa85123",
+  "6": "e5ccaf2b9b8d2148350e46c733ef818a2a7da891ffb84365f6a022b34cae53ef",
+  "40": "203e2791d3410ac18ba121e0b17553d5d9fb140850138e6eb655f26621d3f2dc",
+  "46": "ebfc84a93893d1ad3cdcdac07ce2796f874193cca91ff66eea8b804b2043dcf7",
+  "47": "1a8af4dde43de4b5ebcfedc95b95ca7d0d154dc05cc0240bb3fdf466051b22fb",
+  "54": "6c9590fe3addf11d8119073dd9b628c2a2c5c5ee217a9b70137a499c7c5e4112",
+  "55": "a7a2bfcf70b726f7a4bb627a3b7d9ec33642c4ac12ca01fca5f4f2e046008bc2",
+  "56": "1b20e6a82964812e518d572fc4c11220d6ed23aba3d0842303d85bf7e108a052",
+  "59": "2e351f116534d456ba54da3b1f1c5710bd392bb2960dba098bd9a45e6d2c72c7",
+  "63": "d211fd4eb5b9c01967d0e55d867d970ac0d81e00ffa4134e659f77e120d45cee"
+ },
+ "objects": {
+  "obj:1 0 R": {
+   "value": {
+    "/Lang": "u:en",
+    "/MarkInfo": {
+     "/Marked": true
+    },
+    "/Metadata": "3 0 R",
+    "/Outlines": "4 0 R",
+    "/Pages": "5 0 R",
+    "/StructTreeRoot": "7 0 R",
+    "/Type": "/Catalog",
+    "/ViewerPreferences": "34 0 R"
+   }
+  },
+  "obj:2 0 R": {
+   "value": {
+    "/Author": "u:PdfLib",
+    "/CreationDate": "u:D:20261130154540+01'00'",
+    "/Creator": "u:Microsoft® Word for Microsoft 365",
+    "/ModDate": "u:D:20261130154540+01'00'",
+    "/Producer": "u:Microsoft® Word for Microsoft 365",
+    "/Title": "u:PdfLib parser fixture"
+   }
+  },
+  "obj:3 0 R": {
+   "stream": {
+    "dict": {
+     "/Length": 3181,
+     "/Subtype": "/XML",
+     "/Type": "/Metadata"
+    }
+   }
+  },
+  "obj:4 0 R": {
+   "value": {
+    "/First": "35 0 R",
+    "/Last": "35 0 R",
+    "/Type": "/Outlines"
+   }
+  },
+  "obj:5 0 R": {
+   "value": {
+    "/Count": 2,
+    "/Kids": [
+     "36 0 R",
+     "37 0 R"
+    ],
+    "/Type": "/Pages"
+   }
+  },
+  "obj:6 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/First": 198,
+     "/Length": 672,
+     "/N": 27,
+     "/Type": "/ObjStm"
+    }
+   }
+  },
+  "obj:7 0 R": {
+   "value": {
+    "/K": [
+     "10 0 R"
+    ],
+    "/ParentTree": "9 0 R",
+    "/ParentTreeNextKey": 3,
+    "/RoleMap": "8 0 R",
+    "/Type": "/StructTreeRoot"
+   }
+  },
+  "obj:8 0 R": {
+   "value": {
+    "/Annotation": "/Sect",
+    "/Artifact": "/Sect",
+    "/Chart": "/Sect",
+    "/Chartsheet": "/Part",
+    "/CommentAnchor": "/Span",
+    "/Diagram": "/Figure",
+    "/Dialogsheet": "/Part",
+    "/Endnote": "/Note",
+    "/Footer": "/Sect",
+    "/Footnote": "/Note",
+    "/Header": "/Sect",
+    "/InlineShape": "/Sect",
+    "/Macrosheet": "/Part",
+    "/Notes": "/Sect",
+    "/Slide": "/Sect",
+    "/Textbox": "/Sect",
+    "/Title": "/H1",
+    "/Workbook": "/Document",
+    "/Worksheet": "/Part"
+   }
+  },
+  "obj:9 0 R": {
+   "value": {
+    "/Nums": [
+     0,
+     "12 0 R",
+     1,
+     "14 0 R",
+     2,
+     "33 0 R"
+    ]
+   }
+  },
+  "obj:10 0 R": {
+   "value": {
+    "/K": [
+     "11 0 R",
+     "13 0 R",
+     "17 0 R",
+     "30 0 R",
+     "31 0 R",
+     "32 0 R"
+    ],
+    "/P": "7 0 R",
+    "/S": "/Document",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:11 0 R": {
+   "value": {
+    "/K": [
+     0
+    ],
+    "/P": "10 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/H1",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:12 0 R": {
+   "value": [
+    "11 0 R",
+    "13 0 R",
+    "16 0 R",
+    "13 0 R",
+    "21 0 R",
+    "23 0 R",
+    "27 0 R",
+    "29 0 R",
+    "30 0 R",
+    "31 0 R"
+   ]
+  },
+  "obj:13 0 R": {
+   "value": {
+    "/K": [
+     1,
+     "14 0 R",
+     3
+    ],
+    "/P": "10 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:14 0 R": {
+   "value": {
+    "/K": [
+     "15 0 R",
+     "16 0 R"
+    ],
+    "/P": "13 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/Link",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:15 0 R": {
+   "value": {
+    "/Obj": "38 0 R",
+    "/Pg": "36 0 R",
+    "/Type": "/OBJR"
+   }
+  },
+  "obj:16 0 R": {
+   "value": {
+    "/K": 2,
+    "/P": "14 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/Span",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:17 0 R": {
+   "value": {
+    "/K": [
+     "18 0 R",
+     "24 0 R"
+    ],
+    "/P": "10 0 R",
+    "/S": "/Table",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:18 0 R": {
+   "value": {
+    "/K": [
+     "19 0 R"
+    ],
+    "/P": "17 0 R",
+    "/S": "/THead",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:19 0 R": {
+   "value": {
+    "/K": [
+     "20 0 R",
+     "22 0 R"
+    ],
+    "/P": "18 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/TR",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:20 0 R": {
+   "value": {
+    "/K": [
+     "21 0 R"
+    ],
+    "/P": "19 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/TH",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:21 0 R": {
+   "value": {
+    "/K": [
+     4
+    ],
+    "/P": "20 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:22 0 R": {
+   "value": {
+    "/K": [
+     "23 0 R"
+    ],
+    "/P": "19 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/TH",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:23 0 R": {
+   "value": {
+    "/K": [
+     5
+    ],
+    "/P": "22 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:24 0 R": {
+   "value": {
+    "/K": [
+     "25 0 R"
+    ],
+    "/P": "17 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/TBody",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:25 0 R": {
+   "value": {
+    "/K": [
+     "26 0 R",
+     "28 0 R"
+    ],
+    "/P": "24 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/TR",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:26 0 R": {
+   "value": {
+    "/K": [
+     "27 0 R"
+    ],
+    "/P": "25 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/TH",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:27 0 R": {
+   "value": {
+    "/K": [
+     6
+    ],
+    "/P": "26 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:28 0 R": {
+   "value": {
+    "/K": [
+     "29 0 R"
+    ],
+    "/P": "25 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/TD",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:29 0 R": {
+   "value": {
+    "/K": [
+     7
+    ],
+    "/P": "28 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:30 0 R": {
+   "value": {
+    "/K": [
+     8
+    ],
+    "/P": "10 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:31 0 R": {
+   "value": {
+    "/A": "39 0 R",
+    "/Alt": "u:A gradient",
+    "/K": [
+     9
+    ],
+    "/P": "10 0 R",
+    "/Pg": "36 0 R",
+    "/S": "/Figure",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:32 0 R": {
+   "value": {
+    "/K": [
+     0
+    ],
+    "/P": "10 0 R",
+    "/Pg": "37 0 R",
+    "/S": "/P",
+    "/Type": "/StructElem"
+   }
+  },
+  "obj:33 0 R": {
+   "value": [
+    "32 0 R"
+   ]
+  },
+  "obj:34 0 R": {
+   "value": {
+    "/DisplayDocTitle": true
+   }
+  },
+  "obj:35 0 R": {
+   "value": {
+    "/Dest": [
+     "36 0 R",
+     "/XYZ",
+     69,
+     769,
+     0
+    ],
+    "/Parent": "4 0 R",
+    "/Title": "u:Reading real files"
+   }
+  },
+  "obj:36 0 R": {
+   "value": {
+    "/Annots": [
+     "38 0 R"
+    ],
+    "/Contents": "40 0 R",
+    "/Group": {
+     "/CS": "/DeviceRGB",
+     "/S": "/Transparency",
+     "/Type": "/Group"
+    },
+    "/MediaBox": [
+     0,
+     0,
+     595.2,
+     841.8
+    ],
+    "/Parent": "5 0 R",
+    "/Resources": {
+     "/ExtGState": {
+      "/GS7": "41 0 R",
+      "/GS8": "42 0 R"
+     },
+     "/Font": {
+      "/F1": "43 0 R",
+      "/F2": "44 0 R",
+      "/F3": "45 0 R"
+     },
+     "/ProcSet": [
+      "/PDF",
+      "/Text",
+      "/ImageB",
+      "/ImageC",
+      "/ImageI"
+     ],
+     "/XObject": {
+      "/Image17": "46 0 R"
+     }
+    },
+    "/StructParents": 0,
+    "/Tabs": "/S",
+    "/Type": "/Page"
+   }
+  },
+  "obj:37 0 R": {
+   "value": {
+    "/Contents": "47 0 R",
+    "/Group": {
+     "/CS": "/DeviceRGB",
+     "/S": "/Transparency",
+     "/Type": "/Group"
+    },
+    "/MediaBox": [
+     0,
+     0,
+     595.2,
+     841.8
+    ],
+    "/Parent": "5 0 R",
+    "/Resources": {
+     "/ExtGState": {
+      "/GS7": "41 0 R",
+      "/GS8": "42 0 R"
+     },
+     "/Font": {
+      "/F2": "44 0 R"
+     },
+     "/ProcSet": [
+      "/PDF",
+      "/Text",
+      "/ImageB",
+      "/ImageC",
+      "/ImageI"
+     ]
+    },
+    "/StructParents": 2,
+    "/Tabs": "/S",
+    "/Type": "/Page"
+   }
+  },
+  "obj:38 0 R": {
+   "value": {
+    "/A": {
+     "/S": "/URI",
+     "/Type": "/Action",
+     "/URI": "u:https://example.com/"
+    },
+    "/BS": {
+     "/W": 0
+    },
+    "/F": 4,
+    "/Rect": [
+     145.05,
+     686.6,
+     176.55,
+     714.4
+    ],
+    "/StructParent": 1,
+    "/Subtype": "/Link"
+   }
+  },
+  "obj:39 0 R": {
+   "value": {
+    "/BBox": "48 0 R",
+    "/O": "/Layout",
+    "/Placement": "/Block"
+   }
+  },
+  "obj:40 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 1216
+    }
+   }
+  },
+  "obj:41 0 R": {
+   "value": {
+    "/BM": "/Normal",
+    "/Type": "/ExtGState",
+    "/ca": 1
+   }
+  },
+  "obj:42 0 R": {
+   "value": {
+    "/BM": "/Normal",
+    "/CA": 1,
+    "/Type": "/ExtGState"
+   }
+  },
+  "obj:43 0 R": {
+   "value": {
+    "/BaseFont": "/BCDEEE+TimesNewRomanPS-BoldMT",
+    "/Encoding": "/WinAnsiEncoding",
+    "/FirstChar": 32,
+    "/FontDescriptor": "49 0 R",
+    "/LastChar": 120,
+    "/Name": "/F1",
+    "/Subtype": "/TrueType",
+    "/Type": "/Font",
+    "/Widths": "50 0 R"
+   }
+  },
+  "obj:44 0 R": {
+   "value": {
+    "/BaseFont": "/BCDFEE+TimesNewRomanPSMT",
+    "/Encoding": "/WinAnsiEncoding",
+    "/FirstChar": 32,
+    "/FontDescriptor": "51 0 R",
+    "/LastChar": 233,
+    "/Name": "/F2",
+    "/Subtype": "/TrueType",
+    "/Type": "/Font",
+    "/Widths": "52 0 R"
+   }
+  },
+  "obj:45 0 R": {
+   "value": {
+    "/BaseFont": "/BCDGEE+TimesNewRomanPSMT",
+    "/DescendantFonts": "53 0 R",
+    "/Encoding": "/Identity-H",
+    "/Subtype": "/Type0",
+    "/ToUnicode": "54 0 R",
+    "/Type": "/Font"
+   }
+  },
+  "obj:46 0 R": {
+   "stream": {
+    "dict": {
+     "/BitsPerComponent": 8,
+     "/ColorSpace": "/DeviceRGB",
+     "/Filter": "/FlateDecode",
+     "/Height": 16,
+     "/Interpolate": false,
+     "/Length": 688,
+     "/Subtype": "/Image",
+     "/Type": "/XObject",
+     "/Width": 24
+    }
+   }
+  },
+  "obj:47 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 192
+    }
+   }
+  },
+  "obj:48 0 R": {
+   "value": [
+    72,
+    585.01,
+    144,
+    633.01
+   ]
+  },
+  "obj:49 0 R": {
+   "value": {
+    "/Ascent": 891,
+    "/AvgWidth": 427,
+    "/CapHeight": 677,
+    "/Descent": -216,
+    "/Flags": 32,
+    "/FontBBox": [
+     -558,
+     -216,
+     2000,
+     677
+    ],
+    "/FontFile2": "55 0 R",
+    "/FontName": "/BCDEEE+TimesNewRomanPS-BoldMT",
+    "/FontWeight": 700,
+    "/ItalicAngle": 0,
+    "/Leading": 42,
+    "/MaxWidth": 2558,
+    "/StemV": 42,
+    "/Type": "/FontDescriptor",
+    "/XHeight": 250
+   }
+  },
+  "obj:50 0 R": {
+   "value": [
+    250,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    611,
+    0,
+    722,
+    0,
+    667,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    500,
+    0,
+    444,
+    556,
+    444,
+    333,
+    500,
+    0,
+    278,
+    0,
+    0,
+    278,
+    0,
+    556,
+    500,
+    0,
+    0,
+    444,
+    389,
+    333,
+    556,
+    0,
+    0,
+    500
+   ]
+  },
+  "obj:51 0 R": {
+   "value": {
+    "/Ascent": 891,
+    "/AvgWidth": 401,
+    "/CapHeight": 693,
+    "/Descent": -216,
+    "/Flags": 32,
+    "/FontBBox": [
+     -568,
+     -216,
+     2046,
+     693
+    ],
+    "/FontFile2": "56 0 R",
+    "/FontName": "/BCDFEE+TimesNewRomanPSMT",
+    "/FontWeight": 400,
+    "/ItalicAngle": 0,
+    "/Leading": 42,
+    "/MaxWidth": 2614,
+    "/StemV": 40,
+    "/Type": "/FontDescriptor",
+    "/XHeight": 250
+   }
+  },
+  "obj:52 0 R": {
+   "value": [
+    250,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    250,
+    0,
+    250,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    278,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    722,
+    0,
+    667,
+    722,
+    0,
+    556,
+    0,
+    0,
+    0,
+    0,
+    0,
+    611,
+    0,
+    0,
+    0,
+    556,
+    0,
+    0,
+    556,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    444,
+    500,
+    444,
+    500,
+    444,
+    333,
+    500,
+    500,
+    278,
+    0,
+    500,
+    278,
+    778,
+    500,
+    500,
+    500,
+    0,
+    333,
+    389,
+    278,
+    500,
+    0,
+    722,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    444
+   ]
+  },
+  "obj:53 0 R": {
+   "value": [
+    "57 0 R"
+   ]
+  },
+  "obj:54 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 272
+    }
+   }
+  },
+  "obj:55 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 23696,
+     "/Length1": 66612
+    }
+   }
+  },
+  "obj:56 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 36528,
+     "/Length1": 86268
+    }
+   }
+  },
+  "obj:57 0 R": {
+   "value": {
+    "/BaseFont": "/BCDGEE+TimesNewRomanPSMT",
+    "/CIDSystemInfo": "58 0 R",
+    "/CIDToGIDMap": "59 0 R",
+    "/DW": 1000,
+    "/FontDescriptor": "60 0 R",
+    "/Subtype": "/CIDFontType2",
+    "/Type": "/Font",
+    "/W": "61 0 R"
+   }
+  },
+  "obj:58 0 R": {
+   "value": {
+    "/Ordering": "u:Identity",
+    "/Registry": "u:Adobe",
+    "/Supplement": 0
+   }
+  },
+  "obj:59 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 48
+    }
+   }
+  },
+  "obj:60 0 R": {
+   "value": {
+    "/Ascent": 891,
+    "/AvgWidth": 401,
+    "/CapHeight": 693,
+    "/Descent": -216,
+    "/Flags": 32,
+    "/FontBBox": [
+     -568,
+     -216,
+     2046,
+     693
+    ],
+    "/FontFile2": "56 0 R",
+    "/FontName": "/BCDGEE+TimesNewRomanPSMT",
+    "/FontWeight": 400,
+    "/ItalicAngle": 0,
+    "/Leading": 42,
+    "/MaxWidth": 2614,
+    "/StemV": 40,
+    "/Type": "/FontDescriptor",
+    "/XHeight": 250
+   }
+  },
+  "obj:61 0 R": {
+   "value": [
+    0,
+    [
+     778
+    ],
+    1,
+    [
+     743,
+     536,
+     420,
+     442,
+     524
+    ]
+   ]
+  },
+  "obj:62 0 R": {
+   "value": {
+    "/CF": {
+     "/StdCF": {
+      "/AuthEvent": "/DocOpen",
+      "/CFM": "/AESV2",
+      "/Length": 16
+     }
+    },
+    "/EncryptMetadata": false,
+    "/Filter": "/Standard",
+    "/Length": 128,
+    "/O": "b:0ba3835f88f90388e74e54584125ce142be0de24c6b0d37746e075b891756671",
+    "/P": -4,
+    "/R": 4,
+    "/StmF": "/StdCF",
+    "/StrF": "/StdCF",
+    "/U": "b:5870b2cb075aacc5d7ca27e4b31c341b0122456a91bae5134273a6db134c87c4",
+    "/V": 4
+   }
+  },
+  "obj:63 0 R": {
+   "stream": {
+    "dict": {
+     "/DecodeParms": {
+      "/Columns": 5,
+      "/Predictor": 12
+     },
+     "/Encrypt": "62 0 R",
+     "/Filter": "/FlateDecode",
+     "/ID": [
+      "b:bdb867cca12d1c4e92bf2f8a4a99f19f",
+      "b:31415926535897932384626433832795"
+     ],
+     "/Info": "2 0 R",
+     "/Length": 134,
+     "/Root": "1 0 R",
+     "/Size": 64,
+     "/Type": "/XRef",
+     "/W": [
+      1,
+      3,
+      1
+     ]
+    }
+   }
+  },
+  "trailer": {
+   "value": {
+    "/DecodeParms": {
+     "/Columns": 5,
+     "/Predictor": 12
+    },
+    "/Encrypt": "62 0 R",
+    "/Filter": "/FlateDecode",
+    "/ID": [
+     "b:bdb867cca12d1c4e92bf2f8a4a99f19f",
+     "b:31415926535897932384626433832795"
+    ],
+    "/Info": "2 0 R",
+    "/Length": 134,
+    "/Root": "1 0 R",
+    "/Size": 64,
+    "/Type": "/XRef",
+    "/W": [
+     1,
+     3,
+     1
+    ]
+   }
+  }
+ }
+}

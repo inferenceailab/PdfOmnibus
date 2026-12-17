@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A .NET Framework 4.8 application that references PdfOmnibus itself: the libraries' netstandard2.0 build, which .NET
+       Framework 4.6.2 and later load. An application takes the packages the same way. C# 9 or later, for
+       the options' init-only properties. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PdfOmnibus\PdfOmnibus.csproj" />
+    <ProjectReference Include="..\..\..\src\PdfOmnibus.Html\PdfOmnibus.Html.csproj" />
+  </ItemGroup>
+
+</Project>

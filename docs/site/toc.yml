@@ -1,0 +1,6 @@
+- name: Home
+  href: index.md
+- name: Guides
+  href: guide/
+- name: API reference
+  href: api/

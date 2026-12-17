@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A quarterly report, made up: what report.xsl formats into report-fo.pdf. -->
+<report title="Quarterly report" period="Third quarter 2026" company="Lumen Paper Co.">
+  <chapter id="summary" title="Summary">
+    <para>Sales rose by twelve percent in the third quarter<note>Compared with the third quarter of 2025, at the prices of the time.</note>, led by the paper and office supplies lines. The toner line fell short of its target and is reviewed in <link to="toner">the chapter on toner</link>.</para>
+    <para>Shipping costs went up by four percent. The new carrier contract starts in February and should bring them back to last year's level<note>The contract is published at <web href="https://example.org/carriers">example.org/carriers</web>.</note>.</para>
+    <list>
+      <item>Paper and office supplies grew by fifteen percent, the most of any line.</item>
+      <item>Writing instruments held their level, with a new range of refill pens selling well in schools.</item>
+      <item>Toner fell by six percent as two large customers moved to managed print services.</item>
+    </list>
+  </chapter>
+  <chapter id="sales" title="Sales by line">
+    <para>The table shows each product's sales in the quarter, grouped by line<note>Lines group products the way the sales team reports them; a product belongs to one line.</note>. Amounts are in euros, without VAT.</para>
+    <table>
+      <group name="Paper">
+        <line product="Copy paper A4, 500 sheets" quantity="12400" amount="61380"/>
+        <line product="Copy paper A3, 500 sheets" quantity="2150" amount="21285"/>
+        <line product="Recycled paper A4" quantity="5320" amount="28196"/>
+        <line product="Photo paper, glossy" quantity="860" amount="11180"/>
+      </group>
+      <group name="Office supplies">
+        <line product="Lever arch files" quantity="7800" amount="18330"/>
+        <line product="Ring binders" quantity="5200" amount="10660"/>
+        <line product="Sticky notes, 12 pads" quantity="3900" amount="15405"/>
+      </group>
+      <group name="Writing">
+        <line product="Ballpoint pens, box of 50" quantity="1840" amount="23000"/>
+        <line product="Refill pens, box of 10" quantity="2610" amount="18270"/>
+        <line product="Markers, set of 8" quantity="1320" amount="10560"/>
+      </group>
+      <group name="Toner">
+        <line product="Toner, black" quantity="940" amount="60160"/>
+        <line product="Toner, colour set" quantity="210" amount="39900"/>
+      </group>
+    </table>
+    <para>Paper sold best in September, when schools reopened. Office supplies sold evenly over the quarter.</para>
+  </chapter>
+  <chapter id="toner" title="Toner">
+    <para>Toner sales fell by six percent. Two large customers moved to managed print services, in which the printer's maker supplies toner itself<note>Both customers remain customers for paper and office supplies.</note>.</para>
+    <para>The line is reviewed in January. Three ways forward are open:</para>
+    <list>
+      <item>Offer managed print services with a partner, keeping customers who want them.</item>
+      <item>Concentrate on compatible toner for small offices, where prices matter most.</item>
+      <item>Leave the line, and use its warehouse space for paper, which grows.</item>
+    </list>
+    <para>The <link to="summary">summary</link> puts the line in context of the quarter.</para>
+  </chapter>
+</report>

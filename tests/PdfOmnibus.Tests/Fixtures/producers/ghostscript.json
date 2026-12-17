@@ -1,0 +1,729 @@
+{
+ "pages": 2,
+ "xref": {
+  "1": [
+   "offset",
+   2165,
+   0
+  ],
+  "2": [
+   "stream",
+   8,
+   26
+  ],
+  "3": [
+   "offset",
+   2099,
+   0
+  ],
+  "4": [
+   "offset",
+   1724,
+   0
+  ],
+  "5": [
+   "offset",
+   84,
+   0
+  ],
+  "6": [
+   "stream",
+   8,
+   12
+  ],
+  "7": [
+   "stream",
+   8,
+   0
+  ],
+  "8": [
+   "offset",
+   30679,
+   0
+  ],
+  "9": [
+   "stream",
+   8,
+   20
+  ],
+  "10": [
+   "stream",
+   8,
+   23
+  ],
+  "11": [
+   "stream",
+   8,
+   1
+  ],
+  "12": [
+   "stream",
+   8,
+   21
+  ],
+  "13": [
+   "stream",
+   8,
+   24
+  ],
+  "14": [
+   "stream",
+   8,
+   2
+  ],
+  "15": [
+   "stream",
+   8,
+   3
+  ],
+  "16": [
+   "stream",
+   8,
+   4
+  ],
+  "17": [
+   "stream",
+   8,
+   5
+  ],
+  "18": [
+   "stream",
+   8,
+   6
+  ],
+  "19": [
+   "stream",
+   8,
+   22
+  ],
+  "20": [
+   "stream",
+   8,
+   25
+  ],
+  "21": [
+   "stream",
+   8,
+   7
+  ],
+  "22": [
+   "stream",
+   8,
+   8
+  ],
+  "23": [
+   "stream",
+   8,
+   9
+  ],
+  "24": [
+   "stream",
+   8,
+   10
+  ],
+  "25": [
+   "stream",
+   8,
+   11
+  ],
+  "26": [
+   "stream",
+   8,
+   13
+  ],
+  "27": [
+   "stream",
+   8,
+   14
+  ],
+  "28": [
+   "stream",
+   8,
+   15
+  ],
+  "29": [
+   "offset",
+   1931,
+   0
+  ],
+  "30": [
+   "offset",
+   1467,
+   0
+  ],
+  "31": [
+   "stream",
+   8,
+   17
+  ],
+  "32": [
+   "stream",
+   8,
+   16
+  ],
+  "33": [
+   "stream",
+   8,
+   18
+  ],
+  "34": [
+   "stream",
+   8,
+   19
+  ],
+  "35": [
+   "offset",
+   3311,
+   0
+  ],
+  "36": [
+   "offset",
+   11384,
+   0
+  ],
+  "37": [
+   "offset",
+   22417,
+   0
+  ],
+  "38": [
+   "offset",
+   2289,
+   0
+  ],
+  "39": [
+   "offset",
+   2578,
+   0
+  ],
+  "40": [
+   "offset",
+   3027,
+   0
+  ],
+  "41": [
+   "offset",
+   29151,
+   0
+  ],
+  "42": [
+   "offset",
+   31687,
+   0
+  ]
+ },
+ "streams": {
+  "5": "4739395b3e15ad7957c01d3ef25e493d3537af5889fbe5bb44135d53d30b53da",
+  "8": "9b32e5d19ee7a5209e1baa951093d84320dad60801910789ffb8629b12f498bc",
+  "30": "71ed480708b6021cf38be4b681021e1b76d983dc08f5027398836a86d5fd8f90",
+  "35": "df3ae7c6d6267c075bb5969417a5dd194c488908e13094c7763edecdf5ec1da1",
+  "36": "6f2a2f16bba3482ca0d1fff3a3038a66351fa3f7652be270c6f835556ca7dc56",
+  "37": "2dca324915c3f44ab8d1360abd40f80f5d09cd6aa8ab989e8ba196e077954147",
+  "38": "fa29655d7dd9c75d6fcfa08052e5bcbf27f4951d550580c27190492fdab0f69c",
+  "39": "658d8c94034c3f8ae4e6e8e0a7af85ae6edf33b702f91436199d46f6cef354b0",
+  "40": "d1c90b81de789ff366d01a94e1802d92b5b30d6c9a2af698e443c8ea7051930a",
+  "41": "3622e6160ee0fe30ff842b4151de2f58786138ab8c4d94484dcbc76c9a9cf595",
+  "42": "c0e09d3bb38a68ed26c434c3afedd0caa590f621444e28b8b00c2644908825ca"
+ },
+ "objects": {
+  "obj:1 0 R": {
+   "value": {
+    "/Metadata": "41 0 R",
+    "/OpenAction": [
+     "4 0 R",
+     "/XYZ",
+     null,
+     null,
+     0
+    ],
+    "/PageMode": "/UseOutlines",
+    "/Pages": "3 0 R",
+    "/Type": "/Catalog"
+   }
+  },
+  "obj:2 0 R": {
+   "value": {
+    "/CreationDate": "u:D:20261130144144Z00'00'",
+    "/ModDate": "u:D:20261130144144Z00'00'",
+    "/Producer": "u:GPL Ghostscript 10.05.1",
+    "/Title": "u:PdfLib parser fixture"
+   }
+  },
+  "obj:3 0 R": {
+   "value": {
+    "/Count": 2,
+    "/Kids": [
+     "4 0 R",
+     "29 0 R"
+    ],
+    "/Type": "/Pages"
+   }
+  },
+  "obj:4 0 R": {
+   "value": {
+    "/Annots": [
+     "25 0 R"
+    ],
+    "/Contents": "5 0 R",
+    "/MediaBox": [
+     0,
+     0,
+     595.3,
+     841.89
+    ],
+    "/Parent": "3 0 R",
+    "/Resources": {
+     "/ExtGState": "26 0 R",
+     "/Font": "28 0 R",
+     "/ProcSet": [
+      "/PDF",
+      "/ImageC",
+      "/Text"
+     ],
+     "/Properties": "27 0 R"
+    },
+    "/Rotate": 0,
+    "/Type": "/Page"
+   }
+  },
+  "obj:5 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": "6 0 R"
+    }
+   }
+  },
+  "obj:6 0 R": {
+   "value": 1313
+  },
+  "obj:7 0 R": {
+   "value": {
+    "/MCID": 0
+   }
+  },
+  "obj:8 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/First": 182,
+     "/Length": 911,
+     "/N": 27,
+     "/Type": "/ObjStm"
+    }
+   }
+  },
+  "obj:9 0 R": {
+   "value": {
+    "/BaseFont": "/DBHQDV+DejaVuSans-Bold",
+    "/FirstChar": 1,
+    "/FontDescriptor": "10 0 R",
+    "/LastChar": 12,
+    "/Subtype": "/TrueType",
+    "/ToUnicode": "38 0 R",
+    "/Type": "/Font",
+    "/Widths": [
+     770,
+     678,
+     675,
+     716,
+     343,
+     712,
+     716,
+     348,
+     493,
+     343,
+     741,
+     595
+    ]
+   }
+  },
+  "obj:10 0 R": {
+   "value": {
+    "/Ascent": 759,
+    "/CapHeight": 759,
+    "/Descent": -215,
+    "/Flags": 4,
+    "/FontBBox": [
+     0,
+     -215,
+     750,
+     759
+    ],
+    "/FontFile2": "35 0 R",
+    "/FontName": "/DBHQDV+DejaVuSans-Bold",
+    "/ItalicAngle": 0,
+    "/StemV": 112,
+    "/Type": "/FontDescriptor"
+   }
+  },
+  "obj:11 0 R": {
+   "value": {
+    "/MCID": 1
+   }
+  },
+  "obj:12 0 R": {
+   "value": {
+    "/BaseFont": "/RNVLNI+DejaVuSerif",
+    "/FirstChar": 1,
+    "/FontDescriptor": "13 0 R",
+    "/LastChar": 38,
+    "/Subtype": "/TrueType",
+    "/ToUnicode": "39 0 R",
+    "/Type": "/Font",
+    "/Widths": [
+     722,
+     318,
+     513,
+     948,
+     596,
+     320,
+     640,
+     602,
+     560,
+     644,
+     592,
+     644,
+     402,
+     370,
+     478,
+     320,
+     640,
+     644,
+     856,
+     673,
+     664,
+     640,
+     802,
+     694,
+     667,
+     640,
+     337,
+     318,
+     606,
+     318,
+     765,
+     592,
+     829,
+     650,
+     518,
+     598,
+     675,
+     685
+    ]
+   }
+  },
+  "obj:13 0 R": {
+   "value": {
+    "/Ascent": 799,
+    "/CapHeight": 799,
+    "/Descent": -222,
+    "/Flags": 4,
+    "/FontBBox": [
+     -5,
+     -222,
+     920,
+     799
+    ],
+    "/FontFile2": "36 0 R",
+    "/FontName": "/RNVLNI+DejaVuSerif",
+    "/ItalicAngle": 0,
+    "/StemV": 138,
+    "/Type": "/FontDescriptor"
+   }
+  },
+  "obj:14 0 R": {
+   "value": {
+    "/MCID": 2
+   }
+  },
+  "obj:15 0 R": {
+   "value": {
+    "/MCID": 3
+   }
+  },
+  "obj:16 0 R": {
+   "value": {
+    "/SA": false,
+    "/Type": "/ExtGState"
+   }
+  },
+  "obj:17 0 R": {
+   "value": {
+    "/MCID": 4
+   }
+  },
+  "obj:18 0 R": {
+   "value": {
+    "/MCID": 5
+   }
+  },
+  "obj:19 0 R": {
+   "value": {
+    "/BaseFont": "/UICHGL+DejaVuSerif-Bold",
+    "/FirstChar": 1,
+    "/FontDescriptor": "20 0 R",
+    "/LastChar": 10,
+    "/Subtype": "/TrueType",
+    "/ToUnicode": "40 0 R",
+    "/Type": "/Font",
+    "/Widths": [
+     752,
+     527,
+     667,
+     699,
+     727,
+     609,
+     636,
+     744,
+     596,
+     462
+    ]
+   }
+  },
+  "obj:20 0 R": {
+   "value": {
+    "/Ascent": 759,
+    "/CapHeight": 759,
+    "/Descent": -14,
+    "/Flags": 4,
+    "/FontBBox": [
+     0,
+     -14,
+     733,
+     759
+    ],
+    "/FontFile2": "37 0 R",
+    "/FontName": "/UICHGL+DejaVuSerif-Bold",
+    "/ItalicAngle": 0,
+    "/StemV": 109,
+    "/Type": "/FontDescriptor"
+   }
+  },
+  "obj:21 0 R": {
+   "value": {
+    "/MCID": 6
+   }
+  },
+  "obj:22 0 R": {
+   "value": {
+    "/MCID": 7
+   }
+  },
+  "obj:23 0 R": {
+   "value": {
+    "/MCID": 8
+   }
+  },
+  "obj:24 0 R": {
+   "value": {
+    "/MCID": 9
+   }
+  },
+  "obj:25 0 R": {
+   "value": {
+    "/A": {
+     "/S": "/URI",
+     "/Type": "/Action",
+     "/URI": "u:https://example.com/"
+    },
+    "/Border": [
+     0,
+     0,
+     0
+    ],
+    "/Rect": [
+     222.193,
+     731.439,
+     255.857,
+     745.439
+    ],
+    "/StructParent": 2,
+    "/Subtype": "/Link",
+    "/Type": "/Annot"
+   }
+  },
+  "obj:26 0 R": {
+   "value": {
+    "/R16": "16 0 R"
+   }
+  },
+  "obj:27 0 R": {
+   "value": {
+    "/R11": "11 0 R",
+    "/R14": "14 0 R",
+    "/R15": "15 0 R",
+    "/R17": "17 0 R",
+    "/R18": "18 0 R",
+    "/R21": "21 0 R",
+    "/R22": "22 0 R",
+    "/R23": "23 0 R",
+    "/R24": "24 0 R",
+    "/R7": "7 0 R"
+   }
+  },
+  "obj:28 0 R": {
+   "value": {
+    "/R12": "12 0 R",
+    "/R19": "19 0 R",
+    "/R9": "9 0 R"
+   }
+  },
+  "obj:29 0 R": {
+   "value": {
+    "/Contents": "30 0 R",
+    "/MediaBox": [
+     0,
+     0,
+     595.3,
+     841.89
+    ],
+    "/Parent": "3 0 R",
+    "/Resources": {
+     "/Font": "34 0 R",
+     "/ProcSet": [
+      "/PDF",
+      "/Text"
+     ],
+     "/Properties": "33 0 R"
+    },
+    "/Rotate": 0,
+    "/Type": "/Page"
+   }
+  },
+  "obj:30 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": "31 0 R"
+    }
+   }
+  },
+  "obj:31 0 R": {
+   "value": 185
+  },
+  "obj:32 0 R": {
+   "value": {
+    "/MCID": 0
+   }
+  },
+  "obj:33 0 R": {
+   "value": {
+    "/R32": "32 0 R"
+   }
+  },
+  "obj:34 0 R": {
+   "value": {
+    "/R12": "12 0 R"
+   }
+  },
+  "obj:35 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 7989,
+     "/Length1": 21216
+    }
+   }
+  },
+  "obj:36 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 10948,
+     "/Length1": 19076
+    }
+   }
+  },
+  "obj:37 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 6650,
+     "/Length1": 13292
+    }
+   }
+  },
+  "obj:38 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 221
+    }
+   }
+  },
+  "obj:39 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 381
+    }
+   }
+  },
+  "obj:40 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/Length": 216
+    }
+   }
+  },
+  "obj:41 0 R": {
+   "stream": {
+    "dict": {
+     "/Length": 1451,
+     "/Subtype": "/XML",
+     "/Type": "/Metadata"
+    }
+   }
+  },
+  "obj:42 0 R": {
+   "stream": {
+    "dict": {
+     "/Filter": "/FlateDecode",
+     "/ID": [
+      "b:96f8d371fd1034ce5d83a538eec90217",
+      "b:96f8d371fd1034ce5d83a538eec90217"
+     ],
+     "/Index": [
+      0,
+      43
+     ],
+     "/Info": "2 0 R",
+     "/Length": 133,
+     "/Root": "1 0 R",
+     "/Size": 43,
+     "/Type": "/XRef",
+     "/W": [
+      1,
+      2,
+      2
+     ]
+    }
+   }
+  },
+  "trailer": {
+   "value": {
+    "/Filter": "/FlateDecode",
+    "/ID": [
+     "b:96f8d371fd1034ce5d83a538eec90217",
+     "b:96f8d371fd1034ce5d83a538eec90217"
+    ],
+    "/Index": [
+     0,
+     43
+    ],
+    "/Info": "2 0 R",
+    "/Length": 133,
+    "/Root": "1 0 R",
+    "/Size": 43,
+    "/Type": "/XRef",
+    "/W": [
+     1,
+     2,
+     2
+    ]
+   }
+  }
+ }
+}

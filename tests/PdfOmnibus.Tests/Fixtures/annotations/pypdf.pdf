@@ -1,0 +1,232 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf fixture)
+/CreationDate (D\07220261201000000Z)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 3
+/Kids [ 4 0 R 5 0 R 6 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+>>
+endobj
+4 0 obj
+<<
+/Type /Page
+/Resources <<
+>>
+/MediaBox [ 0.0 0.0 400 400 ]
+/Parent 2 0 R
+/Annots [ 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 13 0 R 14 0 R 15 0 R 16 0 R 17 0 R 18 0 R 19 0 R ]
+>>
+endobj
+5 0 obj
+<<
+/Type /Page
+/Resources <<
+>>
+/MediaBox [ 0.0 0.0 400 400 ]
+/Parent 2 0 R
+>>
+endobj
+6 0 obj
+<<
+/Type /Page
+/Resources <<
+>>
+/MediaBox [ 0.0 0.0 400 400 ]
+/Parent 2 0 R
+/Annots 20 0 R
+>>
+endobj
+7 0 obj
+<<
+/Subtype /Text
+/Rect [ 20 340 40 360 ]
+/Contents (Check this figure)
+/Open false
+/Flags 0
+/P 4 0 R
+/T (Reviewer A)
+/Subj (Question)
+/NM (note\0551)
+/M (D\07220261201103000\05301\04700\047)
+/CreationDate (D\07220261201100000Z)
+/C [ 1 0.8 0.0 ]
+/F 4
+/Name /Comment
+/Popup 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Type /Annot
+/Subtype /Popup
+/Rect [ 50 300 200 360 ]
+/Open false
+/Parent 7 0 R
+/P 4 0 R
+>>
+endobj
+9 0 obj
+<<
+/Subtype /Text
+/Rect [ 20 340 40 360 ]
+/Contents (Fixed in the next draft)
+/Open false
+/Flags 0
+/P 4 0 R
+/T (Author B)
+/IRT 7 0 R
+/RT /R
+/M (D\07220261202090000Z)
+/F 4
+>>
+endobj
+10 0 obj
+<<
+/Subtype /Highlight
+/Rect [ 60 250 260 290 ]
+/QuadPoints [ 60 290 260 290 60 275 260 275 60 268 180 268 60 252 180 252 ]
+/C [ 1 1 0.0 ]
+/P 4 0 R
+/T (Reviewer A)
+/CA 0.5
+/F 4
+>>
+endobj
+11 0 obj
+<<
+/Subtype /FreeText
+/Rect [ 280 340 380 370 ]
+/Contents (Draft)
+/DS (font\072 normal normal 14pt Helvetica\073text\055align\072left\073color\072\043000000)
+/DA (0\0560 0\0560 0\0560 rg)
+/C [ 1 1 1 ]
+/P 4 0 R
+>>
+endobj
+12 0 obj
+<<
+/Subtype /Line
+/Rect [ 20 195 180 225 ]
+/L [ 20 200 180 220 ]
+/LE [ /None /None ]
+/IC [ 0.5 0.5 0.5 ]
+/Contents ()
+/P 4 0 R
+>>
+endobj
+13 0 obj
+<<
+/Type /Annot
+/Subtype /Square
+/Rect [ 200 180 260 230 ]
+/IC [ 1 0.0 0.0 ]
+/P 4 0 R
+>>
+endobj
+14 0 obj
+<<
+/Type /Annot
+/Subtype /Circle
+/Rect [ 280 180 340 230 ]
+/P 4 0 R
+>>
+endobj
+15 0 obj
+<<
+/Type /Annot
+/Subtype /Polygon
+/Vertices [ 20 120 60 160 100 120 ]
+/IT /PolygonCloud
+/Rect [ 20 120 100 160 ]
+/P 4 0 R
+>>
+endobj
+16 0 obj
+<<
+/Type /Annot
+/Subtype /Link
+/Rect [ 120 120 220 140 ]
+/Border [ 0 0 0 ]
+/A <<
+/S /URI
+/Type /Action
+/URI (https\072\057\057example\056org\057annotations)
+>>
+/P 4 0 R
+>>
+endobj
+17 0 obj
+<<
+/Type /Annot
+/Subtype /Ink
+/Rect [ 240 100 300 160 ]
+/InkList [ [ 240 100 270 160 300 100 ] ]
+/C [ 0.0 0.0 1 ]
+>>
+endobj
+18 0 obj
+<<
+/Type /Annot
+/Subtype /StrikeOut
+/Rect [ 60 60 200 80 ]
+/QuadPoints [ 60 80 200 80 60 60 200 60 ]
+/C [ 1 0.0 0.0 ]
+/T (Reviewer A)
+>>
+endobj
+19 0 obj
+<<
+/Type /Annot
+/Subtype /Stamp
+/Rect [ 300 20 380 60 ]
+/Name /Draft
+/F 2
+>>
+endobj
+20 0 obj
+[ null 9999 0 R ]
+endobj
+xref
+0 21
+0000000000 65535 f 
+0000000015 00000 n 
+0000000099 00000 n 
+0000000170 00000 n 
+0000000219 00000 n 
+0000000413 00000 n 
+0000000507 00000 n 
+0000000616 00000 n 
+0000000913 00000 n 
+0000001023 00000 n 
+0000001212 00000 n 
+0000001408 00000 n 
+0000001637 00000 n 
+0000001783 00000 n 
+0000001888 00000 n 
+0000001975 00000 n 
+0000002116 00000 n 
+0000002304 00000 n 
+0000002437 00000 n 
+0000002590 00000 n 
+0000002683 00000 n 
+trailer
+<<
+/Size 21
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+2717
+%%EOF

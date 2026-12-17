@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Invoice 2026-0042</title><meta name="author" content="Example Supplies Ltd">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  @page { size: A4; margin: 25mm 20mm 30mm;
+    @bottom-left { content: "Example Supplies Ltd · 1 Sample Street · Exampletown"; font-size: 7.5pt; color: #666 }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 7.5pt; color: #666 } }
+  body { font-size: 10pt; color: #222; line-height: 1.35 }
+  .brand { font-size: 20pt; font-weight: bold; color: #1d4e89; margin: 0 }
+  .muted { color: #666 }
+  table.meta { width: 100%; margin: 18pt 0; border-collapse: collapse }
+  table.meta td { vertical-align: top; padding: 0 }
+  h1 { font-size: 16pt; margin: 0 0 4pt }
+  table.lines { width: 100%; border-collapse: collapse; margin-top: 12pt }
+  table.lines th { text-align: left; border-bottom: 1.5pt solid #1d4e89; padding: 4pt; font-size: 9pt }
+  table.lines td { border-bottom: 0.5pt solid #ccc; padding: 4pt; vertical-align: top }
+  .num { text-align: right; white-space: nowrap }
+  table.totals { margin: 12pt 0 0 auto; border-collapse: collapse; width: 45% }
+  table.totals td { padding: 3pt 4pt }
+  table.totals .grand td { font-weight: bold; border-top: 1.5pt solid #1d4e89; font-size: 11pt }
+  .note { margin-top: 24pt; padding: 8pt 10pt; background: #f3f6fa; border-left: 3pt solid #1d4e89; font-size: 9pt }
+</style></head>
+<body>
+  <p class="brand">Example Supplies</p>
+  <table class="meta"><tr>
+    <td><span class="muted">Bill to</span><br><b>Northwind Traders</b><br>12 Harbour Road<br>Port Example, EX1 2AB</td>
+    <td style="text-align: right"><h1>Invoice</h1>No. 2026-0042<br>Date: 3 December 2026<br>Due: 2 January 2027</td>
+  </tr></table>
+  <table class="lines">
+    <thead><tr><th>Item</th><th>Description</th><th class="num">Qty</th><th class="num">Unit price</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      <tr><td>P-1001</td><td>Paper, A4, 80 g/m², box of 5 reams</td><td class="num">4</td><td class="num">24.50</td><td class="num">98.00</td></tr>
+      <tr><td>P-2040</td><td>Ballpoint pens, blue, pack of 50</td><td class="num">2</td><td class="num">17.90</td><td class="num">35.80</td></tr>
+      <tr><td>S-0300</td><td>Delivery and handling, next working day, to the address above</td><td class="num">1</td><td class="num">12.00</td><td class="num">12.00</td></tr>
+      <tr><td>D-0010</td><td>Desk organiser with five compartments and a drawer for small items</td><td class="num">3</td><td class="num">31.25</td><td class="num">93.75</td></tr>
+    </tbody>
+  </table>
+  <table class="totals">
+    <tr><td>Subtotal</td><td class="num">239.55</td></tr>
+    <tr><td>VAT 20%</td><td class="num">47.91</td></tr>
+    <tr class="grand"><td>Total due</td><td class="num">EUR 287.46</td></tr>
+  </table>
+  <div class="note">Please pay within 30 days to IBAN XX00 0000 0000 0000 0000 00, quoting the invoice number.
+  Thank you for your order.</div>
+</body></html>

@@ -1,0 +1,1089 @@
+[
+ {
+  "file": "noto/NotoSans-Bold.ttf",
+  "face": 0,
+  "familyName": "Noto Sans",
+  "subfamilyName": "Bold",
+  "fullName": "Noto Sans Bold",
+  "postScriptName": "NotoSans-Bold",
+  "unitsPerEm": 1000,
+  "glyphCount": 3884,
+  "indexToLocFormat": 1,
+  "boundingBox": [
+   -644,
+   -389,
+   2801,
+   1069
+  ],
+  "macStyle": 1,
+  "ascender": 1069,
+  "descender": -293,
+  "lineGap": 0,
+  "weightClass": 700,
+  "fsType": 0,
+  "capHeight": 714,
+  "xHeight": 546,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 2965,
+  "samples": {
+   "0020": [
+    3,
+    260
+   ],
+   "0041": [
+    36,
+    692
+   ],
+   "0061": [
+    68,
+    599
+   ],
+   "007A": [
+    93,
+    493
+   ],
+   "00B4": [
+    118,
+    365
+   ],
+   "00C1": [
+    131,
+    692
+   ],
+   "00E9": [
+    171,
+    597
+   ],
+   "20AC": [
+    538,
+    572
+   ],
+   "03B1": [
+    381,
+    656
+   ],
+   "0414": [
+    428,
+    776
+   ],
+   "1F600": [
+    0,
+    589
+   ],
+   "FFFF": [
+    0,
+    589
+   ]
+  },
+  "cmapHash": "593ccbed8816b5b32441f96578c6f2caa0c3abc65854f816d86450f1918fc5bc",
+  "advanceHash": "ccbd10fd7190863220a532737c8447c647132a9fdfb6c6e8091be6a74f0eb5f3",
+  "outlineHash": "a4813ce623fab98302d6e089b9b883cf89482a321a48f9ed74fb325934410449",
+  "kerning": []
+ },
+ {
+  "file": "noto/NotoSans-Regular.ttf",
+  "face": 0,
+  "familyName": "Noto Sans",
+  "subfamilyName": "Regular",
+  "fullName": "Noto Sans Regular",
+  "postScriptName": "NotoSans-Regular",
+  "unitsPerEm": 1000,
+  "glyphCount": 3884,
+  "indexToLocFormat": 1,
+  "boundingBox": [
+   -621,
+   -389,
+   2800,
+   1067
+  ],
+  "macStyle": 0,
+  "ascender": 1069,
+  "descender": -293,
+  "lineGap": 0,
+  "weightClass": 400,
+  "fsType": 0,
+  "capHeight": 714,
+  "xHeight": 536,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 2965,
+  "samples": {
+   "0020": [
+    3,
+    260
+   ],
+   "0041": [
+    36,
+    639
+   ],
+   "0061": [
+    68,
+    561
+   ],
+   "007A": [
+    93,
+    470
+   ],
+   "00B4": [
+    118,
+    281
+   ],
+   "00C1": [
+    131,
+    639
+   ],
+   "00E9": [
+    171,
+    564
+   ],
+   "20AC": [
+    538,
+    572
+   ],
+   "03B1": [
+    381,
+    623
+   ],
+   "0414": [
+    428,
+    729
+   ],
+   "1F600": [
+    0,
+    600
+   ],
+   "FFFF": [
+    0,
+    600
+   ]
+  },
+  "cmapHash": "593ccbed8816b5b32441f96578c6f2caa0c3abc65854f816d86450f1918fc5bc",
+  "advanceHash": "9582c06f3c14b8f98a6bf6b7188e5613908d78fb0cb4977893024a567263224c",
+  "outlineHash": "05ee9c34bb9bfc2a13a0cc5bac3abe2cfa780c0149d5b20ef62a889bdc5d59f3",
+  "kerning": []
+ },
+ {
+  "file": "PdfLibTest-Bold.ttf",
+  "face": 0,
+  "familyName": "PdfLib Test",
+  "subfamilyName": "Bold",
+  "fullName": "PdfLib Test Bold",
+  "postScriptName": "PdfLibTest-Bold",
+  "unitsPerEm": 1000,
+  "glyphCount": 8,
+  "indexToLocFormat": 0,
+  "boundingBox": [
+   0,
+   0,
+   800,
+   800
+  ],
+  "macStyle": 1,
+  "ascender": 800,
+  "descender": -200,
+  "lineGap": 0,
+  "weightClass": 700,
+  "fsType": 4,
+  "capHeight": 700,
+  "xHeight": 500,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 7,
+  "samples": {
+   "0020": [
+    1,
+    250
+   ],
+   "0041": [
+    2,
+    650
+   ],
+   "0061": [
+    4,
+    550
+   ],
+   "007A": [
+    0,
+    550
+   ],
+   "00B4": [
+    5,
+    350
+   ],
+   "00C1": [
+    6,
+    650
+   ],
+   "00E9": [
+    0,
+    550
+   ],
+   "20AC": [
+    0,
+    550
+   ],
+   "03B1": [
+    0,
+    550
+   ],
+   "0414": [
+    0,
+    550
+   ],
+   "1F600": [
+    7,
+    850
+   ],
+   "FFFF": [
+    0,
+    550
+   ]
+  },
+  "cmapHash": "486b135d60805d28c05a59635271cd0ffd20ddcd8e8da3b53c8105c893d6465e",
+  "advanceHash": "9a4dde14cc6755159af81742647a3ae9ddef83d27402b81eccee498aee514b0c",
+  "outlineHash": "c958443d040ca8d59c2b20114bde4f743cc6230ac8e106e53851ca757dce42a6",
+  "kerning": []
+ },
+ {
+  "file": "PdfLibTest-Em2048.ttf",
+  "face": 0,
+  "familyName": "PdfLib Test",
+  "subfamilyName": "Em2048",
+  "fullName": "PdfLib Test Em2048",
+  "postScriptName": "PdfLibTest-Em2048",
+  "unitsPerEm": 2048,
+  "glyphCount": 8,
+  "indexToLocFormat": 0,
+  "boundingBox": [
+   0,
+   0,
+   800,
+   800
+  ],
+  "macStyle": 0,
+  "ascender": 800,
+  "descender": -200,
+  "lineGap": 0,
+  "weightClass": 400,
+  "fsType": 4,
+  "capHeight": 700,
+  "xHeight": 500,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 7,
+  "samples": {
+   "0020": [
+    1,
+    250
+   ],
+   "0041": [
+    2,
+    600
+   ],
+   "0061": [
+    4,
+    500
+   ],
+   "007A": [
+    0,
+    500
+   ],
+   "00B4": [
+    5,
+    300
+   ],
+   "00C1": [
+    6,
+    600
+   ],
+   "00E9": [
+    0,
+    500
+   ],
+   "20AC": [
+    0,
+    500
+   ],
+   "03B1": [
+    0,
+    500
+   ],
+   "0414": [
+    0,
+    500
+   ],
+   "1F600": [
+    7,
+    800
+   ],
+   "FFFF": [
+    0,
+    500
+   ]
+  },
+  "cmapHash": "486b135d60805d28c05a59635271cd0ffd20ddcd8e8da3b53c8105c893d6465e",
+  "advanceHash": "8352d026aa8bb1660a42c01cb89f1e980da4f5bbb092d0ce564fb52de01413be",
+  "outlineHash": "c958443d040ca8d59c2b20114bde4f743cc6230ac8e106e53851ca757dce42a6",
+  "kerning": [
+   [
+    2,
+    4,
+    -82
+   ],
+   [
+    2,
+    7,
+    51
+   ],
+   [
+    3,
+    2,
+    -61
+   ]
+  ]
+ },
+ {
+  "file": "PdfLibTest-Regular.otf",
+  "face": 0,
+  "familyName": "PdfLib Test",
+  "subfamilyName": "Regular",
+  "fullName": "PdfLib Test Regular",
+  "postScriptName": "PdfLibTest-Regular",
+  "unitsPerEm": 1000,
+  "glyphCount": 6,
+  "indexToLocFormat": 0,
+  "boundingBox": [
+   0,
+   0,
+   800,
+   800
+  ],
+  "macStyle": 0,
+  "ascender": 800,
+  "descender": -200,
+  "lineGap": 0,
+  "weightClass": 400,
+  "fsType": 4,
+  "capHeight": 700,
+  "xHeight": 500,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 5,
+  "samples": {
+   "0020": [
+    1,
+    250
+   ],
+   "0041": [
+    2,
+    600
+   ],
+   "0061": [
+    4,
+    500
+   ],
+   "007A": [
+    0,
+    500
+   ],
+   "00B4": [
+    0,
+    500
+   ],
+   "00C1": [
+    0,
+    500
+   ],
+   "00E9": [
+    0,
+    500
+   ],
+   "20AC": [
+    0,
+    500
+   ],
+   "03B1": [
+    0,
+    500
+   ],
+   "0414": [
+    0,
+    500
+   ],
+   "1F600": [
+    5,
+    800
+   ],
+   "FFFF": [
+    0,
+    500
+   ]
+  },
+  "cmapHash": "90a29b95aada0d2108ac5b79a17e0ce0cee3ef513f1b86336daf75be0e3913b5",
+  "advanceHash": "2ef8bb4b26b1cadbc54f7e54ba8b4d6e5844738533e2ef5c38362df5f8902c7e",
+  "outlineHash": "5b515faeff0333abe48404b4a417bd862ff049aa9f3955cba77c0ee810fffe0d",
+  "kerning": [
+   [
+    2,
+    4,
+    -40
+   ],
+   [
+    3,
+    2,
+    -30
+   ]
+  ],
+  "cff": {
+   "cidKeyed": false,
+   "glyphNames": [
+    0,
+    1,
+    34,
+    35,
+    66,
+    391
+   ],
+   "fontDicts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "globalSubrs": 1,
+   "localSubrs": [
+    1
+   ]
+  }
+ },
+ {
+  "file": "PdfLibTest-Regular.ttf",
+  "face": 0,
+  "familyName": "PdfLib Test",
+  "subfamilyName": "Regular",
+  "fullName": "PdfLib Test Regular",
+  "postScriptName": "PdfLibTest-Regular",
+  "unitsPerEm": 1000,
+  "glyphCount": 8,
+  "indexToLocFormat": 0,
+  "boundingBox": [
+   0,
+   0,
+   800,
+   800
+  ],
+  "macStyle": 0,
+  "ascender": 800,
+  "descender": -200,
+  "lineGap": 0,
+  "weightClass": 400,
+  "fsType": 4,
+  "capHeight": 700,
+  "xHeight": 500,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 7,
+  "samples": {
+   "0020": [
+    1,
+    250
+   ],
+   "0041": [
+    2,
+    600
+   ],
+   "0061": [
+    4,
+    500
+   ],
+   "007A": [
+    0,
+    500
+   ],
+   "00B4": [
+    5,
+    300
+   ],
+   "00C1": [
+    6,
+    600
+   ],
+   "00E9": [
+    0,
+    500
+   ],
+   "20AC": [
+    0,
+    500
+   ],
+   "03B1": [
+    0,
+    500
+   ],
+   "0414": [
+    0,
+    500
+   ],
+   "1F600": [
+    7,
+    800
+   ],
+   "FFFF": [
+    0,
+    500
+   ]
+  },
+  "cmapHash": "486b135d60805d28c05a59635271cd0ffd20ddcd8e8da3b53c8105c893d6465e",
+  "advanceHash": "8352d026aa8bb1660a42c01cb89f1e980da4f5bbb092d0ce564fb52de01413be",
+  "outlineHash": "c958443d040ca8d59c2b20114bde4f743cc6230ac8e106e53851ca757dce42a6",
+  "kerning": [
+   [
+    2,
+    4,
+    -40
+   ],
+   [
+    2,
+    7,
+    25
+   ],
+   [
+    3,
+    2,
+    -30
+   ]
+  ]
+ },
+ {
+  "file": "PdfLibTest.ttc",
+  "face": 0,
+  "familyName": "PdfLib Test",
+  "subfamilyName": "Regular",
+  "fullName": "PdfLib Test Regular",
+  "postScriptName": "PdfLibTest-Regular",
+  "unitsPerEm": 1000,
+  "glyphCount": 8,
+  "indexToLocFormat": 0,
+  "boundingBox": [
+   0,
+   0,
+   800,
+   800
+  ],
+  "macStyle": 0,
+  "ascender": 800,
+  "descender": -200,
+  "lineGap": 0,
+  "weightClass": 400,
+  "fsType": 4,
+  "capHeight": 700,
+  "xHeight": 500,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 7,
+  "samples": {
+   "0020": [
+    1,
+    250
+   ],
+   "0041": [
+    2,
+    600
+   ],
+   "0061": [
+    4,
+    500
+   ],
+   "007A": [
+    0,
+    500
+   ],
+   "00B4": [
+    5,
+    300
+   ],
+   "00C1": [
+    6,
+    600
+   ],
+   "00E9": [
+    0,
+    500
+   ],
+   "20AC": [
+    0,
+    500
+   ],
+   "03B1": [
+    0,
+    500
+   ],
+   "0414": [
+    0,
+    500
+   ],
+   "1F600": [
+    7,
+    800
+   ],
+   "FFFF": [
+    0,
+    500
+   ]
+  },
+  "cmapHash": "486b135d60805d28c05a59635271cd0ffd20ddcd8e8da3b53c8105c893d6465e",
+  "advanceHash": "8352d026aa8bb1660a42c01cb89f1e980da4f5bbb092d0ce564fb52de01413be",
+  "outlineHash": "c958443d040ca8d59c2b20114bde4f743cc6230ac8e106e53851ca757dce42a6",
+  "kerning": [
+   [
+    2,
+    4,
+    -40
+   ],
+   [
+    2,
+    7,
+    25
+   ],
+   [
+    3,
+    2,
+    -30
+   ]
+  ]
+ },
+ {
+  "file": "PdfLibTest.ttc",
+  "face": 1,
+  "familyName": "PdfLib Test",
+  "subfamilyName": "Bold",
+  "fullName": "PdfLib Test Bold",
+  "postScriptName": "PdfLibTest-Bold",
+  "unitsPerEm": 1000,
+  "glyphCount": 8,
+  "indexToLocFormat": 0,
+  "boundingBox": [
+   0,
+   0,
+   800,
+   800
+  ],
+  "macStyle": 1,
+  "ascender": 800,
+  "descender": -200,
+  "lineGap": 0,
+  "weightClass": 700,
+  "fsType": 4,
+  "capHeight": 700,
+  "xHeight": 500,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 7,
+  "samples": {
+   "0020": [
+    1,
+    250
+   ],
+   "0041": [
+    2,
+    650
+   ],
+   "0061": [
+    4,
+    550
+   ],
+   "007A": [
+    0,
+    550
+   ],
+   "00B4": [
+    5,
+    350
+   ],
+   "00C1": [
+    6,
+    650
+   ],
+   "00E9": [
+    0,
+    550
+   ],
+   "20AC": [
+    0,
+    550
+   ],
+   "03B1": [
+    0,
+    550
+   ],
+   "0414": [
+    0,
+    550
+   ],
+   "1F600": [
+    7,
+    850
+   ],
+   "FFFF": [
+    0,
+    550
+   ]
+  },
+  "cmapHash": "486b135d60805d28c05a59635271cd0ffd20ddcd8e8da3b53c8105c893d6465e",
+  "advanceHash": "9a4dde14cc6755159af81742647a3ae9ddef83d27402b81eccee498aee514b0c",
+  "outlineHash": "c958443d040ca8d59c2b20114bde4f743cc6230ac8e106e53851ca757dce42a6",
+  "kerning": []
+ },
+ {
+  "file": "PdfLibTestCff-Em2048.otf",
+  "face": 0,
+  "familyName": "PdfLib Test CFF",
+  "subfamilyName": "Regular",
+  "fullName": "PdfLib Test CFF Regular",
+  "postScriptName": "PdfLibTestCff-Em2048",
+  "unitsPerEm": 2048,
+  "glyphCount": 6,
+  "indexToLocFormat": 0,
+  "boundingBox": [
+   0,
+   0,
+   1638,
+   1638
+  ],
+  "macStyle": 0,
+  "ascender": 1638,
+  "descender": -410,
+  "lineGap": 0,
+  "weightClass": 400,
+  "fsType": 4,
+  "capHeight": 1434,
+  "xHeight": 1024,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 5,
+  "samples": {
+   "0020": [
+    1,
+    512
+   ],
+   "0041": [
+    2,
+    1229
+   ],
+   "0061": [
+    4,
+    1024
+   ],
+   "007A": [
+    0,
+    1024
+   ],
+   "00B4": [
+    0,
+    1024
+   ],
+   "00C1": [
+    0,
+    1024
+   ],
+   "00E9": [
+    0,
+    1024
+   ],
+   "20AC": [
+    0,
+    1024
+   ],
+   "03B1": [
+    0,
+    1024
+   ],
+   "0414": [
+    0,
+    1024
+   ],
+   "1F600": [
+    5,
+    1638
+   ],
+   "FFFF": [
+    0,
+    1024
+   ]
+  },
+  "cmapHash": "90a29b95aada0d2108ac5b79a17e0ce0cee3ef513f1b86336daf75be0e3913b5",
+  "advanceHash": "a00477ead2646a8c1a91bebad09529f5ae0066c65549bcf737dc32be40adc648",
+  "outlineHash": "dff5e4e0e135a960adb01189227822166c0403b3b41e3e33c22d5c9c479fc563",
+  "kerning": [
+   [
+    2,
+    4,
+    -82
+   ],
+   [
+    3,
+    2,
+    -61
+   ]
+  ],
+  "cff": {
+   "cidKeyed": false,
+   "glyphNames": [
+    0,
+    1,
+    34,
+    35,
+    66,
+    391
+   ],
+   "fontDicts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "globalSubrs": 1,
+   "localSubrs": [
+    1
+   ]
+  }
+ },
+ {
+  "file": "PdfLibTestCff-Regular.otf",
+  "face": 0,
+  "familyName": "PdfLib Test CFF",
+  "subfamilyName": "Regular",
+  "fullName": "PdfLib Test CFF Regular",
+  "postScriptName": "PdfLibTestCff-Regular",
+  "unitsPerEm": 1000,
+  "glyphCount": 6,
+  "indexToLocFormat": 0,
+  "boundingBox": [
+   0,
+   0,
+   800,
+   800
+  ],
+  "macStyle": 0,
+  "ascender": 800,
+  "descender": -200,
+  "lineGap": 0,
+  "weightClass": 400,
+  "fsType": 4,
+  "capHeight": 700,
+  "xHeight": 500,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 5,
+  "samples": {
+   "0020": [
+    1,
+    250
+   ],
+   "0041": [
+    2,
+    600
+   ],
+   "0061": [
+    4,
+    500
+   ],
+   "007A": [
+    0,
+    500
+   ],
+   "00B4": [
+    0,
+    500
+   ],
+   "00C1": [
+    0,
+    500
+   ],
+   "00E9": [
+    0,
+    500
+   ],
+   "20AC": [
+    0,
+    500
+   ],
+   "03B1": [
+    0,
+    500
+   ],
+   "0414": [
+    0,
+    500
+   ],
+   "1F600": [
+    5,
+    800
+   ],
+   "FFFF": [
+    0,
+    500
+   ]
+  },
+  "cmapHash": "90a29b95aada0d2108ac5b79a17e0ce0cee3ef513f1b86336daf75be0e3913b5",
+  "advanceHash": "2ef8bb4b26b1cadbc54f7e54ba8b4d6e5844738533e2ef5c38362df5f8902c7e",
+  "outlineHash": "5b515faeff0333abe48404b4a417bd862ff049aa9f3955cba77c0ee810fffe0d",
+  "kerning": [
+   [
+    2,
+    4,
+    -40
+   ],
+   [
+    3,
+    2,
+    -30
+   ]
+  ],
+  "cff": {
+   "cidKeyed": false,
+   "glyphNames": [
+    0,
+    1,
+    34,
+    35,
+    66,
+    391
+   ],
+   "fontDicts": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "globalSubrs": 1,
+   "localSubrs": [
+    1
+   ]
+  }
+ },
+ {
+  "file": "PdfLibTestCid-Regular.otf",
+  "face": 0,
+  "familyName": "PdfLib Test CID",
+  "subfamilyName": "Regular",
+  "fullName": "PdfLib Test CID Regular",
+  "postScriptName": "PdfLibTestCid-Regular",
+  "unitsPerEm": 1000,
+  "glyphCount": 6,
+  "indexToLocFormat": 0,
+  "boundingBox": [
+   0,
+   0,
+   800,
+   800
+  ],
+  "macStyle": 0,
+  "ascender": 800,
+  "descender": -200,
+  "lineGap": 0,
+  "weightClass": 400,
+  "fsType": 4,
+  "capHeight": 700,
+  "xHeight": 500,
+  "italicAngle": 0.0,
+  "isFixedPitch": false,
+  "cmapCount": 5,
+  "samples": {
+   "0020": [
+    1,
+    250
+   ],
+   "0041": [
+    2,
+    600
+   ],
+   "0061": [
+    4,
+    500
+   ],
+   "007A": [
+    0,
+    500
+   ],
+   "00B4": [
+    0,
+    500
+   ],
+   "00C1": [
+    0,
+    500
+   ],
+   "00E9": [
+    0,
+    500
+   ],
+   "20AC": [
+    0,
+    500
+   ],
+   "03B1": [
+    0,
+    500
+   ],
+   "0414": [
+    0,
+    500
+   ],
+   "1F600": [
+    5,
+    800
+   ],
+   "FFFF": [
+    0,
+    500
+   ]
+  },
+  "cmapHash": "90a29b95aada0d2108ac5b79a17e0ce0cee3ef513f1b86336daf75be0e3913b5",
+  "advanceHash": "2ef8bb4b26b1cadbc54f7e54ba8b4d6e5844738533e2ef5c38362df5f8902c7e",
+  "outlineHash": "5b515faeff0333abe48404b4a417bd862ff049aa9f3955cba77c0ee810fffe0d",
+  "kerning": [
+   [
+    2,
+    4,
+    -40
+   ],
+   [
+    3,
+    2,
+    -30
+   ]
+  ],
+  "cff": {
+   "cidKeyed": true,
+   "glyphNames": [
+    0,
+    1,
+    34,
+    35,
+    66,
+    120
+   ],
+   "fontDicts": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   "globalSubrs": 1,
+   "localSubrs": [
+    0,
+    1
+   ]
+  }
+ }
+]
