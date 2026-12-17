@@ -6,7 +6,7 @@ incompatibly only in a major version.
 
 ## [Unreleased]
 
-## [2.0.0] - unreleased
+## [2.0.0] - 2026-12-18
 
 The first public release.
 
