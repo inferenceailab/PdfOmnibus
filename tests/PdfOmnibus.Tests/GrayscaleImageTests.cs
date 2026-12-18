@@ -227,4 +227,44 @@ public class GrayscaleImageTests
 
         Assert.Equal(("DeviceRGB", "DCTDecode", damaged.Length), Formatted(damaged, grayscale: true));
     }
+
+    [Fact]
+    public void An_image_in_an_svg_turns_gray_with_the_output_and_is_written_once()
+    {
+        string image = $"href='data:;base64,{Convert.ToBase64String(Read("pngsuite", "basn2c08.png"))}' width='10' height='10'";
+        (int Images, string Space) Drawn(bool grayscale)
+        {
+            string fo = $"""
+                <fo:root xmlns:fo="http://www.w3.org/1999/XSL/Format">
+                  <fo:layout-master-set><fo:simple-page-master master-name="p" page-width="200pt" page-height="200pt"><fo:region-body/></fo:simple-page-master></fo:layout-master-set>
+                  <fo:page-sequence master-reference="p"><fo:flow flow-name="xsl-region-body"><fo:block><fo:instream-foreign-object>
+                    <svg width="50" height="50"><image id="i" {image}/><use href="#i" x="20"/></svg>
+                  </fo:instream-foreign-object></fo:block></fo:flow></fo:page-sequence>
+                </fo:root>
+                """;
+            var document = new PdfDocument();
+            new FoFormatter(FoDocument.Load(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(fo)), new FoOptions { Grayscale = grayscale })).Format(document);
+            var recorder = new Images();
+            Reopened(document).Pages[0].ReadContent(recorder);
+            Assert.Equal(2, recorder.Drawn.Count);
+            return (recorder.Drawn.Distinct().Count(), ((PdfName)recorder.Drawn[0].Dictionary["ColorSpace"]!).Value);
+        }
+
+        Assert.Equal((1, "DeviceRGB"), Drawn(grayscale: false));
+        Assert.Equal((1, "DeviceGray"), Drawn(grayscale: true));
+    }
+
+    private static PdfDocument Reopened(PdfDocument document)
+    {
+        using var stream = new MemoryStream();
+        document.Save(stream);
+        return PdfDocument.Open(stream.ToArray());
+    }
+
+    private sealed class Images : PdfOmnibus.Reading.IContentListener
+    {
+        public List<PdfStream> Drawn { get; } = [];
+
+        public void DrawImage(PdfOmnibus.Reading.ImageEvent image) => Drawn.Add(image.XObject!);
+    }
 }

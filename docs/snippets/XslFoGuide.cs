@@ -44,5 +44,15 @@ public static class XslFoGuide
         formatter.Format(document);
         document.Save("invoice-steps.pdf");
         #endregion
+
+        File.WriteAllText("chart.svg", "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100'><path d='M10 80 L60 40 L110 60 L190 20' fill='none' stroke='teal'/><text x='10' y='95'>2026</text></svg>");
+        #region svg
+        // A page as large as the drawing, its text in the fonts installed.
+        var charts = new PdfOmnibus.PdfDocument();
+        SvgDrawing chart = SvgDrawing.Load("chart.svg");
+        PdfOmnibus.PdfPage page = charts.AddPage(new PdfOmnibus.PageSize(chart.Width, chart.Height));
+        chart.Draw(page.Content, new FoFontSelector(charts, new SystemFontResolver()), 0, 0);
+        charts.Save("chart.pdf");
+        #endregion
     }
 }

@@ -704,6 +704,21 @@ internal sealed partial class HtmlLayout
             }
         }
 
+        // Its text goes on in the font of the page around it, which CSS inherits into it.
+        foreach (var (property, value) in new[]
+        {
+            ("font-family", FontFamily(style["font-family"])),
+            ("font-size", Pt(style.FontSize)),
+            ("font-weight", ((NumberValue)style["font-weight"]).Number.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("font-style", style.Keyword("font-style") ?? "normal"),
+        })
+        {
+            if (xml.Attribute(property) is null)
+            {
+                xml.SetAttributeValue(property, value);
+            }
+        }
+
         _fo.Svg(parent, xml);
         _lineStart = false;
     }

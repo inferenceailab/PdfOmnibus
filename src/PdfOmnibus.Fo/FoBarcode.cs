@@ -16,8 +16,8 @@ internal interface IFoDrawing
     /// <summary>The drawing's height in points.</summary>
     double Height { get; }
 
-    /// <summary>Called once the formatter's fonts are known, before the drawing is drawn.</summary>
-    void Prepare(FoFontSelector fonts);
+    /// <summary>Called once the formatter's fonts and options are known, before the drawing is drawn.</summary>
+    void Prepare(FoState state);
 
     /// <summary>Draws the drawing into the box whose bottom-left corner is (x, y), scaled to its size.</summary>
     void Draw(ContentBuilder output, double x, double y, double width, double height, Func<Color, Color> color);
@@ -287,7 +287,7 @@ internal sealed partial class FoBarcode : IFoDrawing
         return new FoBarcode(barcode, orientation, module, settings.QuietZone(module, quietModules), 0, null, 0);
     }
 
-    public void Prepare(FoFontSelector fonts) => _font = _fontFamily is null ? null : fonts.Select(_fontFamily, FontStyle.Regular);
+    public void Prepare(FoState state) => _font = _fontFamily is null ? null : state.Fonts.Select(_fontFamily, FontStyle.Regular);
 
     public void Draw(ContentBuilder output, double x, double y, double width, double height, Func<Color, Color> color)
     {

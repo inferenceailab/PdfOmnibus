@@ -265,6 +265,18 @@ public class HtmlLayoutTests
     }
 
     [Fact]
+    public void Text_in_inline_svg_goes_on_in_the_font_around_it()
+    {
+        var (pages, _, _) = Render("""
+            <div style="font: bold 20px Helvetica"><svg width="100" height="50"><text y="30">a<tspan font-weight="normal" font-size="50%">b</tspan></text></svg>
+            <svg width="100" height="50" font-size="8"><text y="30" style="font-style: italic">c</text></svg></div>
+            """);
+
+        var letters = pages[0].GetLetters().Where(l => l.Text != " ");
+        Assert.Equal([("a", "Helvetica-Bold", 15.0), ("b", "Helvetica", 7.5), ("c", "Helvetica-BoldOblique", 6.0)], letters.Select(l => (l.Text, l.FontName!, Math.Round(l.FontSize, 3))));
+    }
+
+    [Fact]
     public void Sup_and_sub_shift_their_text_by_half_their_font_size()
     {
         var (pages, _, _) = Render("<p>x<sup>2</sup>y<sub>3</sub></p>");

@@ -9,8 +9,8 @@ namespace PdfOmnibus.Fo;
 /// clipPath element, wherever it is in the svg, in defs or not.
 /// </summary>
 /// <remarks>
-/// <para>A clipPath's children are rect, circle, ellipse, polyline, polygon and path, each with its transform and
-/// clip-rule (inherited from the clipPath); a hidden child (display or visibility) adds nothing, nor a line, which has
+/// <para>A clipPath's children are rect, circle, ellipse, polyline, polygon and path, or a use of one, each with its
+/// transform and clip-rule (inherited from the clipPath); a hidden child (display or visibility) adds nothing, nor a line, which has
 /// no inside. clipPathUnits is userSpaceOnUse, the user units of the element clipped, or objectBoundingBox, the box
 /// around that element's geometry; the clipPath's own transform applies inside those units. clip-path on a clipPath
 /// intersects its region with another one.</para>
@@ -112,11 +112,23 @@ internal sealed partial class FoSvg
                     throw new FoException($"clip-path on an element inside a clipPath isn't supported (at {part}).");
                 }
 
-                List<Segment> outline = Outline(child, part);
-                if (name != "line" && outline.Count > 0)
+                XElement shape = child;
+                Matrix matrix = Attribute(child, "transform") is { } text ? Transform(text, part).Then(content) : content;
+                FillRule rule = Rule(own, inherited);
+                if (name == "use")
                 {
-                    Matrix matrix = Attribute(child, "transform") is { } text ? Transform(text, part).Then(content) : content;
-                    parts.Add((Transformed(outline, matrix), Rule(own, inherited)));
+                    // The shape it refers to, moved by x and y, with the transform and clip-rule of both (14.3.5).
+                    shape = Referenced(child, part);
+                    part = $"{part} #{Attribute(shape, "id")}";
+                    matrix = Moved(Number(child, "x", part, 0), Number(child, "y", part, 0)).Then(matrix);
+                    matrix = Attribute(shape, "transform") is { } its ? Transform(its, part).Then(matrix) : matrix;
+                    rule = Rule(Declared(shape), rule);
+                }
+
+                List<Segment> outline = Outline(shape, part);
+                if (shape.Name.LocalName != "line" && outline.Count > 0)
+                {
+                    parts.Add((Transformed(outline, matrix), rule));
                 }
             }
         }
@@ -136,14 +148,14 @@ internal sealed partial class FoSvg
         return regions;
     }
 
-    // The svg element down to this one: the svg is the outermost, as nested svg elements aren't read.
-    private static IEnumerable<XElement> Lineage(XElement element)
+    // The outermost svg element, down to this one.
+    private List<XElement> Lineage(XElement element)
     {
         var lineage = new List<XElement>();
         for (XElement? at = element; at is not null; at = at.Parent)
         {
             lineage.Add(at);
-            if (at.Name.LocalName == "svg")
+            if (at == _root)
             {
                 break;
             }
@@ -182,8 +194,8 @@ internal sealed partial class FoSvg
         }),
     ];
 
-    // The box around the shapes read since first, in the group's user units (whose transform to the svg's is group).
-    private (double Left, double Top, double Right, double Bottom)? GroupBounds(int first, Matrix group)
+    // The box around the items read since first, in the user units of the element they are in (whose transform to the svg's is group).
+    private (double Left, double Top, double Right, double Bottom)? BoundsOf(int first, Matrix group)
     {
         if (group.Inverse() is not { } back)
         {
@@ -191,9 +203,9 @@ internal sealed partial class FoSvg
         }
 
         (double Left, double Top, double Right, double Bottom)? box = null;
-        for (int i = first; i < _shapes.Count; i++)
+        for (int i = first; i < _items.Count; i++)
         {
-            if (Bounds(Transformed(_shapes[i].Outline, _shapes[i].Transform.Then(back))) is var (left, top, right, bottom))
+            if (!_items[i].Filling && _items[i].Bounds(back) is var (left, top, right, bottom))
             {
                 box = box is var (l, t, r, b) ? (Math.Min(l, left), Math.Min(t, top), Math.Max(r, right), Math.Max(b, bottom)) : (left, top, right, bottom);
             }
@@ -270,7 +282,7 @@ internal sealed partial class FoSvg
     // CSS in an svg would restyle its shapes; PdfOmnibus reads style attributes only, so a style sheet is refused, not ignored.
     private static void RefuseStyleSheets(XElement element, string at)
     {
-        if (element.Descendants().Any(e => e.Name.LocalName == "style"))
+        if (element.DescendantsAndSelf().Any(e => e.Name.LocalName == "style" && !string.IsNullOrWhiteSpace(e.Value)))
         {
             throw new FoException($"SVG <style> isn't supported (at {at}); give the properties as attributes or in style attributes.");
         }

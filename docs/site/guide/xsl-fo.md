@@ -55,7 +55,7 @@ To measure your own stylesheets the same way, run `tools/fo-compare` against an 
 | Text | `fo:inline` for fonts, sizes, weights, styles and colors; leaders as rules |
 | Tables | the fixed layout: column widths in lengths, percentages and proportions; spans across columns and rows; headers repeated; footers repeated or only at the end; borders collapsed |
 | Containers | `block-container` in the flow at a fixed height, or placed absolutely; `overflow="hidden"`; turned by `reference-orientation` |
-| Images | `external-graphic` in JPEG, PNG and BMP, and pages of PDFs (`file.pdf#page=2`); SVG in `instream-foreign-object` (shapes and paths, no text; fill, stroke and their opacities, dashes, transforms, `display` and `visibility`, clip paths); sized by `content-width`, `content-height` and `scaling` |
+| Images | `external-graphic` in JPEG, PNG and BMP, and pages of PDFs (`file.pdf#page=2`); [SVG](#svg) in `instream-foreign-object`; sized by `content-width`, `content-height` and `scaling` |
 | Barcodes | Barcode4J's XML in `instream-foreign-object`, as Apache FOP reads it: Code 128, GS1-128, Code 39, EAN, UPC, ITF, QR and DataMatrix ([Barcodes](barcodes.md#in-xsl-fo)) |
 | Colors | names, `#rgb`, `rgb()`, and Antenna House's `cmyk()` for DeviceCMYK |
 
@@ -66,6 +66,22 @@ its sRGB fallback); XSL 1.0's `position="absolute"` places a container as `absol
 
 **What isn't formatted is refused by name:** an `FoException` names the element and its place. A document never
 comes out with a part silently missing. Properties PdfOmnibus doesn't know are left out with a warning.
+
+## SVG
+
+| | |
+|---|---|
+| Shapes | paths and the basic shapes; fill, stroke and their opacities, dashes, transforms, `display` and `visibility`, clip paths |
+| Text | `text` and `tspan` with positions and angles per character, `text-anchor`, `baseline-shift` in lengths and percentages, letter and word spacing, outlined text, `xml:space`; fallback per character through the families named, as in the rest of the document |
+| Structure | nested `svg` elements with their `viewBox` and `preserveAspectRatio`, `use`, `symbol` |
+| Images | embedded as `data:` URLs, in the formats `external-graphic` reads |
+| Patterns | `pattern` on fills and strokes, turned and scaled |
+
+Gradients, filters, masks, style sheets, text on a path and text in right-to-left or shaped scripts are refused by name.
+
+`SvgDrawing` draws the same SVG on a page of your own, without XSL-FO:
+
+[!code-csharp[](../../snippets/XslFoGuide.cs#svg)]
 
 ## Step by step
 

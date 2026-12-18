@@ -124,7 +124,7 @@ public class FoSvgTests
     }
 
     [Theory]
-    [InlineData("<svg width='10pt' height='10pt'><text>Hi</text></svg>", "<text>")]
+    [InlineData("<svg width='10pt' height='10pt'><foreignObject/></svg>", "<foreignObject>")]
     [InlineData("<svg width='10pt' height='10pt'><rect width='5em' height='5'/></svg>", "5em")]
     [InlineData("<svg width='10pt'><rect width='5' height='5'/></svg>", "no height")]
     [InlineData("<math/>", "one svg element")]
@@ -230,7 +230,7 @@ public class FoSvgTests
     public void What_display_none_hides_isnt_read()
     {
         // Antenna House draws such a file; an element PdfOmnibus doesn't support is no reason to refuse it when it's hidden.
-        Assert.Single(Fills("<rect width='100' height='50' fill='#0000ff'/><g display='none'><text>old logo</text></g>"));
+        Assert.Single(Fills("<rect width='100' height='50' fill='#0000ff'/><g display='none'><foreignObject>old logo</foreignObject></g>"));
     }
 
     // ---------------------------------------------------------------- clip paths
@@ -322,8 +322,45 @@ public class FoSvgTests
             "<clipPath id='box' clipPathUnits='objectBoundingBox'><rect width='0.5' height='0.5'/></clipPath>" +
             "<g clip-path='url(#box)'><rect x='10' y='10' width='20' height='20'/><circle cx='70' cy='70' r='20'/></g>");
         Assert.Equal(4, shapes.Count);
-        Assert.All(shapes[..2], s => Near((10, 160, 40, 190), BoxOf(Assert.Single(s.Clips))));
-        Assert.All(shapes[2..], s => Near((10, 150, 50, 190), BoxOf(Assert.Single(s.Clips)))); // the box is 10 to 90
+
+        // Written once for the group: the second shape is drawn inside the first one's clip.
+        Near((10, 160, 40, 190), BoxOf(Assert.Single(shapes[0].Clips)));
+        Assert.Empty(shapes[1].Clips);
+        Near((10, 150, 50, 190), BoxOf(Assert.Single(shapes[2].Clips))); // the box is 10 to 90
+        Assert.Empty(shapes[3].Clips);
+    }
+
+    [Fact]
+    public void Shapes_share_the_clips_they_have_in_common_and_leave_the_others()
+    {
+        string content = Format(Drawing(
+            "<svg width='100pt' height='100pt' viewBox='0 0 100 100'><clipPath id='a'><rect width='50' height='50'/></clipPath><clipPath id='b'><rect width='20' height='20'/></clipPath>" +
+            "<g clip-path='url(#a)'><rect width='1' height='1'/><g clip-path='url(#b)'><rect width='2' height='2'/><rect width='3' height='3'/></g><rect width='4' height='4'/></g><rect width='5' height='5'/></svg>")).Content[0];
+
+        // How many clips are in force where each shape is filled, the svg's own viewport among them.
+        var clips = new Stack<int>([0]);
+        var around = new List<int>();
+        foreach (string token in content.Split([' ', '\n'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            switch (token)
+            {
+                case "q":
+                    clips.Push(clips.Peek());
+                    break;
+                case "Q":
+                    clips.Pop();
+                    break;
+                case "W":
+                    clips.Push(clips.Pop() + 1);
+                    break;
+                case "f":
+                    around.Add(clips.Peek());
+                    break;
+            }
+        }
+
+        Assert.Equal([2, 3, 3, 2, 1], around);
+        Assert.Equal(3, content.Split([' ', '\n']).Count(token => token == "W")); // each written once
     }
 
     [Theory]
