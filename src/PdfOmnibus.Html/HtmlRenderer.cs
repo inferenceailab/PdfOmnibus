@@ -37,6 +37,17 @@ public sealed record HtmlRenderOptions
     public Func<Uri, string?>? LoadStyleSheet { get; init; }
 
     /// <summary>
+    /// Reads what the document names by URL, given its absolute URL: images, <c>@font-face</c> fonts, and stylesheets
+    /// unless <see cref="LoadStyleSheet"/> reads those. Returns null to leave a resource out: an image left out stops
+    /// the render, a font or stylesheet left out is a warning or skipped. Null, the default, reads local files and
+    /// leaves out the rest. data: URLs don't go through it. It takes the place of the formatting options' own
+    /// <see cref="FoOptions.LoadResource"/>.
+    /// </summary>
+    /// <example>Rendering HTML you don't trust on a server, where a local file could be the server's own:
+    /// <code>new HtmlRenderOptions { LoadResource = _ =&gt; null }  // no file is read</code></example>
+    public Func<Uri, byte[]?>? LoadResource { get; init; }
+
+    /// <summary>
     /// What the formatter leaves open: the generic font families (<see cref="FoOptions.GenericFamilies"/>), kerning,
     /// image resolution. The CSS layout options (<see cref="FoOptions.CssMargins"/> and the others) are on whatever
     /// these say.
@@ -144,7 +155,10 @@ public static class HtmlRenderer
         string[] before = options.PageSize is { } size
             ? [string.Create(CultureInfo.InvariantCulture, $"@page {{ size: {size.Width}pt {size.Height}pt }}")]
             : [];
-        FoDocument fo = HtmlLayout.Build(document, location, options.LoadStyleSheet ?? LocalStyleSheet, options.Formatting, out IFontResolver faces, before, options.StyleSheets);
+        Func<Uri, byte[]?>? load = options.LoadResource ?? options.Formatting.LoadResource;
+        Func<Uri, string?> styleSheets = options.LoadStyleSheet ?? (load is null ? LocalStyleSheet : uri => load(uri) is { } data ? Text(data) : null);
+        FoOptions formatting = options.Formatting with { LoadResource = load };
+        FoDocument fo = HtmlLayout.Build(document, location, styleSheets, formatting, out IFontResolver faces, before, options.StyleSheets);
         var formatter = new FoFormatter(fo, [faces, .. options.Fonts ?? [InstalledFonts.Value]]);
         IReadOnlyList<PdfPage> pages = formatter.Format(output);
         if (options.Warning is { } warn)
@@ -160,4 +174,11 @@ public static class HtmlRenderer
 
     // A stylesheet from a local file; anything else is left out.
     private static string? LocalStyleSheet(Uri uri) => uri.IsFile && File.Exists(uri.LocalPath) ? File.ReadAllText(uri.LocalPath) : null;
+
+    // A stylesheet's bytes as text: UTF-8, or the encoding its byte order mark names, as File.ReadAllText reads it.
+    private static string Text(byte[] data)
+    {
+        using var reader = new StreamReader(new MemoryStream(data), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return reader.ReadToEnd();
+    }
 }

@@ -220,14 +220,22 @@ internal sealed class FoState(FoFontSelector fonts, FoOptions options)
 
                 data = Convert.FromBase64String(file[(comma + 1)..]);
             }
-            else if (Uri.TryCreate(file, UriKind.Absolute, out Uri? absolute) && !absolute.IsFile)
-            {
-                throw new FoException($"{where}: \"{src}\" isn't a local file; PdfOmnibus reads images from files and data: URIs only.");
-            }
             else
             {
-                string path = Uri.TryCreate(file, UriKind.Absolute, out Uri? local) && local.IsFile ? local.LocalPath : Uri.UnescapeDataString(file);
-                data = File.ReadAllBytes(Path.Combine(Options.BaseDirectory ?? Environment.CurrentDirectory, path));
+                // A local path, or null for a URL of another scheme.
+                string? path = Uri.TryCreate(file, UriKind.Absolute, out Uri? absolute)
+                    ? absolute.IsFile ? absolute.LocalPath : null
+                    : Path.GetFullPath(Path.Combine(Options.BaseDirectory ?? Environment.CurrentDirectory, Uri.UnescapeDataString(file)));
+                if (Options.LoadResource is { } load)
+                {
+                    Uri location = absolute ?? new Uri(path!);
+                    data = load(location) ?? throw new FoException($"{where}: the image \"{src}\" wasn't loaded ({location}).");
+                }
+                else
+                {
+                    data = path is not null ? File.ReadAllBytes(path)
+                        : throw new FoException($"{where}: \"{src}\" isn't a local file; PdfOmnibus reads images from files and data: URIs only.");
+                }
             }
 
             var graphic = data.AsSpan().StartsWith("%PDF"u8) ? ((PdfOmnibus.Images.PdfImage?)null, FormOf(file, data, pageNumber, src, where)) : (PdfOmnibus.Images.PdfImage.Load(data), null);

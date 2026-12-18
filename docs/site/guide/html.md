@@ -10,7 +10,7 @@ the package **PdfOmnibus.Html** (namespace `PdfOmnibus.Html`), on top of the XSL
 
 - **Resources:** a file's stylesheets (`<link>`, `@import`), images and `@font-face` fonts resolve against its
   folder; HTML text's against `BaseUri`, else the current directory. A `<base href>` in the document comes first.
-- **What PdfOmnibus reads:** local files and `data:` URLs. It doesn't fetch from the web: give `LoadStyleSheet` a function
+- **What PdfOmnibus reads:** local files and `data:` URLs. It doesn't fetch from the web: give `LoadResource` a function
   that does, or put the files next to the template.
 - **Calls may run in parallel.** Installed fonts are indexed once.
 
@@ -24,6 +24,16 @@ the package **PdfOmnibus.Html** (namespace `PdfOmnibus.Html`), on top of the XSL
 - **`StyleSheets`:** CSS applied after the document's own, which it overrides.
 - **`Formatting`:** the formatter's choices, such as which fonts the generic families (`serif`, `sans-serif`,
   `monospace`) are.
+
+## Where resources come from
+
+Every image, `@font-face` font and stylesheet the document names by URL goes through `LoadResource`, given its absolute
+URL; `data:` URLs don't. Return the bytes, or null to leave the resource out: a missing image stops the render, a
+missing font or stylesheet doesn't. Without it, PdfOmnibus reads local files.
+
+On a server rendering HTML it didn't write, a local file is the server's own: read none.
+
+[!code-csharp[](../../snippets/HtmlGuide.cs#resources)]
 
 ## Pages
 

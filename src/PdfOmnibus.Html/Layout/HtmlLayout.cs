@@ -28,6 +28,7 @@ internal sealed partial class HtmlLayout
     private int _quotes;
     private bool _lineStart = true; // at a line's start or right after a space: a collapsible space here goes
     private FoElement? _pendingSpace; // a collapsible space waiting to see whether the line goes on
+    private readonly bool _loads; // a resource loader reads images, whatever their URL; without one, only files are read
 
     private HtmlLayout(HtmlDocument document, StyleResolver styles, IReadOnlyList<CssStyleSheet> sheets, Uri? baseUri, FoOptions? options)
     {
@@ -37,6 +38,7 @@ internal sealed partial class HtmlLayout
         _counterStyles = new CounterStyles([StyleResolver.UserAgent, .. sheets]);
         _base = baseUri;
         _pageRules = new PageRules([StyleResolver.UserAgent, .. sheets]);
+        _loads = options?.LoadResource is not null;
     }
 
     /// <summary>
@@ -82,7 +84,7 @@ internal sealed partial class HtmlLayout
             layout._fo.Warn(warning);
         }
 
-        fonts = FontFaces.Load(sheets, baseUri, layout._fo.Warn);
+        fonts = FontFaces.Load(sheets, baseUri, layout._fo.Warn, options?.LoadResource);
 
         return layout.Build();
     }
@@ -644,9 +646,9 @@ internal sealed partial class HtmlLayout
         {
             source = src.Trim();
         }
-        else if (Resolve(src) is { IsFile: true } file)
+        else if (Resolve(src) is { } resolved && (resolved.IsFile || _loads))
         {
-            source = file.AbsoluteUri;
+            source = resolved.AbsoluteUri;
         }
         else
         {

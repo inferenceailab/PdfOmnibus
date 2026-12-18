@@ -29,6 +29,14 @@ public sealed record FoOptions
     public string? BaseDirectory { get; init; }
 
     /// <summary>
+    /// Reads an image or PDF that an <c>external-graphic</c> names, given its absolute URL (a relative path resolved
+    /// against <see cref="BaseDirectory"/> first), or returns null when there is none, which stops formatting. Null,
+    /// the default, reads local files and refuses other URLs. Set it to read from elsewhere, or to <c>_ =&gt; null</c>
+    /// to read no file at all when formatting documents you don't trust. data: URIs don't go through it.
+    /// </summary>
+    public Func<Uri, byte[]?>? LoadResource { get; init; }
+
+    /// <summary>
     /// Whether colors are written as gray: 0.3 red + 0.59 green + 0.11 blue, as Antenna House's "all RGB to DeviceGray"
     /// (PdfRGBConversion 3) writes them. Default false. Images keep their colors.
     /// </summary>

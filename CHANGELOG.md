@@ -14,6 +14,11 @@ incompatibly only in a major version.
 - **`PdfDocument.Sanitize`** removes what a `RedactionCleanup` names (metadata, attachments, JavaScript) without
   applying redactions, and saving then leaves out what went, as after redaction.
 
+- **One loader for HTML and XSL-FO resources:** `HtmlRenderOptions.LoadResource` and `FoOptions.LoadResource` read
+  every image, `@font-face` font and stylesheet a document names by URL, so resources can come from anywhere, and a
+  server rendering documents it doesn't trust can read no file at all (`_ => null`). Without one, local files are read
+  as before.
+
 ### Fixed
 - `ApplyRedactions` runs the cleanup it is given even when no page has redaction marks, as its documentation says.
 

@@ -15,7 +15,7 @@ internal static class FontFaces
     private static readonly Lazy<SystemFontResolver> Installed = new(() => new SystemFontResolver());
 
     /// <summary>A registry of the faces, which the formatter looks in before the fonts it was given.</summary>
-    public static FontRegistry Load(IEnumerable<CssStyleSheet> sheets, Uri? document, Action<string> warn)
+    public static FontRegistry Load(IEnumerable<CssStyleSheet> sheets, Uri? document, Action<string> warn, Func<Uri, byte[]?>? load = null)
     {
         var registry = new FontRegistry();
         foreach (CssFontFaceRule rule in sheets.SelectMany(sheet => sheet.FontFaces))
@@ -35,7 +35,7 @@ internal static class FontFaces
             bool loaded = false;
             foreach (List<CssComponent> source in CssProperties.Split(rule.Descriptors.LastOrDefault(d => d.Name == "src")?.Value ?? []))
             {
-                if (Read(CssValueReader.Tokens(source), rule.Location ?? document, family, weight, italic, warn) is { } font)
+                if (Read(CssValueReader.Tokens(source), rule.Location ?? document, family, weight, italic, warn, load) is { } font)
                 {
                     registry.AddBytes(family, weight, italic, font.Data, font.FaceIndex);
                     loaded = true;
@@ -53,7 +53,7 @@ internal static class FontFaces
     }
 
     // A source: url() with an optional format(), or local().
-    private static FontSource? Read(List<CssComponent> source, Uri? location, string family, int weight, bool italic, Action<string> warn)
+    private static FontSource? Read(List<CssComponent> source, Uri? location, string family, int weight, bool italic, Action<string> warn, Func<Uri, byte[]?>? load)
     {
         switch (source.FirstOrDefault())
         {
@@ -62,16 +62,16 @@ internal static class FontFaces
                 FontStyle style = (weight >= 600 ? FontStyle.Bold : FontStyle.Regular) | (italic ? FontStyle.Italic : FontStyle.Regular);
                 return installed is null ? null : Installed.Value.Resolve(installed, style);
             case CssToken { Kind: CssTokenKind.Url } url:
-                return Fetch(url.Value, location, family, warn);
+                return Fetch(url.Value, location, family, warn, load);
             case CssFunction { Name: var name } function when name.Equals("url", StringComparison.OrdinalIgnoreCase)
                 && CssValueReader.Tokens(function.Arguments) is [CssToken { Kind: CssTokenKind.String } address]:
-                return Fetch(address.Value, location, family, warn);
+                return Fetch(address.Value, location, family, warn, load);
             default:
                 return null;
         }
     }
 
-    private static FontSource? Fetch(string address, Uri? location, string family, Action<string> warn)
+    private static FontSource? Fetch(string address, Uri? location, string family, Action<string> warn, Func<Uri, byte[]?>? load)
     {
         byte[] data;
         string trimmed = address.Trim();
@@ -99,19 +99,30 @@ internal static class FontFaces
             Uri? uri = location is not null && Uri.TryCreate(location, trimmed, out Uri? resolved) ? resolved
                 : Uri.TryCreate(trimmed, UriKind.Absolute, out Uri? absolute) ? absolute
                 : new Uri(Path.GetFullPath(trimmed));
-            if (!uri.IsFile)
+            if (load is not null)
+            {
+                if (load(uri) is not { } loaded)
+                {
+                    warn($"The font \"{uri}\" for \"{family}\" wasn't loaded; it was left out.");
+                    return null;
+                }
+
+                data = loaded;
+            }
+            else if (!uri.IsFile)
             {
                 warn($"The font \"{uri}\" for \"{family}\" isn't a local file; PdfOmnibus reads fonts from files and data: URLs.");
                 return null;
             }
-
-            if (!File.Exists(uri.LocalPath))
+            else if (!File.Exists(uri.LocalPath))
             {
                 warn($"The font file \"{uri.LocalPath}\" for \"{family}\" doesn't exist.");
                 return null;
             }
-
-            data = File.ReadAllBytes(uri.LocalPath);
+            else
+            {
+                data = File.ReadAllBytes(uri.LocalPath);
+            }
         }
 
         // TrueType (0x00010000 or "true"), OpenType ("OTTO") or a collection ("ttcf"); WOFF isn't read.
