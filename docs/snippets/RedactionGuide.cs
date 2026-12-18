@@ -39,6 +39,13 @@ internal static class RedactionGuide
         }
         #endregion
 
+        #region sanitize
+        // Metadata, attachments and scripts out, nothing redacted: for a document you share as it is.
+        PdfDocument shared = PdfDocument.Open("letter.pdf");
+        shared.Sanitize(new RedactionCleanup { RemoveMetadata = true, RemoveAttachments = true, RemoveJavaScript = true });
+        shared.Save("letter-shared.pdf");
+        #endregion
+
         #region lines
         // A redacted word keeps its width, which can tell one name from another: redact its whole line.
         first.MarkForRedaction("Lovelace", new RedactionOptions { WholeLines = true });

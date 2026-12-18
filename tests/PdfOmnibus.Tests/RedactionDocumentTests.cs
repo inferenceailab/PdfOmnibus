@@ -235,6 +235,54 @@ public class RedactionDocumentTests
     }
 
     [Fact]
+    public void The_cleanup_runs_when_no_page_has_marks()
+    {
+        PdfDocument document = PdfDocument.Open(File("", Letter, "/OpenAction << /S /JavaScript /JS (app.alert('hello')) >>"));
+        document.Info.Title = "Letter to Ada Lovelace";
+
+        RedactionReport report = document.ApplyRedactions(new RedactionCleanup { RemoveMetadata = true, RemoveJavaScript = true });
+
+        PdfDocument read = PdfDocument.Open(Saved(document));
+        Assert.Equal(0, report.Applied);
+        Assert.Null(read.Info.Title);
+        Assert.False(read.Catalog.ContainsKey("OpenAction"));
+    }
+
+    [Fact]
+    public void Sanitize_removes_metadata_scripts_and_attachments_and_leaves_redaction_marks_unapplied()
+    {
+        PdfDocument document = PdfDocument.Open(File("", Letter, "/OpenAction << /S /JavaScript /JS (app.alert('hello')) >>"));
+        document.Info.Title = "Letter to Ada Lovelace";
+        document.Attachments.Add("notes.txt", Encoding.UTF8.GetBytes("Private notes"));
+        document.Pages[0].MarkForRedaction("Ada Lovelace");
+
+        document.Sanitize(new RedactionCleanup { RemoveMetadata = true, RemoveJavaScript = true, RemoveAttachments = true });
+
+        byte[] file = Saved(document);
+        PdfDocument read = PdfDocument.Open(file);
+        Assert.Null(read.Info.Title);
+        Assert.Empty(read.Attachments);
+        Assert.False(read.Catalog.ContainsKey("OpenAction"));
+        Assert.DoesNotContain("Private notes", Everything(file), StringComparison.Ordinal); // not even in an unused object
+        Assert.DoesNotContain("app.alert", Everything(file), StringComparison.Ordinal);
+        Assert.Contains("Ada Lovelace", read.Pages[0].ExtractText(), StringComparison.Ordinal); // the mark is still only a mark
+        Assert.Contains(read.Pages[0].Annotations, annotation => annotation.Subtype == "Redact");
+        Assert.Throws<InvalidOperationException>(() => document.SaveIncremental(new MemoryStream())); // it would keep the old revision
+    }
+
+    [Fact]
+    public void Sanitize_that_removes_nothing_leaves_incremental_saving_open()
+    {
+        PdfDocument document = PdfDocument.Open(File("", Letter));
+
+        document.Sanitize(new RedactionCleanup());
+
+        using var stream = new MemoryStream();
+        document.SaveIncremental(stream);
+        Assert.True(stream.Length > 0);
+    }
+
+    [Fact]
     public void Removed_text_left_elsewhere_is_reported_where_it_is()
     {
         PdfDocument document = PdfDocument.Open(File(

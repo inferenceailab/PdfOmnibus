@@ -415,8 +415,9 @@ public sealed class PdfDocument
     /// <summary>
     /// Applies every page's redaction marks (<see cref="PdfPage.ApplyRedactions()"/>): what lies in their areas is
     /// removed from the pages' content, annotations and form fields there go, and the areas show their fill and
-    /// overlay text instead. Then <paramref name="cleanup"/>'s places outside the pages are cleaned, and what stays is
-    /// searched for the removed text: the report says where it still is, and what else may give it away.
+    /// overlay text instead. Then <paramref name="cleanup"/>'s places outside the pages are cleaned, even when no page
+    /// had marks, and what stays is searched for the removed text: the report says where it still is, and what else
+    /// may give it away. To clean without applying marks, use <see cref="Sanitize"/>.
     /// </summary>
     /// <remarks>
     /// Save the document whole afterwards: <see cref="Save(Stream)"/> then leaves out every object nothing uses, where
@@ -435,13 +436,38 @@ public sealed class PdfDocument
             report.Add(page.ApplyRedactions(images));
         }
 
+        Clean(cleanup, report);
         if (report.Applied > 0)
         {
-            Redaction.DocumentRedaction.Clean(this, cleanup, report);
             Redaction.DocumentRedaction.Search(this, report);
         }
 
         return report;
+    }
+
+    /// <summary>
+    /// Removes what <paramref name="cleanup"/> asks for, without applying redactions: the document information and
+    /// XMP metadata, the attachments, the JavaScript. They can hold what the pages don't show, such as an author's
+    /// name, an earlier draft or a script that sends data. Redaction marks stay marks.
+    /// </summary>
+    /// <remarks>
+    /// Save the document whole afterwards: <see cref="Save(Stream)"/> then leaves out every object nothing uses, where
+    /// what was removed may linger, and <see cref="SaveIncremental(Stream)"/>, which would keep the file as it was,
+    /// refuses. A cleanup that removes none of these leaves both as they were.
+    /// </remarks>
+    public void Sanitize(Annotations.RedactionCleanup cleanup)
+    {
+        ArgumentNullException.ThrowIfNull(cleanup);
+        Clean(cleanup, new Annotations.RedactionReport());
+    }
+
+    private void Clean(Annotations.RedactionCleanup cleanup, Annotations.RedactionReport report)
+    {
+        Redaction.DocumentRedaction.Clean(this, cleanup, report);
+        if (cleanup.RemoveMetadata || cleanup.RemoveAttachments || cleanup.RemoveJavaScript)
+        {
+            Redacted = true; // what went may linger in objects nothing refers to, or in the file's earlier revisions
+        }
     }
 
     private Forms.PdfForm? _form;
@@ -943,11 +969,11 @@ public sealed class PdfDocument
     /// <summary>
     /// Leave out the objects nothing in the document refers to when saving: what an editor left behind, or
     /// what an edit here made unused. Off by default, so an opened file keeps every object it had; always on once
-    /// redactions were applied, as what they removed may linger in objects nothing refers to.
+    /// redactions were applied or a cleanup removed content, as what went may linger in objects nothing refers to.
     /// </summary>
     public bool RemoveUnusedObjects { get; set; }
 
-    /// <summary>Whether redactions were applied: saving then leaves out every object nothing uses, and can't append.</summary>
+    /// <summary>Whether redactions were applied or a cleanup removed content: saving then leaves out every object nothing uses, and can't append.</summary>
     internal bool Redacted { get; set; }
 
     /// <summary>
@@ -1039,7 +1065,7 @@ public sealed class PdfDocument
         if (Redacted)
         {
             // An update appends: the file before it, with all that was redacted, would stay in the file.
-            throw new InvalidOperationException("Redactions were applied: save the whole file with Save, which leaves out what they removed. An incremental update would keep it.");
+            throw new InvalidOperationException("Redactions or a cleanup removed content: save the whole file with Save, which leaves out what was removed. An incremental update would keep it.");
         }
 
         if (IsEncrypted || Encryption is not null || _file.Repaired)

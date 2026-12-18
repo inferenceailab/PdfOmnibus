@@ -11,6 +11,11 @@ incompatibly only in a major version.
   Helvetica can show, such as Chinese, Japanese, Korean, Greek or Cyrillic text, in the first font with every
   character. The font is embedded once a value needs it, with only the glyphs used. Text that runs right to left or
   needs shaping (Arabic, Hebrew, Devanagari, Thai) is still left to viewers.
+- **`PdfDocument.Sanitize`** removes what a `RedactionCleanup` names (metadata, attachments, JavaScript) without
+  applying redactions, and saving then leaves out what went, as after redaction.
+
+### Fixed
+- `ApplyRedactions` runs the cleanup it is given even when no page has redaction marks, as its documentation says.
 
 ## [2.0.0] - 2026-12-18
 
