@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Text;
 using PdfOmnibus.Fonts;
+using PdfOmnibus.Fonts.TrueType;
 using PdfOmnibus.IO;
 using PdfOmnibus.Objects;
 using PdfOmnibus.Reading;
+using PdfOmnibus.Text;
 
 namespace PdfOmnibus.Forms;
 
@@ -14,8 +16,9 @@ namespace PdfOmnibus.Forms;
 /// </summary>
 /// <remarks>
 /// <para><b>Font:</b> the /DA font from the form's /DR, when it is a simple font that isn't a subset and its encoding
-/// has every character; else Helvetica (WinAnsiEncoding). Text neither can show isn't drawn: the caller sets
-/// /NeedAppearances so viewers draw it.</para>
+/// has every character; else Helvetica (WinAnsiEncoding); else the first of <see cref="PdfForm.FallbackFonts"/> with
+/// a glyph for every character, embedded, unless the text runs right to left or needs shaping. Text none can show
+/// isn't drawn: the caller sets /NeedAppearances so viewers draw it.</para>
 /// <para><b>Size:</b> the /DA size; 0 means automatic. One line then fits the height and the width; several lines
 /// start at 12 points and shrink until they fit; a list box uses 12.</para>
 /// <para><b>Layout:</b> one line is centered vertically and aligned as /Q says, 2 points in from the border; a comb
@@ -411,17 +414,96 @@ internal sealed record DefaultAppearance(string? Font, double Size, string Color
 }
 
 /// <summary>
-/// A font appearances can be drawn in: the /DA font from the form's /DR when it can show the text, else Helvetica.
-/// It encodes text into its one-byte codes and measures it.
+/// A font appearances can be drawn in: the /DA font from the form's /DR when it can show the text, else Helvetica,
+/// else the first of the form's fallback fonts that can. It encodes text for a content stream and measures it.
 /// </summary>
-internal sealed class FieldFont
+internal abstract class FieldFont
+{
+    private protected FieldFont(PdfName name) => Name = name;
+
+    /// <summary>The font's name in the appearance's resources.</summary>
+    public PdfName Name { get; }
+
+    /// <summary>The font dictionary the appearance's resources point to.</summary>
+    public abstract PdfObject Reference { get; }
+
+    /// <summary>The ascent above the baseline for a size of 1.</summary>
+    public abstract double Ascent { get; }
+
+    /// <summary>The descent below the baseline for a size of 1 (negative).</summary>
+    public abstract double Descent { get; }
+
+    /// <summary>The text's width for a size of 1.</summary>
+    public abstract double Width(string text);
+
+    /// <summary>The text as a hexadecimal string operand.</summary>
+    public abstract string Show(string text);
+
+    /// <summary>The font for the texts: the /DA font if it shows them all, else Helvetica, else a fallback font, else null.</summary>
+    public static FieldFont? For(PdfForm form, string? name, IReadOnlyList<string> texts)
+    {
+        PdfObjectTable objects = form.Objects;
+        PdfDictionary? fonts = objects.Resolve<PdfDictionary>(form.Resources?["Font"]);
+        if (name is not null && fonts?[name] is { } entry && objects.Resolve<PdfDictionary>(entry) is { } dictionary && SimpleFieldFont.Usable(dictionary, objects))
+        {
+            var own = new SimpleFieldFont(new PdfName(name), entry, new ReadFont(dictionary, objects));
+            if (texts.All(own.CanShow))
+            {
+                return own;
+            }
+        }
+
+        // The appearance has resources of its own, so Helvetica, or a fallback font, can go by the /DA font's name there.
+        var resourceName = new PdfName(string.IsNullOrEmpty(name) ? "Helv" : name);
+        PdfReference helveticaReference = form.Document.GetFontReference(StandardFont.Helvetica);
+        var helvetica = new SimpleFieldFont(resourceName, helveticaReference, new ReadFont((PdfDictionary)objects.Resolve(helveticaReference), objects));
+        if (!string.IsNullOrEmpty(name) && fonts is not null && !fonts.ContainsKey(name))
+        {
+            fonts[name] = helveticaReference; // the /DA font was missing: viewers that draw the field need it too
+        }
+
+        return texts.All(helvetica.CanShow) ? helvetica : Fallback(form, resourceName, texts);
+    }
+
+    // The first fallback font with a glyph for every character, embedded now that a value needs it. Fields draw one
+    // glyph per character, left to right, which shows text that runs right to left or needs shaping wrongly: that
+    // is left to viewers.
+    private static EmbeddedFieldFont? Fallback(PdfForm form, PdfName name, IReadOnlyList<string> texts)
+    {
+        if (form.FallbackFontList.Count == 0 || texts.Any(NeedsShaping))
+        {
+            return null;
+        }
+
+        foreach ((FontSource source, TrueTypeFont font) in form.FallbackFontList.Fonts)
+        {
+            if (texts.All(text => text.EnumerateRunes().All(rune => font.GetGlyphId(rune.Value) != 0 || EmbeddedFieldFont.DrawsNothing(rune))))
+            {
+                return new EmbeddedFieldFont(name, form.Document.EmbedFont(source, font));
+            }
+        }
+
+        return null;
+    }
+
+    // Right-to-left letters (Hebrew, Arabic and others), the joiners, and the scripts whose letters change shape or
+    // order or carry marks that need placing: South and Southeast Asian ones, Tibetan, Mongolian, conjoining Hangul.
+    private static bool NeedsShaping(string text) => text.EnumerateRunes().Any(rune =>
+        rune.Value is 0x200C or 0x200D
+            or (>= 0x0900 and <= 0x0FFF) or (>= 0x1000 and <= 0x11FF) or (>= 0x1700 and <= 0x1C4F) or (>= 0x1CD0 and <= 0x1CFF)
+            or (>= 0xA800 and <= 0xAAFF) or (>= 0xABC0 and <= 0xABFF) or (>= 0xD7B0 and <= 0xD7FF) or (>= 0x11000 and <= 0x11FFF)
+        || BidiData.GetClass(rune.Value) is BidiClass.R or BidiClass.AL);
+}
+
+/// <summary>A simple font, of the form's /DR or Helvetica: one-byte codes through its encoding.</summary>
+internal sealed class SimpleFieldFont : FieldFont
 {
     private readonly ReadFont _metrics;
     private readonly Dictionary<string, byte> _codes = [];
 
-    private FieldFont(PdfName name, PdfObject reference, ReadFont metrics)
+    public SimpleFieldFont(PdfName name, PdfObject reference, ReadFont metrics)
+        : base(name)
     {
-        Name = name;
         Reference = reference;
         _metrics = metrics;
         for (int code = 255; code >= 0; code--) // the lowest code wins for a character encoded twice
@@ -436,41 +518,14 @@ internal sealed class FieldFont
         _codes.TryAdd(" ", (byte)32);
     }
 
-    public PdfName Name { get; }
+    public override PdfObject Reference { get; }
 
-    public PdfObject Reference { get; }
+    public override double Ascent => _metrics.Ascent;
 
-    public double Ascent => _metrics.Ascent;
-
-    public double Descent => _metrics.Descent;
-
-    /// <summary>The font for the texts: the /DA font if it shows them all, else Helvetica if it does, else null.</summary>
-    public static FieldFont? For(PdfForm form, string? name, IReadOnlyList<string> texts)
-    {
-        PdfObjectTable objects = form.Objects;
-        PdfDictionary? fonts = objects.Resolve<PdfDictionary>(form.Resources?["Font"]);
-        if (name is not null && fonts?[name] is { } entry && objects.Resolve<PdfDictionary>(entry) is { } dictionary && Usable(dictionary, objects))
-        {
-            var own = new FieldFont(new PdfName(name), entry, new ReadFont(dictionary, objects));
-            if (texts.All(own.CanShow))
-            {
-                return own;
-            }
-        }
-
-        // The appearance has resources of its own, so Helvetica can go by the /DA font's name there.
-        PdfReference helvetica = form.Document.GetFontReference(StandardFont.Helvetica);
-        var fallback = new FieldFont(new PdfName(string.IsNullOrEmpty(name) ? "Helv" : name), helvetica, new ReadFont((PdfDictionary)objects.Resolve(helvetica), objects));
-        if (!string.IsNullOrEmpty(name) && fonts is not null && !fonts.ContainsKey(name))
-        {
-            fonts[name] = helvetica; // the /DA font was missing: viewers that draw the field need it too
-        }
-
-        return texts.All(fallback.CanShow) ? fallback : null;
-    }
+    public override double Descent => _metrics.Descent;
 
     // A simple font whose encoding PdfOmnibus reads, not a subset: a subset may lack the glyphs the text needs.
-    private static bool Usable(PdfDictionary font, PdfObjectTable objects) =>
+    public static bool Usable(PdfDictionary font, PdfObjectTable objects) =>
         objects.Resolve<PdfName>(font["Subtype"])?.Value is "Type1" or "TrueType" or "MMType1"
         && !(objects.Resolve<PdfName>(font["BaseFont"])?.Value is { } baseFont && IsSubset(baseFont));
 
@@ -478,10 +533,9 @@ internal sealed class FieldFont
 
     public bool CanShow(string text) => Characters(text).All(c => c is "\n" or "\r" or "\r\n" || _codes.ContainsKey(c));
 
-    public double Width(string text) => Encode(text).Sum(code => _metrics.Width(code, 1));
+    public override double Width(string text) => Encode(text).Sum(code => _metrics.Width(code, 1));
 
-    /// <summary>The text as a hexadecimal string operand.</summary>
-    public string Show(string text) => $"<{Convert.ToHexString(Encode(text))}>";
+    public override string Show(string text) => $"<{Convert.ToHexString(Encode(text))}>";
 
     private byte[] Encode(string text) => [.. Characters(text).Where(_codes.ContainsKey).Select(c => _codes[c])];
 
@@ -493,4 +547,23 @@ internal sealed class FieldFont
             yield return enumerator.GetTextElement();
         }
     }
+}
+
+/// <summary>An embedded fallback font: two-byte glyph IDs, each glyph recorded for the subset written on saving.</summary>
+internal sealed class EmbeddedFieldFont(PdfName name, PdfFont font) : FieldFont(name)
+{
+    public override PdfObject Reference => font.Reference;
+
+    public override double Ascent => font.Ascender / 1000;
+
+    public override double Descent => font.Descender / 1000;
+
+    // Line breaks and invisible controls (direction marks, a soft hyphen) show nothing, so the font needn't have them.
+    public static bool DrawsNothing(Rune rune) => rune.Value is '\n' or '\r' || DefaultTextShaper.IsInvisibleControl(rune.Value);
+
+    public override double Width(string text) =>
+        text.EnumerateRunes().Sum(rune => font.TryGetGlyph(rune, out int glyph) ? font.GlyphWidth(glyph) / 1000 : 0);
+
+    public override string Show(string text) =>
+        $"<{Convert.ToHexString(font.Encode(string.Concat(text.EnumerateRunes().Where(rune => font.TryGetGlyph(rune, out _)))))}>";
 }

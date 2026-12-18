@@ -1347,17 +1347,24 @@ public sealed class PdfDocument
     public PdfFont EmbedFont(FontSource source)
     {
         ArgumentNullException.ThrowIfNull(source);
-        PdfFont? existing = _embeddedFonts.Find(font =>
-            ReferenceEquals(font.Source.Data, source.Data) && font.Source.FaceIndex == source.FaceIndex);
-        if (existing is not null)
+        return Embedded(source) ?? EmbedFont(source, TrueTypeFont.Parse(source));
+    }
+
+    /// <summary>Embeds a font already read from its source, or returns the one embedded from that source before.</summary>
+    internal PdfFont EmbedFont(FontSource source, TrueTypeFont font)
+    {
+        if (Embedded(source) is { } existing)
         {
             return existing;
         }
 
-        var embedded = new PdfFont(this, source, TrueTypeFont.Parse(source), Objects);
+        var embedded = new PdfFont(this, source, font, Objects);
         _embeddedFonts.Add(embedded);
         return embedded;
     }
+
+    private PdfFont? Embedded(FontSource source) => _embeddedFonts.Find(font =>
+        ReferenceEquals(font.Source.Data, source.Data) && font.Source.FaceIndex == source.FaceIndex);
 
     /// <summary>Embeds an OpenType font given as bytes. See <see cref="EmbedFont(FontSource)"/>.</summary>
     public PdfFont EmbedFont(byte[] data, int faceIndex = 0) => EmbedFont(new FontSource(data, faceIndex));

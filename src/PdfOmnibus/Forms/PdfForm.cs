@@ -1,3 +1,4 @@
+using PdfOmnibus.Fonts;
 using PdfOmnibus.Objects;
 
 namespace PdfOmnibus.Forms;
@@ -18,8 +19,8 @@ namespace PdfOmnibus.Forms;
 /// <para><b>Appearances:</b> a viewer shows a field through each widget's appearance stream, not through its value.
 /// Setting a text or choice value draws new appearances in the field's font (12.7.3.3); a check box or radio
 /// button switches to the appearance it already has for the state. When the field's font can't show the text
-/// (letters outside its encoding), the widgets lose their appearance and <see cref="NeedAppearances"/> asks
-/// viewers to draw it.</para>
+/// (letters outside its encoding), Helvetica or one of the <see cref="FallbackFonts"/> draws it; when none can, the
+/// widgets lose their appearance and <see cref="NeedAppearances"/> asks viewers to draw it.</para>
 /// <para><b>XFA:</b> forms made with Adobe LiveCycle can hold a second, XML form, which Acrobat shows instead. It
 /// is removed the first time a value is set, as other tools do, so every viewer shows the values set here.</para>
 /// </remarks>
@@ -57,6 +58,30 @@ public sealed partial class PdfForm
             }
         }
     }
+
+    /// <summary>
+    /// Fonts for values that neither a field's own font nor Helvetica can show, such as Chinese, Japanese, Korean,
+    /// Greek or Cyrillic text. The first one with a glyph for every character of the value draws it; it is embedded
+    /// once a value needs it, with only the glyphs used. Empty by default: such values are then left to viewers.
+    /// </summary>
+    /// <example><code>
+    /// PdfDocument document = PdfDocument.Open("application.pdf");
+    /// document.Form.FallbackFonts.Add(new FontSource(File.ReadAllBytes("NotoSansSC-Regular.otf")));
+    /// ((PdfTextField)document.Form["name"]!).Value = "李雷";
+    /// </code></example>
+    /// <remarks>
+    /// <para>Add fonts before setting values: a value already set isn't drawn again.</para>
+    /// <para>A field draws one glyph per character, left to right. Text that runs right to left or needs shaping
+    /// (Hebrew, Arabic, Devanagari, Thai and other scripts of South and Southeast Asia) is still left to viewers, as
+    /// is a value that no one font can show whole.</para>
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">Adding null.</exception>
+    /// <exception cref="FormatException">Adding data that isn't an OpenType font.</exception>
+    /// <exception cref="NotSupportedException">Adding a variable font with CFF2 outlines.</exception>
+    /// <exception cref="InvalidOperationException">Adding a font whose license forbids embedding.</exception>
+    public IList<FontSource> FallbackFonts => FallbackFontList;
+
+    internal FallbackFontList FallbackFontList { get; } = [];
 
     internal PdfObjectTable Objects => _document.Objects;
 
