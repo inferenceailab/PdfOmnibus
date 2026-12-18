@@ -163,14 +163,18 @@ internal sealed partial class FoTable : LayoutElement
     {
         foreach (FoCell cell in rows.SelectMany(row => row.Cells.Concat(row.Spans)))
         {
-            (cell.Top, cell.Bottom, cell.Left, cell.Right) = (Side(cell.Element, "top"), Side(cell.Element, "bottom"), Side(cell.Element, "left"), Side(cell.Element, "right"));
-            cell.OwnTop = cell.Top;
+            FoSides sides = FoSides.Of(cell.Element);
+            cell.Borders = _state.Share(new FoCellBorders(sides.Top, sides.Top, sides.Right, sides.Bottom, sides.Left));
             (cell.Separate, cell.GapH, cell.GapV) = (true, _gapH, _gapV);
         }
     }
 
-    /// <inheritdoc/>
-    protected override IEnumerable<LayoutElement> Children => _header.Concat(_body).Concat(_footer).SelectMany(row => row.Cells.Concat(row.Spans)).Select(cell => cell.Content);
+    /// <summary>The content of the cells that have it built: the others start from nothing drawn anyway.</summary>
+    protected override IEnumerable<LayoutElement> Children =>
+        _header.Concat(_body).Concat(_footer).SelectMany(row => row.Cells.Concat(row.Spans)).Select(cell => cell.Built).OfType<LayoutElement>();
+
+    /// <summary>How many cells have their content built now: those on the page being laid out, not the whole table's.</summary>
+    internal int BuiltCells => Children.Count();
 
     /// <inheritdoc/>
     public override SpacePlan Measure(Size available) => Plan(available, null);
@@ -342,10 +346,27 @@ internal sealed partial class FoTable : LayoutElement
                 }
             }
 
+            Release(rows, spans);
             _started = true;
         }
 
         return kind == SpacePlanKind.FullRender ? SpacePlan.Full(available.Width, used + outer.Bottom) : SpacePlan.Partial(available.Width, used);
+    }
+
+    // The cells drawn in full give up their content: nothing measures them again before a reset, and then it is built
+    // again. Kept until the document's end, the content of a long table's cells took several times the memory of its
+    // elements. Static content, drawn again on the next page, and a layout only tried keep it.
+    private void Release(List<(FoRow Row, int Index, double Top, double Height)> rows, List<SpanPart> spans)
+    {
+        if (_state.Repeating || _state.Simulating || _table.MarginRow is not null)
+        {
+            return;
+        }
+
+        foreach (FoCell cell in rows.Where(r => r.Index >= 0 && r.Index < _next).SelectMany(r => r.Row.Cells).Concat(spans.Select(span => span.Cell).Where(cell => cell.LastRow < _next)))
+        {
+            cell.Release();
+        }
     }
 
     // CSS tables with collapsing borders: half of the widest outer border on each side, inside the table's box.
@@ -830,7 +851,12 @@ internal sealed partial class FoTable : LayoutElement
                 int column = int.TryParse(cell.Get("column-number"), out int number) && number > 0 ? number - 1 : next;
                 int span = int.TryParse(cell.Get("number-columns-spanned"), out int s) && s > 0 ? s : 1;
                 int rows = int.TryParse(cell.Get("number-rows-spanned"), out int r) && r > 0 ? r : 1;
-                var placed = new FoCell(cell, column, span, FoContent.Cell(cell, _state)) { RowSpan = rows };
+                if (_state.Building)
+                {
+                    FoContent.Cell(cell, _state); // for its errors and warnings
+                }
+
+                var placed = new FoCell(cell, column, span, _state) { RowSpan = rows };
                 (rows > 1 ? row.Spans : row.Cells).Add(placed);
                 for (int c = column; c < column + span; c++)
                 {
@@ -859,7 +885,7 @@ internal sealed partial class FoTable : LayoutElement
     // Resolves every cell's borders against its neighbors, its row, its row group and the table (the collapsing model).
     private void Collapse(List<FoRow> rows)
     {
-        FoBorderSide TableSide(string side) => Side(_table, side);
+        FoSides table = FoSides.Of(_table);
 
         // Which cell covers each row and column: a cell spanning rows covers them all.
         var grid = new Dictionary<(int Row, int Column), FoCell>();
@@ -894,67 +920,64 @@ internal sealed partial class FoTable : LayoutElement
                 var top = new List<FoBorderSide>();
                 if (up is not null)
                 {
-                    top.AddRange([Side(up.Element, "bottom"), Side(above!.Element, "bottom")]);
+                    top.AddRange([FoSides.Of(up.Element).Bottom, FoSides.Of(above!.Element).Bottom]);
                 }
 
-                top.AddRange([Side(cell.Element, "top"), Side(row.Element, "top")]);
+                top.AddRange([FoSides.Of(cell.Element).Top, FoSides.Of(row.Element).Top]);
                 if (groupStart)
                 {
-                    top.Add(Side(row.Group, "top"));
+                    top.Add(FoSides.Of(row.Group).Top);
                 }
 
                 if (above is null)
                 {
-                    top.Add(TableSide("top"));
+                    top.Add(table.Top);
                 }
 
-                var bottom = new List<FoBorderSide> { Side(cell.Element, "bottom"), Side(row.Element, "bottom") };
+                var bottom = new List<FoBorderSide> { FoSides.Of(cell.Element).Bottom, FoSides.Of(row.Element).Bottom };
                 if (down is not null)
                 {
-                    bottom.AddRange([Side(down.Element, "top"), Side(below!.Element, "top")]);
+                    bottom.AddRange([FoSides.Of(down.Element).Top, FoSides.Of(below!.Element).Top]);
                 }
 
                 if (groupEnd)
                 {
-                    bottom.Add(Side(row.Group, "bottom"));
+                    bottom.Add(FoSides.Of(row.Group).Bottom);
                 }
 
                 if (below is null)
                 {
-                    bottom.Add(TableSide("bottom"));
+                    bottom.Add(table.Bottom);
                 }
 
                 var leftSides = new List<FoBorderSide>();
                 if (leftCell is not null)
                 {
-                    leftSides.Add(Side(leftCell.Element, "right"));
+                    leftSides.Add(FoSides.Of(leftCell.Element).Right);
                 }
 
-                leftSides.Add(Side(cell.Element, "left"));
+                leftSides.Add(FoSides.Of(cell.Element).Left);
                 if (first)
                 {
-                    leftSides.AddRange([Side(row.Element, "left"), Side(row.Group, "left"), TableSide("left")]);
+                    leftSides.AddRange([FoSides.Of(row.Element).Left, FoSides.Of(row.Group).Left, table.Left]);
                 }
 
-                var rightSides = new List<FoBorderSide> { Side(cell.Element, "right") };
+                var rightSides = new List<FoBorderSide> { FoSides.Of(cell.Element).Right };
                 if (rightCell is not null)
                 {
-                    rightSides.Add(Side(rightCell.Element, "left"));
+                    rightSides.Add(FoSides.Of(rightCell.Element).Left);
                 }
 
                 if (lastColumn)
                 {
-                    rightSides.AddRange([Side(row.Element, "right"), Side(row.Group, "right"), TableSide("right")]);
+                    rightSides.AddRange([FoSides.Of(row.Element).Right, FoSides.Of(row.Group).Right, table.Right]);
                 }
 
-                (cell.Top, cell.Bottom, cell.Left, cell.Right) = (Winner(top), Winner(bottom), Winner(leftSides), Winner(rightSides));
-                cell.OwnTop = Winner([Side(cell.Element, "top"), Side(row.Element, "top")]);
+                FoBorderSide ownTop = Winner([FoSides.Of(cell.Element).Top, FoSides.Of(row.Element).Top]);
+                cell.Borders = _state.Share(new FoCellBorders(Winner(top), ownTop, Winner(rightSides), Winner(bottom), Winner(leftSides)));
             }
         }
     }
-
-    private static FoBorderSide Side(FoElement element, string side) =>
-        new(element.BorderWidth(side), element.Get($"border-{side}-style"), element.Color($"border-{side}-color") ?? Color.Black);
 
     // The border that wins where several meet (CSS 2.1, 17.6.2.1): hidden, then the widest, then the style that ranks
     // highest, then the first given.
@@ -1018,9 +1041,24 @@ internal sealed class FoRow(FoElement element, FoElement group)
     public bool Started { get; set; }
 }
 
-/// <summary>A table cell: where it is, its content, padding and background, and its borders once resolved.</summary>
-internal sealed class FoCell(FoElement element, int column, int span, LayoutElement content)
+/// <summary>A cell's padding, background, height (at least) and display-align, shared by the cells that have the same.</summary>
+internal sealed record FoCellStyle(double PaddingTop, double PaddingRight, double PaddingBottom, double PaddingLeft, Color? Background, double MinHeight, string DisplayAlign)
 {
+    public static FoCellStyle Of(FoElement element) => element.Style.Cell(element);
+
+    internal static FoCellStyle Compute(FoElement element) => new(
+        element.Points("padding-top"), element.Points("padding-right"), element.Points("padding-bottom"), element.Points("padding-left"),
+        element.Color("background-color"), element.Points("height"), element.Get("display-align"));
+}
+
+/// <summary>A cell's borders once resolved, shared by the cells that have the same; <c>OwnTop</c> is the cell's and its row's alone.</summary>
+internal sealed record FoCellBorders(FoBorderSide Top, FoBorderSide OwnTop, FoBorderSide Right, FoBorderSide Bottom, FoBorderSide Left);
+
+/// <summary>A table cell: where it is, its content, padding and background, and its borders once resolved.</summary>
+internal sealed class FoCell(FoElement element, int column, int span, FoState state)
+{
+    private readonly FoCellStyle _style = FoCellStyle.Of(element);
+
     public FoElement Element { get; } = element;
 
     public int Column { get; } = column;
@@ -1035,36 +1073,58 @@ internal sealed class FoCell(FoElement element, int column, int span, LayoutElem
 
     public int LastRow { get; set; }
 
-    public LayoutElement Content { get; } = content;
+    /// <summary>
+    /// Its content, built when the layout first asks for it, as only the cells on a page being laid out need it
+    /// (<see cref="Release"/>).
+    /// </summary>
+    public LayoutElement Content => Built ??= FoContent.Cell(Element, state);
+
+    /// <summary>Its content if it is built now.</summary>
+    public LayoutElement? Built { get; private set; }
+
+    /// <summary>Whether the content stays once drawn: its table measures it again on later pages (a page number in it).</summary>
+    public bool Kept { get; set; }
+
+    /// <summary>Gives up the content, which is built again when asked for, with nothing drawn.</summary>
+    public void Release()
+    {
+        if (!Kept)
+        {
+            (Built, PageGiven) = (null, 0);
+        }
+    }
 
     /// <summary>Which of its table's pages the content was last told of (FoTable.Content).</summary>
     public int PageGiven { get; set; }
 
-    public double PaddingTop { get; } = element.Points("padding-top");
+    public double PaddingTop => _style.PaddingTop;
 
-    public double PaddingRight { get; } = element.Points("padding-right");
+    public double PaddingRight => _style.PaddingRight;
 
-    public double PaddingBottom { get; } = element.Points("padding-bottom");
+    public double PaddingBottom => _style.PaddingBottom;
 
-    public double PaddingLeft { get; } = element.Points("padding-left");
+    public double PaddingLeft => _style.PaddingLeft;
 
-    public Color? Background { get; } = element.Color("background-color");
+    public Color? Background => _style.Background;
 
     /// <summary>The height its content gets at least (height is the content rectangle's).</summary>
-    public double MinHeight { get; } = element.Points("height");
+    public double MinHeight => _style.MinHeight;
 
-    public string DisplayAlign { get; } = element.Get("display-align");
+    public string DisplayAlign => _style.DisplayAlign;
 
-    public FoBorderSide Top { get; set; }
+    /// <summary>Its borders, which its table resolves once its cells are placed.</summary>
+    public FoCellBorders Borders { get; set; } = null!;
+
+    public FoBorderSide Top => Borders.Top;
 
     /// <summary>The top border of the cell and its row alone: what it has at the top of a part after a break.</summary>
-    public FoBorderSide OwnTop { get; set; }
+    public FoBorderSide OwnTop => Borders.OwnTop;
 
-    public FoBorderSide Right { get; set; }
+    public FoBorderSide Right => Borders.Right;
 
-    public FoBorderSide Bottom { get; set; }
+    public FoBorderSide Bottom => Borders.Bottom;
 
-    public FoBorderSide Left { get; set; }
+    public FoBorderSide Left => Borders.Left;
 
     /// <summary>Whether its borders are its own (border-collapse="separate"), not halves of borders it shares.</summary>
     public bool Separate { get; set; }

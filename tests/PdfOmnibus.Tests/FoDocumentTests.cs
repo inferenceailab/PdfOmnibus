@@ -29,6 +29,32 @@ public class FoDocumentTests
     private static FoElement Block(string attributes, FoOptions? options = null) => Find(Load($"<fo:block {attributes}>x</fo:block>", options).Root, "block");
 
     [Fact]
+    public void Elements_with_the_same_properties_under_the_same_ones_share_what_is_computed()
+    {
+        string cells = string.Concat(Enumerable.Repeat("<fo:block padding='2pt' font-size='150%'>x</fo:block>", 40));
+        FoElement flow = Find(Load($"<fo:block font-size='10pt'>{cells}</fo:block><fo:block font-size='20pt'>{cells}</fo:block><fo:block id='a'/><fo:block id='b'/>").Root, "flow");
+        FoElement[] small = [.. flow.Elements.First().Elements], large = [.. flow.Elements.ElementAt(1).Elements];
+
+        Assert.All(small, block => Assert.Same(small[0].Style, block.Style));
+        Assert.Same(FoBox.Of(small[0]), FoBox.Of(small[39]));
+        Assert.All(small, block => Assert.Equal(15, block.FontSize));
+        Assert.All(large, block => Assert.Equal(30, block.FontSize)); // the same attributes under another size
+
+        Assert.Equal(["a", "b"], flow.Elements.Skip(2).Select(block => block.Get("id")));
+        Assert.Equal("/root/page-sequence[1]/flow[1]/block[2]/block[40]", large[39].Path); // each still says where it is
+    }
+
+    [Fact]
+    public void What_is_not_supported_is_warned_about_for_each_element_that_has_it()
+    {
+        IReadOnlyList<string> warnings = Load("<fo:block glyph-orientation-horizontal='90'>x</fo:block><fo:block glyph-orientation-horizontal='90'>y</fo:block>").Warnings;
+
+        Assert.Equal(2, warnings.Count);
+        Assert.Contains("block[1]", warnings[0], StringComparison.Ordinal);
+        Assert.Contains("block[2]", warnings[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_stylesheet_turns_xml_into_a_tree_of_formatting_objects()
     {
         string folder = Directory.CreateTempSubdirectory("pdfomnibus-xslt").FullName;

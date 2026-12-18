@@ -6,6 +6,17 @@ namespace PdfOmnibus.Fo;
 /// <summary>One side's border: its width (0 when its style is none or hidden), style and color.</summary>
 internal readonly record struct FoBorderSide(double Width, string Style, Color Color);
 
+/// <summary>An element's four borders as it says them, before neighbors are looked at.</summary>
+internal sealed record FoSides(FoBorderSide Top, FoBorderSide Right, FoBorderSide Bottom, FoBorderSide Left)
+{
+    public static FoSides Of(FoElement element) => element.Style.Sides(element);
+
+    internal static FoSides Compute(FoElement element) => new(Side(element, "top"), Side(element, "right"), Side(element, "bottom"), Side(element, "left"));
+
+    private static FoBorderSide Side(FoElement element, string side) =>
+        new(element.BorderWidth(side), element.Get($"border-{side}-style"), element.Color($"border-{side}-color") ?? Color.Black);
+}
+
 /// <summary>A block's box (XSL 1.1, 4.2.2): margins left and right, borders, padding, background, clipping, keeps.</summary>
 internal sealed record FoBox(
     FoLength MarginLeft, FoLength MarginRight,
@@ -16,20 +27,23 @@ internal sealed record FoBox(
     // A side's margin (5.3.2): set by a specified start-indent or end-indent, measured from the parent's content; else the
     // margin given; else, for a block or list block, the one that keeps its content where its parent's is, its border
     // and padding outside, as Antenna House places them.
-    public static FoBox Of(FoElement element) => new(
-        Margin(element, "start", "left"), Margin(element, "end", "right"),
-        element.Points("padding-top"), element.Points("padding-right"), element.Points("padding-bottom"), element.Points("padding-left"),
-        Side(element, "top"), Side(element, "right"), Side(element, "bottom"), Side(element, "left"),
-        element.Color("background-color"), element.Get("overflow") is "hidden" or "scroll" or "error-if-overflow",
-        FoContent.Keeps(element, "keep-together"));
+    public static FoBox Of(FoElement element) => element.Style.Box(element);
+
+    internal static FoBox Compute(FoElement element)
+    {
+        FoSides sides = FoSides.Of(element);
+        return new FoBox(
+            Margin(element, "start", "left"), Margin(element, "end", "right"),
+            element.Points("padding-top"), element.Points("padding-right"), element.Points("padding-bottom"), element.Points("padding-left"),
+            sides.Top, sides.Right, sides.Bottom, sides.Left,
+            element.Color("background-color"), element.Get("overflow") is "hidden" or "scroll" or "error-if-overflow",
+            FoContent.Keeps(element, "keep-together"));
+    }
 
     private static FoLength Margin(FoElement element, string indent, string side) =>
         FoIndent.Margin(element, indent, side) is { } fromIndent ? new FoLength(fromIndent)
         : element.IsSpecified($"margin-{side}") || !FoIndent.Outward(element) ? element.Length($"margin-{side}") ?? FoLength.Zero
         : new FoLength(-(element.BorderWidth(side) + element.Points($"padding-{side}")));
-
-    private static FoBorderSide Side(FoElement element, string side) =>
-        new(element.BorderWidth(side), element.Get($"border-{side}-style"), element.Color($"border-{side}-color") ?? Color.Black);
 }
 
 /// <summary>

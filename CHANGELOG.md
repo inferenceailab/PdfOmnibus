@@ -6,6 +6,11 @@ incompatibly only in a major version.
 
 ## [Unreleased]
 
+### Fixed
+- **Large XSL-FO documents take much less memory:** a table's cells have their content built as the layout reaches them
+  and given up once drawn, and elements with the same properties share what is computed from them. A 111-page
+  table that took 800 MB to format takes 170 MB, in less time, and fits in a 32-bit process. The PDFs are the same.
+
 ## [2.1.0] - 2026-12-18
 
 ### Added

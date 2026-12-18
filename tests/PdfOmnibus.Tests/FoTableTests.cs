@@ -1,4 +1,7 @@
+using System.Text;
 using PdfOmnibus.Fo;
+using PdfOmnibus.Fonts;
+using PdfOmnibus.Layout;
 using static PdfOmnibus.Tests.FoBlockTests;
 
 namespace PdfOmnibus.Tests;
@@ -236,6 +239,55 @@ public class FoTableTests
             header: $"<fo:table-row>{Spanning(2, "h")}</fo:table-row><fo:table-row><fo:table-cell><fo:block>h2</fo:block></fo:table-cell></fo:table-row>")));
 
         Assert.Contains("number-rows-spanned in a table-header", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_long_table_has_only_the_cells_of_the_page_being_laid_out_built()
+    {
+        FoDocument document = FoDocument.Load(new MemoryStream(Encoding.UTF8.GetBytes($"""
+            <fo:root xmlns:fo="http://www.w3.org/1999/XSL/Format" font-family="Helvetica" font-size="10pt">
+              {Table(Columns("50pt", "50pt"), string.Concat(Enumerable.Range(1, 400).Select(i => Row($"a{i}", $"b{i}"))))}
+            </fo:root>
+            """)));
+        var state = new FoState(new FoFontSelector(new PdfDocument(), new FontRegistry()), document.Root.Options);
+        var table = new FoTable(document.Root.Elements.Single(), state);
+        state.Building = false;
+        Assert.Equal(0, table.BuiltCells); // built for their errors alone, and given up
+
+        var page = new Size(100, 200);
+        int pages = 0, most = 0;
+        for (bool more = true; more; pages++)
+        {
+            table.BeginPage(new LayoutContext(pages + 1, 0));
+            more = table.Measure(page).Kind == SpacePlanKind.PartialRender;
+            most = Math.Max(most, table.BuiltCells);
+            table.Draw(new LayoutCanvas(null, 0, 0, new LayoutContext(pages + 1, 0)), page);
+        }
+
+        Assert.Equal(25, pages); // 16 rows of 12pt on each
+        Assert.InRange(most, 32, 2 * 18); // a page's rows, and at most the next ones tried
+        Assert.InRange(table.BuiltCells, 0, 4);
+
+        table.Reset(); // the next pass lays the same cells out again
+        Assert.Equal(SpacePlanKind.PartialRender, table.Measure(page).Kind);
+    }
+
+    [Fact]
+    public void A_cells_content_is_checked_before_any_page_is_laid_out()
+    {
+        string rows = string.Concat(Enumerable.Repeat(Row("x"), 100)) + "<fo:table-row><fo:table-cell><fo:block font-size='big'>y</fo:block></fo:table-cell></fo:table-row>";
+        FoDocument document = FoDocument.Load(new MemoryStream(Encoding.UTF8.GetBytes($"""
+            <fo:root xmlns:fo="http://www.w3.org/1999/XSL/Format" font-family="Helvetica">
+              <fo:layout-master-set><fo:simple-page-master master-name="m" page-width="200pt" page-height="200pt"><fo:region-body/></fo:simple-page-master></fo:layout-master-set>
+              <fo:page-sequence master-reference="m"><fo:flow flow-name="xsl-region-body">{Table(Columns("100pt"), rows)}</fo:flow></fo:page-sequence>
+            </fo:root>
+            """)));
+        var output = new PdfDocument();
+
+        var error = Assert.Throws<FoException>(() => new FoFormatter(document).Format(output));
+
+        Assert.StartsWith("/root/page-sequence[1]/flow[1]/table[1]/table-body[1]/table-row[101]/table-cell[1]/block[1]: font-size=\"big\"", error.Message, StringComparison.Ordinal);
+        Assert.Empty(output.Pages);
     }
 
     private sealed class Tolerance(double tolerance) : IEqualityComparer<double>
