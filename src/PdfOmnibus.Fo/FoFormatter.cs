@@ -66,6 +66,8 @@ public sealed class FoFormatter
             throw new FoException("/root: no fo:page-sequence.");
         }
 
+        state.Building = false;
+
         // Count the pages until the count, and the pages ids are on, stay the same: a last-page master can change how
         // much fits, and a citation shows the page an id was on in the pass before.
         int[] counts = [.. sequences.Select(_ => -1)];
@@ -633,7 +635,7 @@ public sealed class FoFormatter
             content.Reset();
             content.BeginPage(context);
             var space = new Size(region.Width, FoContainer.Unbounded);
-            _state.Relaxed = true;
+            (_state.Relaxed, _state.Repeating) = (true, true);
             SpacePlan plan = content.Measure(space);
             if (plan.Draws)
             {
@@ -652,7 +654,7 @@ public sealed class FoFormatter
                 }
             }
 
-            _state.Relaxed = false;
+            (_state.Relaxed, _state.Repeating) = (false, false);
         }
 
         // The page's footnotes at the body's foot (6.10.3), in the order of their citations, under the separator's static

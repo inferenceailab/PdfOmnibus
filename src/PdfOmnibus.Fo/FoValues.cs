@@ -120,14 +120,20 @@ public static class FoValues
     /// color. Null for <c>transparent</c>.
     /// </summary>
     /// <exception cref="FoException">Not a color PdfOmnibus knows.</exception>
-    public static Color? Color(string property, string text)
+    public static Color? Color(string property, string text) =>
+        TryColor(text, out Color? color) ? color : throw new FoException($"{property}=\"{text}\" is not a color PdfOmnibus knows.");
+
+    /// <summary>A color as <see cref="Color"/> reads it, null for <c>transparent</c>; false when it isn't one PdfOmnibus knows.</summary>
+    internal static bool TryColor(string text, out Color? color)
     {
         string value = text.Trim();
-        if (value.Equals("transparent", StringComparison.OrdinalIgnoreCase))
-        {
-            return null;
-        }
+        bool transparent = value.Equals("transparent", StringComparison.OrdinalIgnoreCase);
+        color = transparent ? null : Opaque(value);
+        return transparent || color is not null;
+    }
 
+    private static Color? Opaque(string value)
+    {
         if (Named.TryGetValue(value, out var named))
         {
             return Rgb(named.R, named.G, named.B);
@@ -181,7 +187,7 @@ public static class FoValues
             }
         }
 
-        throw new FoException($"{property}=\"{text}\" is not a color PdfOmnibus knows.");
+        return null;
     }
 
     /// <summary>A number, or null.</summary>

@@ -140,6 +140,8 @@ internal sealed partial class FoTable
             foreach (FoCell cell in table._header.Concat(table._body).Concat(table._footer).SelectMany(row => row.Cells.Concat(row.Spans)))
             {
                 bool changes = Changes(cell.Element);
+                cell.Kept |= changes;
+                bool built = cell.Built is not null;
                 if (cell.Span > 1)
                 {
                     auto.Spanning.Add((cell, changes ? null : Widths(cell)));
@@ -151,6 +153,11 @@ internal sealed partial class FoTable
                 else
                 {
                     Want(cell, Widths(cell), auto.Min, auto.Max, auto.Percent, auto.Constrained, auto.Given);
+                }
+
+                if (!built)
+                {
+                    cell.Release(); // built only to be measured: the layout hasn't reached it
                 }
             }
 

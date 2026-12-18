@@ -143,7 +143,7 @@ public sealed class FoDocument
             }
         }
 
-        FoElement tree = Element(root, null, options ?? new FoOptions(), "/root", Warn);
+        FoElement tree = Element(root, null, 1, new FoStyles(options ?? new FoOptions()), Warn);
         return new FoDocument(tree, warnings, info);
     }
 
@@ -161,7 +161,7 @@ public sealed class FoDocument
         }
     }
 
-    private static FoElement Element(XElement source, FoElement? parent, FoOptions options, string path, Action<string> warn)
+    private static FoElement Element(XElement source, FoElement? parent, int number, FoStyles styles, Action<string> warn)
     {
         var specified = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (XAttribute attribute in source.Attributes())
@@ -186,18 +186,19 @@ public sealed class FoDocument
             specified[attribute.Name.LocalName] = attribute.Value;
         }
 
+        string Path() => parent is null ? $"/{source.Name.LocalName}" : FoElement.ChildPath(parent, source.Name.LocalName, number);
         if (source.Name.LocalName == "declarations")
         {
             // Color profiles (6.4.2, 6.4.3): rgb-icc() is drawn by its CMYK values or its fallback, so they are only read past.
             foreach (XElement declared in source.Elements().Where(e => e.Name != XName.Get("color-profile", Namespace)))
             {
-                warn($"{declared.Name} in fo:declarations isn't supported; it was left out (at {path}).");
+                warn($"{declared.Name} in fo:declarations isn't supported; it was left out (at {Path()}).");
             }
 
-            return new FoElement(parent, "declarations", [], options, path);
+            return new FoElement(parent, styles.Of(parent?.Style, "declarations", new Dictionary<string, string>(), warn), number);
         }
 
-        var element = new FoElement(parent, source.Name.LocalName, FoProperties.Resolve(specified, message => warn($"{path}: {message}")), options, path);
+        var element = new FoElement(parent, styles.Of(parent?.Style, source.Name.LocalName, specified, message => warn($"{Path()}: {message}")), number);
         if (element.Name == "instream-foreign-object")
         {
             // Its content is another vocabulary's: SVG or Barcode4J's barcodes, read on their own terms. Empty, it draws nothing.
@@ -205,7 +206,7 @@ public sealed class FoDocument
             string text = string.Concat(source.Nodes().OfType<XText>().Select(t => t.Value)).Trim();
             if (foreign.Length == 0 && text.Length == 0)
             {
-                warn($"fo:instream-foreign-object is empty; nothing was drawn (at {path}).");
+                warn($"fo:instream-foreign-object is empty; nothing was drawn (at {element.Path}).");
                 return element;
             }
 
@@ -217,9 +218,9 @@ public sealed class FoDocument
                 text = "";
             }
 
-            element.Drawing = foreign is [{ } svg] && FoSvg.IsSvg(svg) && text.Length == 0 ? FoSvg.Read(svg, path)
-                : foreign is [{ } barcode] && FoBarcode.IsBarcode(barcode) && text.Length == 0 ? FoBarcode.Read(barcode, path, warn)
-                : throw new FoException($"fo:instream-foreign-object holds {(foreign.Length == 0 ? "text" : string.Join(", ", foreign.Select(f => f.Name.ToString())))}; PdfOmnibus draws one svg element or one Barcode4J barcode (at {path}).");
+            element.Drawing = foreign is [{ } svg] && FoSvg.IsSvg(svg) && text.Length == 0 ? FoSvg.Read(svg, element.Path)
+                : foreign is [{ } barcode] && FoBarcode.IsBarcode(barcode) && text.Length == 0 ? FoBarcode.Read(barcode, element.Path, warn)
+                : throw new FoException($"fo:instream-foreign-object holds {(foreign.Length == 0 ? "text" : string.Join(", ", foreign.Select(f => f.Name.ToString())))}; PdfOmnibus draws one svg element or one Barcode4J barcode (at {element.Path}).");
             return element;
         }
 
@@ -231,26 +232,26 @@ public sealed class FoDocument
                 case XElement child when child.Name.Namespace == Namespace:
                     string name = child.Name.LocalName;
                     counts[name] = counts.GetValueOrDefault(name) + 1;
-                    string childPath = $"{path}/{name}[{counts[name]}]";
                     if (!Supported.Contains(name))
                     {
-                        throw new FoException($"fo:{name} isn't supported (at {childPath}).");
+                        throw new FoException($"fo:{name} isn't supported (at {FoElement.ChildPath(element, name, counts[name])}).");
                     }
 
-                    element.Add(Element(child, element, options, childPath, warn));
+                    element.Add(Element(child, element, counts[name], styles, warn));
                     break;
                 case XElement child when child.Name == XName.Get("document-info", AntennaHouseNamespace) && element.Name == "root":
                     break; // read above
                 case XElement child:
-                    throw new FoException($"The element {child.Name} isn't supported (at {path}): only XSL-FO is.");
+                    throw new FoException($"The element {child.Name} isn't supported (at {element.Path}): only XSL-FO is.");
                 case XText text when TextHolders.Contains(element.Name):
                     element.Add(new FoText(element, text.Value));
                     break;
                 case XText text when !string.IsNullOrWhiteSpace(text.Value):
-                    throw new FoException($"Text isn't allowed in fo:{element.Name} (at {path}).");
+                    throw new FoException($"Text isn't allowed in fo:{element.Name} (at {element.Path}).");
             }
         }
 
+        element.Complete();
         return element;
     }
 }

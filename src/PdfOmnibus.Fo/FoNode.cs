@@ -30,25 +30,40 @@ public sealed class FoText : FoNode
 /// </summary>
 public sealed class FoElement : FoNode
 {
-    private readonly Dictionary<string, string> _specified;
     private readonly List<FoNode> _children = [];
-    private double? _fontSize, _lineHeight;
-    private int? _fontWeight;
+    private readonly FoElement? _original; // the element this one is a copy of, whose path it has
+    private readonly int _number; // which of its parent's children of its name it is, from 1
 
-    internal FoElement(FoElement? parent, string name, Dictionary<string, string> specified, FoOptions options, string path)
+    /// <param name="parent">The element it is in; null for the root.</param>
+    /// <param name="style">Its name and properties, shared with the elements that have the same (<see cref="FoStyles"/>).</param>
+    /// <param name="number">Which of the parent's children of its name it is, from 1.</param>
+    internal FoElement(FoElement? parent, FoStyle style, int number)
         : base(parent)
     {
-        Name = name;
-        _specified = specified;
-        Options = options;
-        Path = path;
+        Style = style;
+        _number = number;
     }
 
-    /// <summary>The element's local name: <c>block</c> for <c>fo:block</c>.</summary>
-    public string Name { get; }
+    private FoElement(FoElement parent, FoElement original)
+        : this(parent, new FoStyle(parent.Style, original.Name, original.Style.Specified, original.Options), original._number)
+    {
+        _original = original;
+        Drawing = original.Drawing;
+        MarginRow = original.MarginRow;
+    }
 
-    /// <summary>Where the element is: <c>/root/page-sequence[1]/flow/block[3]</c>, for messages.</summary>
-    public string Path { get; }
+    /// <summary>The element's name, properties and what is computed from them.</summary>
+    internal FoStyle Style { get; }
+
+    /// <summary>The element's local name: <c>block</c> for <c>fo:block</c>.</summary>
+    public string Name => Style.Name;
+
+    /// <summary>Where the element is: <c>/root/page-sequence[1]/flow[1]/block[3]</c>, for messages.</summary>
+    /// <remarks>Put together when asked for: kept for each element, the paths were a large document's largest part.</remarks>
+    public string Path => _original is not null ? _original.Path : Parent is null ? $"/{Name}" : ChildPath(Parent, Name, _number);
+
+    /// <summary>The path of a parent's child: its name and which of the children of that name it is, from 1.</summary>
+    internal static string ChildPath(FoElement parent, string name, int number) => $"{parent.Path}/{name}[{number}]";
 
     /// <summary>The children, elements and text, in document order.</summary>
     public IReadOnlyList<FoNode> Children => _children;
@@ -57,7 +72,7 @@ public sealed class FoElement : FoNode
     public IEnumerable<FoElement> Elements => _children.OfType<FoElement>();
 
     /// <summary>The formatter's defaults: font, font size, border widths.</summary>
-    public FoOptions Options { get; }
+    public FoOptions Options => Style.Options;
 
     /// <summary>An fo:instream-foreign-object's drawing: SVG or a barcode.</summary>
     internal IFoDrawing? Drawing { get; set; }
@@ -74,7 +89,7 @@ public sealed class FoElement : FoNode
     /// </summary>
     internal FoElement CopyUnder(FoElement parent)
     {
-        var copy = new FoElement(parent, Name, _specified, Options, Path) { Drawing = Drawing, MarginRow = MarginRow };
+        var copy = new FoElement(parent, this);
         foreach (FoNode child in _children)
         {
             copy.Add(child is FoElement element ? element.CopyUnder(copy) : new FoText(copy, ((FoText)child).Text));
@@ -85,8 +100,11 @@ public sealed class FoElement : FoNode
 
     internal void Add(FoNode child) => _children.Add(child);
 
+    /// <summary>All children are added: the list keeps no room for more.</summary>
+    internal void Complete() => _children.TrimExcess();
+
     /// <summary>Whether the property is specified on this element (or set by a shorthand on it).</summary>
-    public bool IsSpecified(string property) => _specified.ContainsKey(property);
+    public bool IsSpecified(string property) => Style.Specified.ContainsKey(property);
 
     /// <summary>
     /// The property's value as text: specified here, else inherited (for an inherited property), else initial.
@@ -94,7 +112,17 @@ public sealed class FoElement : FoNode
     /// </summary>
     public string Get(string property)
     {
-        if (_specified.TryGetValue(property, out string? value))
+        if (Style.Values is not { } known)
+        {
+            return Compute(property);
+        }
+
+        return known.TryGetValue(property, out string? value) ? value : known[property] = Compute(property);
+    }
+
+    private string Compute(string property)
+    {
+        if (Style.Specified.TryGetValue(property, out string? value))
         {
             return value.Trim();
         }
@@ -113,12 +141,12 @@ public sealed class FoElement : FoNode
     }
 
     /// <summary>The computed font size in points (7.9.4): keywords, lengths, ems and percentages of the parent's.</summary>
-    public double FontSize => _fontSize ??= ComputeFontSize();
+    public double FontSize => double.IsNaN(Style.FontSize) ? Style.FontSize = ComputeFontSize() : Style.FontSize;
 
     private double ComputeFontSize()
     {
         double parent = Parent?.FontSize ?? Options.FontSize;
-        if (!_specified.TryGetValue("font-size", out string? value))
+        if (!Style.Specified.TryGetValue("font-size", out string? value))
         {
             return parent;
         }
@@ -150,8 +178,7 @@ public sealed class FoElement : FoNode
             return parent / 1.2;
         }
 
-        FoLength length = FoValues.Length($"{Path}: font-size", value, parent);
-        return length.Resolve(parent);
+        return LengthOf("font-size", value, parent).Resolve(parent);
     }
 
     /// <summary>
@@ -159,11 +186,11 @@ public sealed class FoElement : FoNode
     /// length or a percentage of the font size. Inherited, a number or <c>normal</c> applies to each element's own
     /// font size, a length as the parent computed it.
     /// </summary>
-    public double LineHeight => _lineHeight ??= ComputeLineHeight();
+    public double LineHeight => double.IsNaN(Style.LineHeight) ? Style.LineHeight = ComputeLineHeight() : Style.LineHeight;
 
     private double ComputeLineHeight()
     {
-        if (!_specified.TryGetValue("line-height", out string? value))
+        if (!Style.Specified.TryGetValue("line-height", out string? value))
         {
             if (Parent is null)
             {
@@ -180,19 +207,19 @@ public sealed class FoElement : FoNode
         value = value.Trim();
         return value == "normal" ? Options.NormalLineHeight * FontSize
             : double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double factor) ? factor * FontSize
-            : FoValues.Length($"{Path}: line-height", value, FontSize).Resolve(FontSize);
+            : LengthOf("line-height", value, FontSize).Resolve(FontSize);
 
         static bool Relative(string value) =>
             value.Trim() == "normal" || double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _);
     }
 
     /// <summary>The computed font weight, 100 to 900 (7.9.9): bolder and lighter step from the parent's.</summary>
-    public int FontWeight => _fontWeight ??= ComputeFontWeight();
+    public int FontWeight => Style.FontWeight == 0 ? Style.FontWeight = ComputeFontWeight() : Style.FontWeight;
 
     private int ComputeFontWeight()
     {
         int parent = Parent?.FontWeight ?? 400;
-        if (!_specified.TryGetValue("font-weight", out string? value))
+        if (!Style.Specified.TryGetValue("font-weight", out string? value))
         {
             return parent;
         }
@@ -218,8 +245,12 @@ public sealed class FoElement : FoNode
     public FoLength? Length(string property)
     {
         string value = Get(property);
-        return value is "" or "auto" ? null : FoValues.Length($"{Path}: {property}", value, FontSize);
+        return value is "" or "auto" ? null : LengthOf(property, value, FontSize);
     }
+
+    // A property's value as a length; the element's path is put together only for the error.
+    private FoLength LengthOf(string property, string value, double fontSize) =>
+        FoValues.TryLength(value, fontSize, out FoLength length) ? length : FoValues.Length($"{Path}: {property}", value, fontSize);
 
     /// <summary>A length property in points: a percentage taken of <paramref name="whole"/>, <c>auto</c> as <paramref name="auto"/>.</summary>
     public double Points(string property, double whole = 0, double auto = 0) => Length(property)?.Resolve(whole) ?? auto;
@@ -228,7 +259,12 @@ public sealed class FoElement : FoNode
     public Color? Color(string property)
     {
         string value = Get(property);
-        Color? color = value.Length == 0 ? null : FoValues.Color($"{Path}: {property}", value);
+        Color? color = null;
+        if (value.Length > 0 && !FoValues.TryColor(value, out color))
+        {
+            color = FoValues.Color($"{Path}: {property}", value); // the error, with the element's path
+        }
+
         return color is { } c ? Output(c) : null;
     }
 
@@ -252,7 +288,7 @@ public sealed class FoElement : FoNode
             "thin" => Options.ThinBorder,
             "medium" => Options.MediumBorder,
             "thick" => Options.ThickBorder,
-            var value => FoValues.Length($"{Path}: border-{side}-width", value, FontSize).Value,
+            var value => LengthOf($"border-{side}-width", value, FontSize).Value,
         };
     }
 

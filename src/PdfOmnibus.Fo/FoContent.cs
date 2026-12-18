@@ -59,6 +59,30 @@ internal sealed class FoState(FoFontSelector fonts, FoOptions options)
     /// <summary>Set while the formatter lays content out only to try it, as column balancing does: nothing is recorded.</summary>
     public bool Simulating { get; set; }
 
+    /// <summary>
+    /// Set while the flows are first built: tables build their cells' content then too, only to find what can't be
+    /// formatted before any page is laid out, and again as the layout reaches each cell (<see cref="FoCell.Content"/>).
+    /// </summary>
+    public bool Building { get; set; } = true;
+
+    /// <summary>Set while static content is laid out, which is drawn again on the next page: its cells keep their content.</summary>
+    public bool Repeating { get; set; }
+
+    private readonly Dictionary<object, object> _shared = [];
+
+    /// <summary>One instance for equal values: a long table's cells have few different styles and borders.</summary>
+    public T Share<T>(T value)
+        where T : class
+    {
+        if (_shared.TryGetValue(value, out object? known))
+        {
+            return (T)known;
+        }
+
+        _shared[value] = value;
+        return value;
+    }
+
     /// <summary>The page being laid out, counted across the document in this pass, and its page-sequence.</summary>
     public int Sheet { get; set; }
 
