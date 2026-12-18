@@ -704,27 +704,44 @@ internal sealed partial class HtmlLayout
             }
         }
 
-        // Its text goes on in the font of the page around it, which CSS inherits into it.
-        foreach (var (property, value) in new[]
-        {
-            ("font-family", FontFamily(style["font-family"])),
-            ("font-size", Pt(style.FontSize)),
-            ("font-weight", ((NumberValue)style["font-weight"]).Number.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("font-style", style.Keyword("font-style") ?? "normal"),
-        })
-        {
-            if (xml.Attribute(property) is null)
-            {
-                xml.SetAttributeValue(property, value);
-            }
-        }
-
         _fo.Svg(parent, xml);
         _lineStart = false;
     }
 
+    // What CSS inherits into an svg from the page around it: its text goes on in that font, and currentColor is that color.
+    private static readonly string[] SvgInherited = ["font-family", "font-size", "font-weight", "font-style", "letter-spacing", "word-spacing", "visibility", "color"];
+
+    // What a style sheet may give an element of an svg, besides: the properties of text the SVG reader knows, and display.
+    private static readonly string[] SvgGiven = [.. SvgInherited, "font-variant-caps", "text-decoration-line", "direction", "writing-mode", "display"];
+
+    // The computed values an svg's element takes from the page's style sheets, and the svg itself from the page around it,
+    // as a style attribute: they win over the element's attributes, and its own style attribute is in them already. A font
+    // shorthand there, which the SVG reader doesn't know, is among them as its parts.
+    private void StyleSvg(HtmlElement element, XElement xml)
+    {
+        ComputedStyle style = _styles.Styles(element).Element;
+        bool outermost = element.Parent is not HtmlElement { Namespace: HtmlNamespace.Svg };
+        List<string> css = [.. (xml.Attribute("style")?.Value ?? "").Split(';').Where(d => !d.Split(':')[0].Trim().Equals("font", StringComparison.OrdinalIgnoreCase))];
+        foreach (string property in SvgGiven.Where(p => style.Given.Contains(p) || (outermost && SvgInherited.Contains(p))))
+        {
+            var (name, value) = property switch
+            {
+                "font-family" => (property, FontFamily(style[property]).Replace(";", "", StringComparison.Ordinal)),
+                "font-size" or "letter-spacing" or "word-spacing" => (property, Pt(style.Length(property)?.Points ?? 0)),
+                "font-weight" => (property, ((NumberValue)style[property]).Number.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                "color" => (property, style.Color(property) is { A: > 0 } color ? Color(color) : "transparent"),
+                "font-variant-caps" => ("font-variant", style.Keyword(property) ?? "normal"),
+                "text-decoration-line" => ("text-decoration", style[property] is ListValue lines ? string.Join(" ", lines.Items) : "none"),
+                _ => (property, style.Keyword(property)),
+            };
+            css.Add($"{name}:{value}");
+        }
+
+        xml.SetAttributeValue("style", string.Join(";", css));
+    }
+
     // Names HTML allows that XML doesn't (a colon in an unprefixed name, say) are left out, as an XML serializer would.
-    private static XElement ToXml(HtmlElement element)
+    private XElement ToXml(HtmlElement element)
     {
         XNamespace ns = element.Namespace == HtmlNamespace.Svg ? "http://www.w3.org/2000/svg" : element.Namespace == HtmlNamespace.MathML ? "http://www.w3.org/1998/Math/MathML" : "http://www.w3.org/1999/xhtml";
         var xml = new XElement(ns + element.Name);
@@ -746,6 +763,11 @@ internal sealed partial class HtmlLayout
             {
                 xml.SetAttributeValue(name, attribute.Value);
             }
+        }
+
+        if (element.Namespace == HtmlNamespace.Svg)
+        {
+            StyleSvg(element, xml);
         }
 
         foreach (HtmlNode child in element.Children)

@@ -225,6 +225,32 @@ public class SvgDrawingTests
         Assert.Equal(["Helvetica-Bold", "Helvetica-Oblique"], drawn.Letters.Select(l => l.FontName));
     }
 
+    [Theory]
+    [InlineData("xx-small", 9)]
+    [InlineData("small", 13)]
+    [InlineData("medium", 16)]
+    [InlineData("xxx-large", 48)]
+    [InlineData("larger", 12)]
+    [InlineData("smaller", 8.333)]
+    [InlineData("1.5em", 15)]
+    [InlineData("inherit", 10)]
+    public void A_font_size_may_be_a_word_or_relative(string size, double expected) =>
+        Assert.Equal(expected, Assert.Single(Draw($"<text y='50' font-size='{size}'>A</text>").Letters).FontSize, 2);
+
+    [Theory]
+    [InlineData("<text x='10' y='20' letter-spacing='0.1em' font-size='20'>AA</text>", 20, 2)] // of its own size, whichever comes first
+    [InlineData("<g letter-spacing='0.1em'><text x='10' y='20' font-size='20'>AA</text></g>", 20, 1)] // worked out where it is set, as browsers do
+    public void Spacing_in_em_is_of_the_font_size_where_it_is_set(string text, double size, double spacing) =>
+        At(10 + Width("A", size) + spacing, 20, Draw(text).Letters[1]);
+
+    [Fact]
+    public void Text_may_be_placed_in_percent_and_in_em()
+    {
+        Letter letter = Assert.Single(Draw("<svg x='10' width='80' height='50'><text x='50%' y='40%' dx='-1em' dy='0.35em'>A</text></svg>").Letters);
+
+        At(10 + 40 - 10, 20 + 3.5, letter);
+    }
+
     [Fact]
     public void Text_in_xsl_fo_takes_the_formatters_fonts()
     {
@@ -232,6 +258,57 @@ public class SvgDrawingTests
             "<fo:block font-size='0pt'><fo:instream-foreign-object><svg width='100pt' height='50pt' viewBox='0 0 100 50'><text x='10' y='20' font-family='Helvetica' font-size='10'>Hi</text></svg></fo:instream-foreign-object></fo:block>");
 
         Assert.Equal(("Hi", 180.0, 10.0), FoBlockTests.Lines(formatted.Pages[0]).Select(l => (l.Text, Math.Round(l.Baseline, 3), Math.Round(l.Left, 3))).Single());
+    }
+
+    // ---------------------------------------------------------------- shapes
+
+    [Theory]
+    [InlineData("<rect x='10%' y='20%' width='50%' height='10%'/>", 8, 8, 48, 12)]
+    [InlineData("<rect width='100%' height='100%'/>", 0, 0, 80, 40)]
+    [InlineData("<ellipse cx='50%' cy='50%' rx='10%' ry='10%'/>", 32, 16, 48, 24)]
+    [InlineData("<circle cx='50%' cy='50%' r='10%'/>", 33.68, 13.68, 46.32, 26.32)] // of the root of half of 80² + 40²
+    [InlineData("<line x1='25%' y1='50%' x2='75%' y2='100%' stroke='black'/>", 20, 20, 60, 40)]
+    public void A_percentage_is_of_the_frame_a_shape_is_in(string shape, double left, double top, double right, double bottom)
+    {
+        var (shapes, _, _) = Draw($"<svg width='40' height='20' viewBox='0 0 80 40' overflow='visible'><g transform='scale(2)'>{shape}</g></svg>").Recorded;
+
+        Assert.Equal((left, top, right, bottom), Box(Assert.Single(shapes)));
+    }
+
+    [Fact]
+    public void Lines_clips_and_references_may_be_given_in_percent()
+    {
+        Drawn drawn = Draw(
+            "<clipPath id='c'><rect width='50%' height='25%'/></clipPath><rect width='90' height='90' clip-path='url(#c)'/><defs><rect id='r' width='5' height='5'/></defs><use href='#r' x='50%' y='10%'/>" +
+            "<path d='M0 0H50' stroke='black' stroke-width='2%' stroke-dasharray='4%,2%' stroke-dashoffset='1%'/>");
+        var (shapes, clips, _) = drawn.Recorded;
+
+        Assert.Equal((0, 0, 50, 25), Box(Assert.Single(clips)));
+        Assert.Equal((50, 10, 55, 15), Box(shapes[1]));
+        Assert.Contains("2 w", drawn.Content, StringComparison.Ordinal);
+        Assert.Contains("[4 2] 1 d", drawn.Content, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("<rect width='9' height='9' fill='currentColor'/>", 0, 0, 0)] // black unless color says otherwise
+    [InlineData("<rect width='9' height='9' color='#ff0000' fill='currentcolor'/>", 1, 0, 0)]
+    [InlineData("<g color='red' style='color:#0000ff'><rect width='9' height='9' fill='currentColor'/></g>", 0, 0, 1)]
+    [InlineData("<g color='#0000ff' fill='currentColor'><rect width='9' height='9' color='#00ff00'/></g>", 0, 1, 0)] // the color of the shape itself
+    [InlineData("<g fill='#00ff00'><g fill='currentColor'><rect width='9' height='9' color='inherit' fill='#ff0000'/></g></g>", 1, 0, 0)]
+    public void CurrentColor_is_the_color_property(string shape, double red, double green, double blue)
+    {
+        double[] components = [.. Assert.Single(Draw(shape).Recorded.Shapes).FillColor.Components];
+
+        Assert.Equal([red, green, blue], components.Length == 1 ? [components[0], components[0], components[0]] : components);
+    }
+
+    [Fact]
+    public void CurrentColor_draws_lines_and_text_too()
+    {
+        Drawn drawn = Draw("<g color='#ff0000'><path d='M0 0H50' fill='none' stroke='currentColor'/><text y='20' fill='currentColor'>A<tspan color='#0000ff'>B</tspan></text></g><rect width='9' height='9' color='transparent' fill='currentColor'/>");
+
+        Assert.Equal([1.0, 0, 0], Assert.Single(drawn.Recorded.Shapes).StrokeColor.Components); // and no rect
+        Assert.Equal([[1.0, 0, 0], [0.0, 0, 1]], drawn.Letters.Select(l => l.Color.Components.ToArray()));
     }
 
     // ---------------------------------------------------------------- frames, symbols and use
@@ -337,8 +414,71 @@ public class SvgDrawingTests
         // Tiles begin at 5, 15, 25; the rect shows half of the first and of the last. Then its own line.
         Assert.Equal([(5, 10, 9, 14), (15, 10, 19, 14), (25, 10, 29, 14), (10, 10, 30, 20)], shapes.Select(Box));
         Assert.True(shapes[^1].Stroke && !shapes[^1].Fill);
-        Assert.Equal((10, 10, 30, 20), Box(clips[0]));
-        Assert.Equal([(5, 10, 15, 20), (15, 10, 25, 20), (25, 10, 35, 20)], clips.Skip(1).Select(Box));
+        Assert.Equal((10, 10, 30, 20), Box(Assert.Single(clips)));
+    }
+
+    [Theory]
+    [InlineData("<rect width='10' height='10'/>", false)]
+    [InlineData("<rect width='11' height='10'/>", true)]
+    [InlineData("<path d='M5 0V10' stroke='red' stroke-width='4'/>", false)]
+    [InlineData("<path d='M5 0V10' stroke='red' stroke-width='4' stroke-linecap='square'/>", true)]
+    [InlineData("<path d='M1 0V10' stroke='red' stroke-width='4'/>", true)]
+    [InlineData("<circle cx='5' cy='5' r='4' fill='none' stroke='red' stroke-width='2'/>", false)]
+    [InlineData("<circle cx='5' cy='5' r='4' fill='none' stroke='red' stroke-width='3'/>", true)]
+    [InlineData("<svg width='10' height='10'><rect width='50' height='50'/></svg>", false)] // clipped already
+    [InlineData("<g transform='scale(2)'><rect width='6' height='5'/></g>", true)]
+    [InlineData("<text y='8'>A</text>", true)] // its size comes with its font
+    public void A_tile_is_clipped_where_its_drawing_could_leave_it(string content, bool clipped)
+    {
+        // A clip on every tile shows in viewers as thin lines between the tiles of a turned pattern.
+        var (_, clips, _) = Draw($"<pattern id='p' width='10' height='10' patternUnits='userSpaceOnUse'>{content}</pattern><rect x='20' width='20' height='10' fill='url(#p)'/>").Recorded;
+
+        int inTiles = content.StartsWith("<svg", StringComparison.Ordinal) ? 2 : 0;
+        Assert.Equal((20, 0, 40, 10), Box(clips[0]));
+        Assert.Equal(1 + inTiles + (clipped ? 2 : 0), clips.Count);
+        if (clipped)
+        {
+            Assert.Equal([(20, 0, 30, 10), (30, 0, 40, 10)], clips.Skip(1).Select(Box));
+        }
+    }
+
+    [Fact]
+    public void A_fine_pattern_may_repeat_tens_of_thousands_of_times()
+    {
+        var (shapes, _, _) = Draw("<pattern id='p' width='0.5' height='0.5' patternUnits='userSpaceOnUse'><rect width='0.25' height='0.5'/></pattern><rect width='100' height='100' fill='url(#p)'/>").Recorded;
+
+        Assert.Equal(40000, shapes.Count);
+        Assert.Equal((99.5, 99.5, 99.75, 100), Box(shapes[^1]));
+    }
+
+    [Theory]
+    [InlineData("x='1e17'")]
+    [InlineData("y='-1e17'")]
+    [InlineData("patternTransform='translate(1e17 1e17) rotate(30)'")]
+    public void A_pattern_that_begins_far_away_comes_to_an_end(string far) =>
+        Assert.InRange(Draw($"<pattern id='p' width='10' height='10' patternUnits='userSpaceOnUse' {far}><rect width='5' height='5'/></pattern><rect width='40' height='40' fill='url(#p)'/>").Recorded.Shapes.Count, 0, 100);
+
+    [Fact]
+    public void Tiles_of_a_turned_pattern_that_miss_the_shape_arent_drawn()
+    {
+        // A bar of 4 by 80 covers 320 square units, 80 tiles of 2 by 2. In a grid turned by 45 degrees its box holds about 900.
+        var (shapes, _, _) = Draw("<pattern id='p' width='2' height='2' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='1' height='2'/></pattern><rect x='10' y='10' width='4' height='80' fill='url(#p)'/>").Recorded;
+
+        Assert.InRange(shapes.Count, 80, 200);
+        Assert.All(shapes.Select(Box), box => Assert.True(box.Right > 10 - 2 && box.Left < 14 + 2 && box.Bottom > 10 - 2 && box.Top < 90 + 2));
+    }
+
+    [Fact]
+    public void A_pattern_may_be_in_a_pattern_and_clip_its_drawing()
+    {
+        var (shapes, clips, _) = Draw(
+            "<clipPath id='half' clipPathUnits='objectBoundingBox'><rect width='0.5' height='1'/></clipPath>" +
+            "<pattern id='in' width='5' height='5' patternUnits='userSpaceOnUse'><rect width='2' height='2' fill='blue'/></pattern>" +
+            "<pattern id='out' x='10' width='20' height='20' patternUnits='userSpaceOnUse'><rect x='10' width='10' height='5' fill='url(#in)'/><rect x='10' y='10' width='8' height='8' clip-path='url(#half)'/></pattern>" +
+            "<rect x='10' y='20' width='40' height='20' fill='url(#out)' stroke='none'/>").Recorded;
+
+        Assert.Equal([(10, 20, 12, 22), (15, 20, 17, 22), (10, 30, 18, 38), (30, 20, 32, 22), (35, 20, 37, 22), (30, 30, 38, 38)], shapes.Select(Box));
+        Assert.Equal([(10, 20, 50, 40), (10, 20, 20, 25), (10, 30, 14, 38), (30, 20, 40, 25), (30, 30, 34, 38)], clips.Select(Box));
     }
 
     [Fact]
@@ -431,11 +571,20 @@ public class SvgDrawingTests
     [InlineData("<linearGradient id='g'/><rect width='10' height='10' fill='url(#g)'/>", "<linearGradient>")]
     [InlineData("<rect width='10' height='10' fill='url(#g)'/>", "#g, which this svg doesn't have")]
     [InlineData("<pattern id='p' href='#p' width='1' height='1'/><rect width='10' height='10' fill='url(#p)'/>", "refers to itself")]
-    [InlineData("<pattern id='p' width='0.001' height='0.001'/><rect width='10' height='10' fill='url(#p)'/>", "10000 times")]
+    [InlineData("<pattern id='p' width='0.001' height='0.001'/><rect width='10' height='10' fill='url(#p)'/>", "250000 times")]
     [InlineData("<pattern id='p' width='1' height='1'/><path d='M0 0 H9' stroke-dasharray='1' stroke='url(#p)'/>", "dashed")]
     [InlineData("<svg viewBox='0 0 10 10' preserveAspectRatio='middle'/>", "preserveAspectRatio=\"middle\"")]
     [InlineData("<clipPath id='c' clipPathUnits='objectBoundingBox'><rect width='1' height='1'/></clipPath><text clip-path='url(#c)'>A</text>", "around text")]
     [InlineData("<style>text { fill: red }</style><text>A</text>", "<style>")]
+    [InlineData("<text font-size='1rem'>A</text>", "font-size=\"1rem\"")]
+    [InlineData("<g font-size='1rem'><text font-size='2em'>A</text></g>", "font-size=\"2em\"")] // of a size that isn't known
+    [InlineData("<g font-size='1rem' letter-spacing='1em'><text font-size='9'>A</text></g>", "letter-spacing=\"1em\"")]
+    [InlineData("<text font-weight='heavy'>A</text>", "font-weight=\"heavy\"")]
+    [InlineData("<text word-spacing='5%'>A</text>", "word-spacing=\"5%\"")]
+    [InlineData("<g font-variant='small-caps' text-decoration='underline'><text text-decoration='none'>A</text></g>", "font-variant=\"small-caps\"")]
+    [InlineData("<path d='M0 0H9' stroke='black' stroke-dasharray='1' stroke-dashoffset='1em'/>", "stroke-dashoffset=\"1em\"")]
+    [InlineData("<text stroke='black' stroke-dasharray='1' stroke-dashoffset='1em'>A</text>", "stroke-dashoffset=\"1em\"")]
+    [InlineData("<rect width='9' height='9' color='var(--c)' fill='currentColor'/>", "var(--c)")]
     public void What_isnt_supported_is_refused_by_name(string content, string named)
     {
         var error = Assert.Throws<FoException>(() => SvgDrawing.Load(Svg(content)));
@@ -448,6 +597,23 @@ public class SvgDrawingTests
     [InlineData("<style>\n</style><text>A</text>")]
     public void What_changes_nothing_isnt_refused(string content) => Assert.Equal("A", Draw(content).Text);
 
+    [Theory]
+    [InlineData("font-size='medium'")] // what drawing programs write on every shape
+    [InlineData("font-size='1rem'")]
+    [InlineData("font-size='-1'")]
+    [InlineData("font-weight='heavy'")]
+    [InlineData("letter-spacing='0.05em'")]
+    [InlineData("word-spacing='1rem'")]
+    [InlineData("stroke-dashoffset='5%'")]
+    [InlineData("stroke-dashoffset='1em'")]
+    [InlineData("stroke='black' stroke-dasharray='none' stroke-dashoffset='1em'")]
+    [InlineData("color='var(--c)'")]
+    public void A_value_a_shape_has_no_use_for_is_no_reason_to_refuse_it(string attribute)
+    {
+        Assert.Single(Draw($"<rect width='5' height='5' {attribute}/>").Recorded.Shapes);
+        Assert.Equal("A", Draw($"<g {attribute}><text y='9' font-size='9' font-weight='bold' letter-spacing='0' word-spacing='0'>A</text></g>").Text);
+    }
+
     [Fact]
     public void Elements_that_multiply_without_end_are_refused()
     {
@@ -455,6 +621,20 @@ public class SvgDrawingTests
         string groups = string.Concat(Enumerable.Range(1, 30).Select(i => $"<g id='g{i}'>{string.Concat(Enumerable.Repeat($"<use href='#g{i - 1}'/>", 10))}</g>"));
 
         var error = Assert.Throws<FoException>(() => SvgDrawing.Load(Svg($"<defs><rect id='g0' width='1' height='1'/>{groups}</defs><use href='#g30'/>")));
+        Assert.Contains("repeat too often", error.Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("<rect width='1' height='1' fill='url(#p3)'/>")] // each of 10,000 tiles fills 10,000 of another pattern
+    [InlineData("<path d='{0}'/>")] // each draws 20,000 lines
+    public void Patterns_that_multiply_without_end_are_refused(string content)
+    {
+        string patterns = string.Concat(Enumerable.Range(1, 3).Select(i =>
+            $"<pattern id='p{i}' width='0.01' height='0.01' patternUnits='userSpaceOnUse'>{(i == 1 ? "<rect width='1' height='1'/>" : $"<rect width='1' height='1' fill='url(#p{i - 1})'/>")}</pattern>"));
+        string drawing = content.Replace("{0}", "M0 0" + string.Concat(Enumerable.Repeat("L1 1", 20000)), StringComparison.Ordinal);
+
+        var error = Assert.Throws<FoException>(() => SvgDrawing.Load(Svg(
+            $"{patterns}<pattern id='p' width='1' height='1' patternUnits='userSpaceOnUse'>{drawing}</pattern><rect width='100' height='100' fill='url(#p)'/>")));
         Assert.Contains("repeat too often", error.Message, StringComparison.Ordinal);
     }
 

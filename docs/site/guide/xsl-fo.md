@@ -71,13 +71,16 @@ comes out with a part silently missing. Properties PdfOmnibus doesn't know are l
 
 | | |
 |---|---|
-| Shapes | paths and the basic shapes; fill, stroke and their opacities, dashes, transforms, `display` and `visibility`, clip paths |
-| Text | `text` and `tspan` with positions and angles per character, `text-anchor`, `baseline-shift` in lengths and percentages, letter and word spacing, outlined text, `xml:space`; fallback per character through the families named, as in the rest of the document |
+| Shapes | paths and the basic shapes, in lengths and percentages; fill, stroke and their opacities, `currentColor`, dashes, transforms, `display` and `visibility`, clip paths |
+| Text | `text` and `tspan` with positions and angles per character, also in percentages and `em`; `text-anchor`, `baseline-shift` in lengths and percentages, letter and word spacing, outlined text, `xml:space`; fallback per character through the families named, as in the rest of the document |
 | Structure | nested `svg` elements with their `viewBox` and `preserveAspectRatio`, `use`, `symbol` |
 | Images | embedded as `data:` URLs, in the formats `external-graphic` reads |
-| Patterns | `pattern` on fills and strokes, turned and scaled |
+| Patterns | `pattern` on fills and strokes, turned and scaled, up to 250,000 tiles in a shape |
 
 Gradients, filters, masks, style sheets, text on a path and text in right-to-left or shaped scripts are refused by name.
+
+Where the drawing of a turned pattern goes on from one tile into the next, viewers can show a thin, faint line. It comes
+from how they smooth edges; drawn without smoothing, as printers do, there is none.
 
 `SvgDrawing` draws the same SVG on a page of your own, without XSL-FO:
 

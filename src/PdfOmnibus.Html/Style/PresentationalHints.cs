@@ -7,15 +7,18 @@ namespace PdfOmnibus.Html.Style;
 /// <summary>
 /// HTML's presentational hints (HTML, 15.3): what old attributes say about style, as declarations of no specificity
 /// that the author's rules override. Those print templates use: table, cell and image sizes and alignment, colors,
-/// cellspacing and cellpadding, borders, font, list types.
+/// cellspacing and cellpadding, borders, font, list types. And SVG's presentation attributes for text (SVG 1.1, 6.4),
+/// which the page's rules override too, and which sizes in em and inherited values are of.
 /// </summary>
 internal static class PresentationalHints
 {
+    private static readonly string[] SvgText = ["font-family", "font-size", "font-weight", "font-style", "letter-spacing", "word-spacing", "color"];
+
     public static IEnumerable<CssDeclaration> Of(HtmlElement element)
     {
         if (element.Namespace != HtmlNamespace.Html)
         {
-            return [];
+            return element.Namespace == HtmlNamespace.Svg ? OfSvg(element) : [];
         }
 
         var css = new StringBuilder();
@@ -238,5 +241,18 @@ internal static class PresentationalHints
             6 => "xx-large",
             _ => "xxx-large",
         };
+    }
+
+    // In these attributes, unlike in CSS, a length may be a plain number, of pixels.
+    private static IEnumerable<CssDeclaration> OfSvg(HtmlElement element)
+    {
+        foreach (string property in SvgText)
+        {
+            if (element.GetAttribute(property)?.Trim() is { Length: > 0 } value)
+            {
+                string unit = property is "font-size" or "letter-spacing" or "word-spacing" && double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out _) ? "px" : "";
+                yield return new CssDeclaration(property, CssParser.ComponentValues(value + unit), important: false);
+            }
+        }
     }
 }

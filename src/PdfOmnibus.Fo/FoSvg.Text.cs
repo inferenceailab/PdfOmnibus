@@ -13,7 +13,7 @@ namespace PdfOmnibus.Fo;
 /// <remarks>
 /// <para><b>Placing:</b> x, y, dx, dy and rotate are lists, one value per character after white space is dealt with
 /// (xml:space); the nearest element with a value for a character gives it. An x or y starts a new chunk, which
-/// text-anchor places as a whole.</para>
+/// text-anchor places as a whole. x, y, dx and dy may be percentages, or in em.</para>
 /// <para><b>As Antenna House draws it:</b> text isn't kerned, and baseline-shift moves the characters directly in its
 /// element, on text as on tspan, without adding to the shift around it.</para>
 /// <para><b>Fonts:</b> a character the first font of the family list lacks is drawn in the first font after it that has
@@ -22,21 +22,37 @@ namespace PdfOmnibus.Fo;
 /// </remarks>
 internal sealed partial class FoSvg
 {
-    /// <summary>The font and spacing an element's text has, its own or inherited; Unsupported names a property PdfOmnibus can't draw.</summary>
-    private sealed record TextStyle(string Family, double Size, int Weight, bool Italic, string Anchor, double LetterSpacing, double WordSpacing, string? Unsupported)
+    /// <summary>
+    /// The font and spacing an element's text has, its own or inherited. Unsupported holds the properties PdfOmnibus can't
+    /// draw at the value they have, each as name="value": they are refused where text has them.
+    /// </summary>
+    private sealed record TextStyle(string Family, double Size, int Weight, bool Italic, string Anchor, double LetterSpacing, double WordSpacing, string[] Unsupported)
     {
-        public static TextStyle Initial { get; } = new("serif", 16, 400, false, "start", 0, 0, null);
+        // What browsers make of them, in pixels (CSS Fonts 4, 2.5).
+        private static readonly Dictionary<string, double> Sizes = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["xx-small"] = 9,
+            ["x-small"] = 10,
+            ["small"] = 13,
+            ["medium"] = 16,
+            ["large"] = 18,
+            ["x-large"] = 24,
+            ["xx-large"] = 32,
+            ["xxx-large"] = 48,
+        };
 
-        public TextStyle With(string name, string value, string at) => name switch
+        public static TextStyle Initial { get; } = new("serif", 16, 400, false, "start", 0, 0, []);
+
+        public TextStyle With(string name, string value) => value == "inherit" ? this : name switch
         {
             "font-family" => this with { Family = value },
-            "font-size" => this with { Size = SizeOf(value, at) },
-            "font-weight" => this with { Weight = WeightOf(value, at) },
+            "font-size" => SizeOf(value) is { } size and >= 0 ? Known(name) with { Size = size } : Unknown(name, value),
+            "font-weight" => WeightOf(value) is { } weight ? Known(name) with { Weight = weight } : Unknown(name, value),
             "font-style" => this with { Italic = value.Equals("italic", StringComparison.OrdinalIgnoreCase) || value.Equals("oblique", StringComparison.OrdinalIgnoreCase) },
             "text-anchor" => this with { Anchor = value },
-            "letter-spacing" => this with { LetterSpacing = value == "normal" ? 0 : Length(value, at) },
-            "word-spacing" => this with { WordSpacing = value == "normal" ? 0 : Length(value, at) },
-            "font" => Only(name, value),
+            "letter-spacing" => SpacingOf(value) is { } spacing ? Known(name) with { LetterSpacing = spacing } : Unknown(name, value),
+            "word-spacing" => SpacingOf(value) is { } spacing ? Known(name) with { WordSpacing = spacing } : Unknown(name, value),
+            "font" => Unknown(name, value),
             "font-variant" => Only(name, value, "normal"),
             "text-decoration" => Only(name, value, "none"),
             "writing-mode" => Only(name, value, "lr-tb", "lr", "horizontal-tb"),
@@ -46,27 +62,41 @@ internal sealed partial class FoSvg
             _ => this,
         };
 
-        // A property drawn only at these values: another one is remembered, and refused where text has it.
-        private TextStyle Only(string name, string value, params string[] drawn) =>
-            !drawn.Contains(value) ? this with { Unsupported = $"{name}=\"{value}\"" }
-            : Unsupported?.StartsWith(name + "=", StringComparison.Ordinal) == true ? this with { Unsupported = null }
-            : this;
+        /// <summary>A length in em, in user units; null for another one, or when the font size isn't known.</summary>
+        public double? Ems(string value) => value.EndsWith("em", StringComparison.Ordinal) ? OfSize(FoValues.Number(value[..^2])) : null;
 
-        private double SizeOf(string value, string at)
+        // A property drawn only at these values.
+        private TextStyle Only(string name, string value, params string[] drawn) => drawn.Contains(value) ? Known(name) : Unknown(name, value);
+
+        private TextStyle Unknown(string name, string value) => this with { Unsupported = [.. Known(name).Unsupported, $"{name}=\"{value}\""] };
+
+        private TextStyle Known(string name) => IsKnown(name) ? this : this with { Unsupported = [.. Unsupported.Where(property => !Names(property, name))] };
+
+        private bool IsKnown(string name) => !Unsupported.Any(property => Names(property, name));
+
+        private static bool Names(string property, string name) => property.StartsWith(name + "=", StringComparison.Ordinal);
+
+        private double? OfSize(double? times) => IsKnown("font-size") ? times * Size : null;
+
+        private double? SizeOf(string value) => value switch
         {
-            double size = value.EndsWith('%') && FoValues.Number(value[..^1]) is { } percent ? Size * percent / 100
-                : value.EndsWith("em", StringComparison.Ordinal) && FoValues.Number(value[..^2]) is { } ems ? Size * ems
-                : Length(value, at);
-            return size >= 0 ? size : throw new FoException($"A font size can't be negative: \"{value}\" (at {at}).");
-        }
+            "larger" => OfSize(1.2),
+            "smaller" => OfSize(1 / 1.2),
+            _ when Sizes.TryGetValue(value, out double size) => size,
+            _ when value.EndsWith('%') => OfSize(FoValues.Number(value[..^1]) / 100),
+            _ => Ems(value) ?? TryLength(value),
+        };
 
-        private int WeightOf(string value, string at) => value switch
+        private double? SpacingOf(string value) => value == "normal" ? 0 : Ems(value) ?? TryLength(value);
+
+        private int? WeightOf(string value) => value switch
         {
             "normal" => 400,
             "bold" => 700,
+            "bolder" or "lighter" when !IsKnown("font-weight") => null,
             "bolder" => Weight < 400 ? 400 : Weight < 600 ? 700 : 900,
             "lighter" => Weight < 600 ? 100 : Weight < 800 ? 400 : 700,
-            _ => FoValues.Number(value) is { } weight and >= 1 and <= 1000 ? (int)weight : throw new FoException($"\"{value}\" is not a font weight (at {at})."),
+            _ => FoValues.Number(value) is { } weight and >= 1 and <= 1000 ? (int)weight : null,
         };
     }
 
@@ -140,7 +170,7 @@ internal sealed partial class FoSvg
     {
         var read = new List<Letter>();
         bool preserved = element.Ancestors().Select(Preserves).FirstOrDefault(p => p is not null) ?? false;
-        ReadLetters(element, declared, context.Paint, outer: null, preserved, read, at);
+        ReadLetters(element, declared, context, outer: null, preserved, read, at);
         List<Letter> letters = Collapse(read);
         var chunks = new List<Chunk>();
         for (int i = 0; i < letters.Count; i++)
@@ -172,15 +202,17 @@ internal sealed partial class FoSvg
     }
 
     // The characters of a text or tspan element and of the tspans in it.
-    private static void ReadLetters(XElement element, Dictionary<string, string> declared, Paint paint, Placement? outer, bool preserved, List<Letter> letters, string at)
+    private static void ReadLetters(XElement element, Dictionary<string, string> declared, Context context, Placement? outer, bool preserved, List<Letter> letters, string at)
     {
         if (declared.ContainsKey("textLength"))
         {
             throw new FoException($"SVG textLength isn't supported (at {at}).");
         }
 
-        double[] List(string name) => [.. (Attribute(element, name) ?? "").Split([',', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Select(value => Length(value, $"{at} {name}"))];
-        var placement = new Placement(outer, List("x"), List("y"), List("dx"), List("dy"), List("rotate"));
+        Paint paint = context.Paint;
+        double[] List(string name, double whole) => [.. Values(Attribute(element, name) ?? "").Select(value => paint.Text.Ems(value) ?? Extent(value, whole, $"{at} {name}"))];
+        double[] rotate = [.. Values(Attribute(element, "rotate") ?? "").Select(value => Length(value, $"{at} rotate"))];
+        var placement = new Placement(outer, List("x", context.Width), List("y", context.Height), List("dx", context.Width), List("dy", context.Height), rotate);
         preserved = Preserves(element) ?? preserved;
         double shift = Shift(declared, paint.Text.Size, at);
         var counts = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -214,7 +246,7 @@ internal sealed partial class FoSvg
                     throw new FoException($"SVG <{name}> in text isn't supported (at {where}); PdfOmnibus draws tspan.");
                 }
 
-                ReadLetters(child, own, paint.With(own, where), placement, preserved, letters, where);
+                ReadLetters(child, own, context.With(own, where), placement, preserved, letters, where);
             }
         }
     }
@@ -263,10 +295,12 @@ internal sealed partial class FoSvg
             return;
         }
 
-        if (letter.Paint.Text.Unsupported is { } property)
+        if (letter.Paint.Text.Unsupported is [var property, ..])
         {
             throw new FoException($"SVG text with {property} isn't supported (at {letter.At}).");
         }
+
+        letter.Paint.RefuseUnknownDashes(letter.At);
 
         if (letter.Paint.Visible && (letter.Paint.FillServer ?? letter.Paint.StrokeServer) is { } id)
         {
@@ -292,6 +326,8 @@ internal sealed partial class FoSvg
 
         public override (double Left, double Top, double Right, double Bottom)? Bounds(Matrix to) =>
             throw new FoException("A clipPath with clipPathUnits=\"objectBoundingBox\" around text isn't supported.");
+
+        public override int Size => Chunks.Sum(chunk => chunk.Runs.Sum(run => run.Characters.Length));
 
         protected override void DrawInPlace(ContentBuilder output, Means means)
         {

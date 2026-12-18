@@ -15,8 +15,11 @@ incompatibly only in a major version.
 - **SVG with text, images and patterns:** SVG in XSL-FO and HTML is drawn with its `text` (positions and angles per
   character, anchors, `baseline-shift`, letter and word spacing, outlined text, fallback per character), nested `svg`
   elements, `use` and `symbol`, embedded images, `pattern` on fills and strokes, `stroke-dashoffset` and
-  `preserveAspectRatio`. Text in an HTML page's inline SVG takes the font around it. What still isn't drawn, such as
-  gradients and text on a path, is refused by name as before.
+  `preserveAspectRatio`. Positions and sizes may be percentages, and colors `currentColor`. What still isn't drawn, such
+  as gradients and text on a path, is refused by name as before; a font property on a shape never is.
+- **Inline SVG in HTML follows the page's CSS** for its text: the font, spacing and visibility around it, and the rules
+  that match its elements, `display` included. `currentColor` is the page's color. Other properties of shapes, such as
+  `fill`, still have to be in the SVG, and a rule that sets them gives a warning.
 - **`SvgDrawing`** draws an SVG file straight onto a page, at its own size or scaled into a box, without XSL-FO.
 
 ### Changed

@@ -253,7 +253,13 @@ internal sealed class StyleResolver
             }
         }
 
-        ComputedStyle own = Compute(matched.GetValueOrDefault("") ?? [], parent);
+        var declared = matched.GetValueOrDefault("") ?? [];
+        ComputedStyle own = Compute(declared, parent);
+        if (element.Namespace == HtmlNamespace.Svg)
+        {
+            own.Given = [.. declared.Where(d => d.Tier is Tier.Author or Tier.StyleAttribute or Tier.AuthorImportant or Tier.StyleAttributeImportant).SelectMany(d => Longhands(d.Declaration)).Distinct()];
+        }
+
         if (parent is null)
         {
             _rootFontSize = own.FontSize;
@@ -286,8 +292,7 @@ internal sealed class StyleResolver
         var winners = new Dictionary<string, Declaration>(StringComparer.Ordinal);
         foreach (var (_, _, _, declaration) in declarations.OrderBy(d => d.Tier).ThenBy(d => d.Specificity).ThenBy(d => d.Order))
         {
-            // A shorthand waiting for var() stands for each of its longhands.
-            foreach (string name in declaration.Pending ? CssShorthands.Longhands(declaration.Name) ?? [declaration.Name] : [declaration.Name])
+            foreach (string name in Longhands(declaration))
             {
                 winners[name] = declaration;
             }
@@ -359,6 +364,10 @@ internal sealed class StyleResolver
 
         return style;
     }
+
+    // What a declaration sets: a shorthand waiting for var() stands for each of its longhands.
+    private static IEnumerable<string> Longhands(Declaration declaration) =>
+        declaration.Pending && CssShorthands.Longhands(declaration.Name) is { } longhands ? longhands : [declaration.Name];
 
     // A declaration's value for one longhand: var() substituted, and a shorthand split; null when that fails.
     private static List<CssComponent>? Value(Declaration declaration, string longhand, Dictionary<string, List<CssComponent>> custom)

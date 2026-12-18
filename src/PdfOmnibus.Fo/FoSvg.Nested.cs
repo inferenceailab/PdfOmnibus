@@ -13,13 +13,16 @@ namespace PdfOmnibus.Fo;
 /// same svg can be referred to.</para>
 /// <para><b>image</b> takes JPEG, PNG and BMP given in the file as base64 data: URIs; links to other files are refused.</para>
 /// <para><b>pattern</b> is drawn tile by tile, clipped to the shape it fills or to the area of the stroke it paints
-/// (FoSvg.Stroke.cs). Gradients, and patterns on text or dashed strokes, are refused by name.</para>
+/// (FoSvg.Stroke.cs). It isn't written as a PDF pattern (ISO 32000-1, 8.7.3): viewers draw thin lines between the tiles
+/// of a turned one, stronger than between tiles drawn one by one. Gradients, and patterns on text or dashed strokes, are
+/// refused by name.</para>
 /// </remarks>
 internal sealed partial class FoSvg
 {
     private const int MaxDepth = 32;         // use and patterns inside one another; more leads back to itself
     private const int MaxElements = 1000000; // read in all, as use and patterns can multiply without end
-    private const int MaxTiles = 10000;      // of a pattern in one shape
+    private const int MaxTiles = 250000;     // of a pattern in one shape: 4 pixels wide, they cover an A3 page twice
+    private const int SizePerElement = 8;    // path segments or characters that count as an element where they repeat
 
     private readonly Dictionary<XElement, PdfImage> _images = [];
 
@@ -65,11 +68,15 @@ internal sealed partial class FoSvg
     private static List<Segment> Frame(double x, double y, double width, double height) =>
         [new(Op.Move, [x, y]), new(Op.Line, [x + width, y]), new(Op.Line, [x + width, y + height]), new(Op.Line, [x, y + height]), new(Op.Close, [])];
 
-    // A length that may be a percentage of what is around the element; without one, all of it.
-    private static double Extent(string? text, double whole, string at) =>
-        text is null ? whole
-        : text.Trim() is var value && value.EndsWith('%') && FoValues.Number(value[..^1]) is { } percent ? whole * percent / 100
-        : Length(text, at);
+    // Use elements and patterns that lead back to themselves are too deep, or too many.
+    private void Count(long elements, int depth, string at)
+    {
+        _elements += elements;
+        if (depth > MaxDepth || _elements > MaxElements)
+        {
+            throw new FoException($"The svg's use elements or patterns lead back to themselves, or repeat too often (at {at}).");
+        }
+    }
 
     private static string? Href(XElement element) => element.Attributes().FirstOrDefault(a => a.Name.LocalName == "href")?.Value.Trim();
 
@@ -87,8 +94,8 @@ internal sealed partial class FoSvg
     // An svg or symbol element: a frame at (x, y) with user units of its own in it. A use element that gives a size gives it.
     private void ReadFrame(XElement element, Dictionary<string, string> declared, Context context, XElement? use, string at)
     {
-        double width = Extent((use is null ? null : Attribute(use, "width")) ?? Attribute(element, "width"), context.Width, $"{at} width");
-        double height = Extent((use is null ? null : Attribute(use, "height")) ?? Attribute(element, "height"), context.Height, $"{at} height");
+        double width = use is not null && Attribute(use, "width") is not null ? Across(use, "width", context, at) : Across(element, "width", context, at, context.Width);
+        double height = use is not null && Attribute(use, "height") is not null ? Down(use, "height", context, at) : Down(element, "height", context, at, context.Height);
         if (width < 0 || height < 0)
         {
             throw new FoException($"The svg's width and height can't be negative (at {at}); SVG 1.1, 5.1.2.");
@@ -99,7 +106,7 @@ internal sealed partial class FoSvg
             return; // which turns it off
         }
 
-        Matrix placed = Moved(Number(element, "x", at, 0), Number(element, "y", at, 0)).Then(context.Matrix);
+        Matrix placed = Moved(Across(element, "x", context, at, 0), Down(element, "y", context, at, 0)).Then(context.Matrix);
         IReadOnlyList<ClipRegion> clips = declared.GetValueOrDefault("overflow") is "visible" or "auto" ? context.Clips
             : [.. context.Clips, new ClipRegion(Transformed(Frame(0, 0, width, height), placed), FillRule.NonZero)];
         (double X, double Y, double Width, double Height)? box = ViewBoxOf(element, at);
@@ -110,7 +117,7 @@ internal sealed partial class FoSvg
     private void ReadUse(XElement use, Context context, string at)
     {
         XElement target = Referenced(use, at);
-        Matrix moved = Moved(Number(use, "x", at, 0), Number(use, "y", at, 0)).Then(context.Matrix);
+        Matrix moved = Moved(Across(use, "x", context, at, 0), Down(use, "y", context, at, 0)).Then(context.Matrix);
         ReadElement(target, context with { Matrix = moved, Depth = context.Depth + 1 }, $"{at} #{Attribute(target, "id")}", use);
     }
 
@@ -118,7 +125,7 @@ internal sealed partial class FoSvg
 
     private void ReadImage(XElement element, Context context, string at)
     {
-        double width = Extent(Attribute(element, "width"), context.Width, $"{at} width"), height = Extent(Attribute(element, "height"), context.Height, $"{at} height");
+        double width = Across(element, "width", context, at, context.Width), height = Down(element, "height", context, at, context.Height);
         if (width <= 0 || height <= 0 || !context.Paint.Visible)
         {
             return;
@@ -130,7 +137,7 @@ internal sealed partial class FoSvg
         }
 
         var aspect = Aspect.Parse(Attribute(element, "preserveAspectRatio"), at);
-        Matrix placed = Moved(Number(element, "x", at, 0), Number(element, "y", at, 0)).Then(context.Matrix);
+        Matrix placed = Moved(Across(element, "x", context, at, 0), Down(element, "y", context, at, 0)).Then(context.Matrix);
         IReadOnlyList<ClipRegion> clips = aspect.Slice ? [.. context.Clips, new ClipRegion(Transformed(Frame(0, 0, width, height), placed), FillRule.NonZero)] : context.Clips;
 
         // Its pixels run y down from the top, as user units do; a PDF image is drawn y up.
@@ -164,6 +171,8 @@ internal sealed partial class FoSvg
 
         public override (double Left, double Top, double Right, double Bottom)? Bounds(Matrix to) =>
             FoSvg.Bounds(Transformed(Frame(0, 0, Image.Width, Image.Height), Transform.Then(to)));
+
+        public override (double Left, double Top, double Right, double Bottom)? Painted => Bounds(Matrix.Identity);
 
         protected override void DrawInPlace(ContentBuilder output, Means means)
         {
@@ -202,26 +211,21 @@ internal sealed partial class FoSvg
         double x = Side("x", boxWidth, context.Width) + (inBox ? shape.Left : 0), y = Side("y", boxHeight, context.Height) + (inBox ? shape.Top : 0);
         double width = Side("width", boxWidth, context.Width), height = Side("height", boxHeight, context.Height);
         Matrix own = Given("patternTransform") is { } transform ? Transform(transform, where) : Matrix.Identity;
-        if (width <= 0 || height <= 0 || own.Inverse() is not { } back || Bounds(Transformed(area, back)) is not { } shown)
+        bool overflows = chain.Select(p => Declared(p).GetValueOrDefault("overflow")).FirstOrDefault(value => value is not null) is "visible" or "auto";
+        if (width <= 0 || height <= 0 || own.Inverse() is not { } back)
         {
             return; // no tile, nothing painted
         }
 
-        // A tile that only rounding brings into the area is none: a millionth of a tile doesn't show.
-        const double Rounding = 1e-6;
-        double firstColumn = Math.Floor(((shown.Left - x) / width) + Rounding), lastColumn = Math.Ceiling(((shown.Right - x) / width) - Rounding) - 1;
-        double firstRow = Math.Floor(((shown.Top - y) / height) + Rounding), lastRow = Math.Ceiling(((shown.Bottom - y) / height) - Rounding) - 1;
-        if ((lastColumn - firstColumn + 1) * (lastRow - firstRow + 1) > MaxTiles)
-        {
-            throw new FoException($"The pattern #{id} repeats more than {MaxTiles} times in a shape (at {at}).");
-        }
+        List<(double X, double Y)> tiles = Tiles((x, y, width, height), area, own, back, overflows)
+            ?? throw new FoException($"The pattern #{id} repeats more than {MaxTiles} times in a shape (at {at}).");
 
         // Its drawing inherits from where the pattern is, not from the shape (13.3).
         XElement content = chain.Find(p => p.Elements().Any()) ?? chain[0];
         Paint paint = Paint.Initial;
         foreach (XElement element in Lineage(content))
         {
-            paint = paint.With(Declared(element), where);
+            paint = paint.With(Declared(element), context.Diagonal, where);
         }
 
         paint = paint with { Opacity = opacity };
@@ -229,22 +233,118 @@ internal sealed partial class FoSvg
         Matrix drawing = view is { } v ? Aspect.Parse(Given("preserveAspectRatio"), where).Fit(v, width, height).Then(Moved(x, y))
             : InBox("patternContentUnits", "userSpaceOnUse") ? new Matrix(boxWidth, 0, 0, boxHeight, shape.Left, shape.Top)
             : Matrix.Identity;
-        bool clipped = chain.Select(p => Declared(p).GetValueOrDefault("overflow")).FirstOrDefault(value => value is not null) is not ("visible" or "auto");
-        IReadOnlyList<ClipRegion> clips = [.. context.Clips, new ClipRegion(Transformed(area, context.Matrix), rule)];
-        int first = _items.Count;
-        for (double row = firstRow; row <= lastRow; row++)
+
+        // One tile, read into items of its own, and what drawing the others costs.
+        List<Item> outside = _items, tile = _items = [];
+        long before = _elements;
+        ReadChildren(content, new Context(paint, drawing, [], view?.Width ?? width, view?.Height ?? height, context.Depth + 1), where);
+        _items = outside;
+        long size = tile.Sum(item => (long)item.Size) + tile.SelectMany(item => item.Clips).Distinct().Sum(clip => (long)clip.Outline.Count);
+        Count((_elements - before + (size / SizePerElement)) * Math.Max(tiles.Count - 1, 0), context.Depth, at);
+
+        tile.RemoveAll(item => !item.Shows);
+        if (tile.Count > 0 && tiles.Count > 0)
         {
-            for (double column = firstColumn; column <= lastColumn; column++)
+            bool clipped = !overflows && !tile.TrueForAll(item => StaysIn(item, (x, y, x + width, y + height)));
+            _items.Add(new Tiled(tile, tiles, clipped ? Frame(x, y, width, height) : null, own.Then(context.Matrix), [.. context.Clips, new ClipRegion(Transformed(area, context.Matrix), rule)]));
+        }
+    }
+
+    // How far each tile that shows in an area is from the first one, in the pattern's units, which own takes to the area's
+    // and back brings from there; null when there are more than may be drawn.
+    private static List<(double X, double Y)>? Tiles((double X, double Y, double Width, double Height) first, List<Segment> area, Matrix own, Matrix back, bool overflows)
+    {
+        var tiles = new List<(double X, double Y)>();
+        if (Bounds(area) is not { } shown || Bounds(Transformed(area, back)) is not { } grid)
+        {
+            return tiles;
+        }
+
+        // A tile that only rounding brings into the area is none: a millionth of a tile doesn't show.
+        const double Rounding = 1e-6;
+        double firstColumn = Math.Floor(((grid.Left - first.X) / first.Width) + Rounding), lastColumn = Math.Ceiling(((grid.Right - first.X) / first.Width) - Rounding) - 1;
+        double firstRow = Math.Floor(((grid.Top - first.Y) / first.Height) + Rounding), rows = Math.Ceiling(((grid.Bottom - first.Y) / first.Height) - Rounding) - firstRow;
+        if (!(rows <= MaxTiles))
+        {
+            return null;
+        }
+
+        // A turned pattern's grid goes around the area with room to spare. In each row, tiles whose own box misses the
+        // area's are left out, unless what they draw may reach out of them.
+        double halfWidth = ((Math.Abs(own.A) * first.Width) + (Math.Abs(own.C) * first.Height)) * (1 - Rounding) / 2;
+        double halfHeight = ((Math.Abs(own.B) * first.Width) + (Math.Abs(own.D) * first.Height)) * (1 - Rounding) / 2;
+        for (int i = 0; i < rows; i++)
+        {
+            double row = firstRow + i, from = firstColumn, to = lastColumn;
+            if (!overflows)
             {
-                Matrix tile = Moved(column * width, row * height).Then(own).Then(context.Matrix);
-                IReadOnlyList<ClipRegion> inside = clipped ? [.. clips, new ClipRegion(Transformed(Frame(x, y, width, height), tile), FillRule.NonZero)] : clips;
-                ReadChildren(content, new Context(paint, drawing.Then(tile), inside, view?.Width ?? width, view?.Height ?? height, context.Depth + 1), where);
+                var (x, y) = own.Apply(first.X + (first.Width / 2), first.Y + ((row + 0.5) * first.Height)); // the center of column 0
+                (from, to) = Between(from, to, x, own.A * first.Width, shown.Left - halfWidth, shown.Right + halfWidth);
+                (from, to) = Between(from, to, y, own.B * first.Width, shown.Top - halfHeight, shown.Bottom + halfHeight);
+            }
+
+            double columns = to - from + 1;
+            if (!(tiles.Count + columns <= MaxTiles))
+            {
+                return null;
+            }
+
+            for (int j = 0; j < columns; j++) // counted, as adding 1 to a column far enough away changes nothing
+            {
+                tiles.Add(((from + j) * first.Width, row * first.Height));
             }
         }
 
-        for (int i = first; i < _items.Count; i++)
+        return tiles;
+    }
+
+    // Of the columns from one to another, those whose center is between two limits; it is at start in column 0, and moves by step.
+    private static (double From, double To) Between(double from, double to, double start, double step, double least, double most)
+    {
+        if (Math.Abs(step) < 1e-9)
         {
-            _items[i] = _items[i] with { Filling = true };
+            return start > least && start < most ? (from, to) : (0, -1);
+        }
+
+        double one = (least - start) / step, other = (most - start) / step;
+        return (Math.Max(from, Math.Ceiling(Math.Min(one, other))), Math.Min(to, Math.Floor(Math.Max(one, other))));
+    }
+
+    // Whether an item, or one of the clips around it, is inside a frame, so that the frame needs no clip of its own. A
+    // thousandth of the frame doesn't show, and the area of a curved stroke is only as exact.
+    private static bool StaysIn(Item item, (double Left, double Top, double Right, double Bottom) frame)
+    {
+        double spareX = (frame.Right - frame.Left) / 1000, spareY = (frame.Bottom - frame.Top) / 1000;
+        bool Inside((double Left, double Top, double Right, double Bottom)? box) => box is var (left, top, right, bottom)
+            && left >= frame.Left - spareX && right <= frame.Right + spareX && top >= frame.Top - spareY && bottom <= frame.Bottom + spareY;
+        return item.Clips.Any(clip => Inside(Bounds(clip.Outline))) || Inside(item.Painted);
+    }
+
+    /// <summary>
+    /// The tiles of a pattern that show in a shape: what one tile draws, how far each of them is moved, and the frame they
+    /// are clipped to, null when nothing in them leaves it. Without a clip, the edges where tiles meet show less in viewers.
+    /// </summary>
+    private sealed record Tiled(List<Item> Items, List<(double X, double Y)> Tiles, List<Segment>? Frame, Matrix Transform, IReadOnlyList<ClipRegion> Clips) : Item(Transform, Clips)
+    {
+        public override bool Shows => true;
+
+        /// <summary>None: the shape it paints has the box.</summary>
+        public override (double Left, double Top, double Right, double Bottom)? Bounds(Matrix to) => null;
+
+        protected override void DrawInPlace(ContentBuilder output, Means means)
+        {
+            foreach (var (x, y) in Tiles)
+            {
+                output.SaveState().Transform(1, 0, 0, 1, x, y);
+                if (Frame is not null)
+                {
+                    Write(output, Frame);
+                    output.Clip(FillRule.NonZero).EndPath();
+                }
+
+                DrawItems(Items, output, means);
+                output.RestoreState();
+            }
         }
     }
 

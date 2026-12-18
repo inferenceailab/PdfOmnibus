@@ -22,6 +22,12 @@ internal sealed class ComputedStyle
 
     public bool Has(string property) => _values.ContainsKey(property);
 
+    /// <summary>
+    /// The properties a style sheet of the page's or a style attribute gives an SVG element, over its presentation
+    /// attributes: what its drawing has to take from here. Empty for other elements.
+    /// </summary>
+    public IReadOnlyCollection<string> Given { get; internal set; } = [];
+
     /// <summary>The font size in points.</summary>
     public double FontSize => ((LengthValue)_values["font-size"]).Points;
 

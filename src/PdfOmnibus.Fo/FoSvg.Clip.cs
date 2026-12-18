@@ -61,10 +61,10 @@ internal sealed partial class FoSvg
 
     /// <summary>
     /// The regions a clipPath clips an element to: its own, then those of the clipPath's clip-path. <paramref name="space"/>
-    /// takes the element's user units to the svg's; <paramref name="bounds"/> gives the box around the element's geometry
-    /// in its user units, for objectBoundingBox.
+    /// is the element's own context, which takes its user units to the svg's; <paramref name="bounds"/> gives the box
+    /// around the element's geometry in its user units, for objectBoundingBox.
     /// </summary>
-    private List<ClipRegion> Regions(XElement clipPath, Matrix space, Func<(double Left, double Top, double Right, double Bottom)?> bounds, string at, int depth = 0)
+    private List<ClipRegion> Regions(XElement clipPath, Context space, Func<(double Left, double Top, double Right, double Bottom)?> bounds, string at, int depth = 0)
     {
         if (depth > MaxClipDepth)
         {
@@ -74,9 +74,9 @@ internal sealed partial class FoSvg
         string where = $"{at} clip-path #{Attribute(clipPath, "id")}";
         Matrix? units = (Attribute(clipPath, "clipPathUnits") ?? "userSpaceOnUse") switch
         {
-            "userSpaceOnUse" => space,
+            "userSpaceOnUse" => space.Matrix,
             "objectBoundingBox" => bounds() is var (left, top, right, bottom) && right > left && bottom > top
-                ? new Matrix(right - left, 0, 0, bottom - top, left, top).Then(space)
+                ? new Matrix(right - left, 0, 0, bottom - top, left, top).Then(space.Matrix)
                 : null, // a box without area: nothing shows (14.3.5)
             var other => throw new FoException($"clipPathUnits=\"{other}\" is neither userSpaceOnUse nor objectBoundingBox (at {where})."),
         };
@@ -120,12 +120,12 @@ internal sealed partial class FoSvg
                     // The shape it refers to, moved by x and y, with the transform and clip-rule of both (14.3.5).
                     shape = Referenced(child, part);
                     part = $"{part} #{Attribute(shape, "id")}";
-                    matrix = Moved(Number(child, "x", part, 0), Number(child, "y", part, 0)).Then(matrix);
+                    matrix = Moved(Across(child, "x", space, part, 0), Down(child, "y", space, part, 0)).Then(matrix);
                     matrix = Attribute(shape, "transform") is { } its ? Transform(its, part).Then(matrix) : matrix;
                     rule = Rule(Declared(shape), rule);
                 }
 
-                List<Segment> outline = Outline(shape, part);
+                List<Segment> outline = Outline(shape, space, part);
                 if (shape.Name.LocalName != "line" && outline.Count > 0)
                 {
                     parts.Add((Transformed(outline, matrix), rule));
@@ -205,7 +205,7 @@ internal sealed partial class FoSvg
         (double Left, double Top, double Right, double Bottom)? box = null;
         for (int i = first; i < _items.Count; i++)
         {
-            if (!_items[i].Filling && _items[i].Bounds(back) is var (left, top, right, bottom))
+            if (_items[i].Bounds(back) is var (left, top, right, bottom))
             {
                 box = box is var (l, t, r, b) ? (Math.Min(l, left), Math.Min(t, top), Math.Max(r, right), Math.Max(b, bottom)) : (left, top, right, bottom);
             }

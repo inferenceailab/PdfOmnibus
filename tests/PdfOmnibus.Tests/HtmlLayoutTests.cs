@@ -276,6 +276,37 @@ public class HtmlLayoutTests
         Assert.Equal([("a", "Helvetica-Bold", 15.0), ("b", "Helvetica", 7.5), ("c", "Helvetica-BoldOblique", 6.0)], letters.Select(l => (l.Text, l.FontName!, Math.Round(l.FontSize, 3))));
     }
 
+    [Theory]
+    [InlineData("text { font-size: 20px }", "<text y='30' font-size='8'>a</text>", "Helvetica", 15)] // a rule wins over the attribute
+    [InlineData("text { font-size: 20px }", "<text y='30' style='font-size: 8px'>a</text>", "Helvetica", 6)] // and the style attribute over the rule
+    [InlineData("text { font-size: 20px !important }", "<text y='30' style='font-size: 8px'>a</text>", "Helvetica", 15)]
+    [InlineData("svg { font-size: 20px }", "<text y='30'>a</text>", "Helvetica", 15)]
+    [InlineData("text { font-size: 1.5em }", "<g font-size='10'><text y='30'>a</text></g>", "Helvetica", 11.25)] // of the size around it, an attribute's too
+    [InlineData("text { font: bold 1rem Courier }", "<text y='30'>a</text>", "Courier-Bold", 12)]
+    [InlineData("g { font-style: italic; font-weight: 700 }", "<g><text y='30'><tspan>a</tspan></text></g>", "Helvetica-BoldOblique", 9)]
+    [InlineData("", "<g style='fill: red; font: italic 16px Courier'><text y='30'>a</text></g>", "Courier-Oblique", 12)]
+    [InlineData(":root { --size: 20px }", "<text y='30' style='font-size: var(--size)'>a</text>", "Helvetica", 15)]
+    public void The_pages_style_sheet_reaches_into_inline_svg(string rule, string text, string font, double size)
+    {
+        var (pages, _, _) = Render($"<style>body {{ font-family: Helvetica; font-size: 12px }} {rule}</style><svg width='100' height='50'>{text}</svg>");
+
+        Assert.Equal(("a", font, size), pages[0].GetLetters().Where(l => l.Text != " ").Select(l => (l.Text, l.FontName!, Math.Round(l.FontSize, 3))).Single());
+    }
+
+    [Fact]
+    public void Inline_svg_is_spaced_shown_and_colored_as_the_page_says()
+    {
+        var (pages, _, _) = Render("""
+            <style>body { font: 20px Helvetica; color: #00ff00; letter-spacing: 2px } .no { display: none } .hidden { visibility: hidden } .blue { color: blue }</style>
+            <svg width="200" height="50"><text y="30" fill="currentColor">ab<tspan class="blue">c</tspan><tspan class="hidden">d</tspan></text><text class="no">e</text></svg>
+            """);
+
+        var letters = pages[0].GetLetters().Where(l => l.Text != " ").ToList();
+        Assert.Equal(["a", "b", "c"], letters.Select(l => l.Text));
+        Assert.Equal((((PdfOmnibus.Fonts.Font)PdfOmnibus.Fonts.StandardFont.Helvetica).MeasureText("a", 20) + 2) * 0.75, letters[1].X - letters[0].X, 2);
+        Assert.Equal([[0.0, 1, 0], [0.0, 1, 0], [0.0, 0, 1]], letters.Select(l => l.Color.Components.ToArray()));
+    }
+
     [Fact]
     public void Sup_and_sub_shift_their_text_by_half_their_font_size()
     {
