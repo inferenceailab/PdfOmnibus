@@ -6,6 +6,8 @@ incompatibly only in a major version.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-18
+
 ### Added
 - **Fallback fonts for form fields:** `PdfForm.FallbackFonts` draws values that neither the field's font nor
   Helvetica can show, such as Chinese, Japanese, Korean, Greek or Cyrillic text, in the first font with every
@@ -13,7 +15,6 @@ incompatibly only in a major version.
   needs shaping (Arabic, Hebrew, Devanagari, Thai) is still left to viewers.
 - **`PdfDocument.Sanitize`** removes what a `RedactionCleanup` names (metadata, attachments, JavaScript) without
   applying redactions, and saving then leaves out what went, as after redaction.
-
 - **One loader for HTML and XSL-FO resources:** `HtmlRenderOptions.LoadResource` and `FoOptions.LoadResource` read
   every image, `@font-face` font and stylesheet a document names by URL, so resources can come from anywhere, and a
   server rendering documents it doesn't trust can read no file at all (`_ => null`). Without one, local files are read
@@ -505,5 +506,6 @@ dependencies; `PdfOmnibus.Shaping.HarfBuzz` adds text shaping with HarfBuzz. The
   shaping and right-to-left text need `TextBlock`, which has one style.
 - Some public members have no XML documentation yet.
 
-[Unreleased]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.0.0...main
+[Unreleased]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.1.0...main
+[2.1.0]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/inferenceailab/PdfOmnibus/releases/tag/v2.0.0
