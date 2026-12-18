@@ -312,6 +312,22 @@ public class SvgDrawingTests
         Assert.Equal([[1.0, 0, 0], [0.0, 0, 1]], drawn.Letters.Select(l => l.Color.Components.ToArray()));
     }
 
+    [Theory]
+    [InlineData("<path d='M10 50H90' {0}/>", false)]
+    [InlineData("<polyline points='10,10 50,50 90,90' {0}/>", false)]
+    [InlineData("<path d='M10 10C20 20 30 30 40 40Z' {0}/>", false)]
+    [InlineData("<path d='M10 10H50ZV50' {0}/>", false)] // two lines, one after the other
+    [InlineData("<path d='M10 10H50V10.1Z' {0}/>", true)]
+    [InlineData("<path d='M10 10C10 20 30 20 30 10' {0}/>", true)]
+    public void A_shape_all_on_one_line_has_nothing_to_fill(string shape, bool filled)
+    {
+        // Viewers draw a fill without an inside as a thin line; browsers and Antenna House draw nothing.
+        Assert.Equal(filled, Draw(shape.Replace("{0}", "", StringComparison.Ordinal)).Recorded.Shapes.Count == 1);
+
+        PathEvent stroked = Assert.Single(Draw(shape.Replace("{0}", "stroke='red'", StringComparison.Ordinal)).Recorded.Shapes);
+        Assert.Equal((filled, true), (stroked.Fill, stroked.Stroke));
+    }
+
     // ---------------------------------------------------------------- frames, symbols and use
 
     [Fact]
@@ -429,7 +445,7 @@ public class SvgDrawingTests
     [InlineData("x='5' width='10' height='10' patternUnits='userSpaceOnUse' patternTransform='rotate(90)'", 4, 2, 28, 25, 30, 29)]
     public void A_patterns_drawing_begins_at_the_corner_of_its_tile(string pattern, double width, double height, double left, double top, double right, double bottom)
     {
-        // As browsers and Antenna House draw it.
+        // As browsers draw it. Antenna House does too, but for the last two here: units mixed, and a turned pattern with an x.
         var (shapes, _, _) = Draw(string.Create(CultureInfo.InvariantCulture, $"<pattern id='p' {pattern}><rect width='{width}' height='{height}'/></pattern><rect x='20' y='20' width='20' height='20' fill='url(#p)'/>")).Recorded;
 
         Assert.Contains((left, top, right, bottom), shapes.Select(Box));

@@ -87,10 +87,37 @@ internal sealed partial class FoSvg
         area.Add(new Segment(Op.Close, []));
     }
 
-    // Whether a fill of the outline shows: one of its subpaths isn't all on one straight line.
-    private static bool HasInside(List<Segment> outline) => Lines(outline).Any(subpath =>
-        Direction(subpath.Points[0], subpath.Points[1]) is var along
-        && subpath.Points.Any(p => Math.Abs(((p.X - subpath.Points[0].X) * along.Y) - ((p.Y - subpath.Points[0].Y) * along.X)) > 1e-9));
+    // Whether a fill of the outline shows: one of its subpaths isn't all on one straight line. A curve is on a line when its
+    // four points are.
+    private static bool HasInside(List<Segment> outline)
+    {
+        (double X, double Y) start = default;
+        (double X, double Y)? along = null; // the subpath's direction, once it has a second point
+        foreach (Segment segment in outline)
+        {
+            double[] p = segment.Points;
+            if (segment.Op is Op.Move or Op.Close)
+            {
+                (start, along) = (segment.Op == Op.Move ? (p[0], p[1]) : start, null); // what follows a close starts where the subpath did
+                continue;
+            }
+
+            for (int i = 0; i + 1 < p.Length; i += 2)
+            {
+                (double X, double Y) point = (p[i], p[i + 1]);
+                if (along is not var (x, y))
+                {
+                    along = point == start ? null : Direction(start, point);
+                }
+                else if (!(Math.Abs(((point.X - start.X) * y) - ((point.Y - start.Y) * x)) <= 1e-9))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 
     private static (double X, double Y) Direction((double X, double Y) from, (double X, double Y) to)
     {

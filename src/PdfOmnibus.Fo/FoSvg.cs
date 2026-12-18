@@ -277,13 +277,13 @@ internal sealed partial class FoSvg : IFoDrawing
         paint.RefuseUnknownDashes(at);
 
         // The fill, then the stroke over it, whichever of the two a pattern paints. A gradient or pattern that would show nothing isn't looked at.
-        bool open = element.Name.LocalName == "line"; // a line has no inside; a polyline's is filled
-        if (paint.FillServer is { } fill && !open && HasInside(outline))
+        bool flat = !HasInside(outline); // a line, or a path all on one
+        if (paint.FillServer is { } fill && !flat)
         {
             ReadPattern(fill, outline, paint.FillRule, outline, paint.Opacity * paint.FillOpacity, context, $"{at} fill");
         }
 
-        _items.Add(new Shape(outline, paint, open, context.Matrix, context.Clips));
+        _items.Add(new Shape(outline, paint, flat, context.Matrix, context.Clips));
         if (paint.StrokeServer is { } stroke && paint.StrokeWidth > 0 && StrokeArea(outline, paint) is { Count: > 0 } area)
         {
             if (paint.Dashes.Any(d => d > 0))
@@ -689,10 +689,13 @@ internal sealed partial class FoSvg : IFoDrawing
         protected abstract void DrawInPlace(ContentBuilder output, Means means);
     }
 
-    /// <summary>A shape: its outline in its own user units and how it's painted. An open one, a line, isn't filled.</summary>
-    private sealed record Shape(List<Segment> Outline, Paint Paint, bool Open, Matrix Transform, IReadOnlyList<ClipRegion> Clips) : Item(Transform, Clips)
+    /// <summary>
+    /// A shape: its outline in its own user units and how it's painted. A flat one, without an inside, isn't filled: PDF
+    /// viewers would draw a thin line there, browsers draw nothing.
+    /// </summary>
+    private sealed record Shape(List<Segment> Outline, Paint Paint, bool Flat, Matrix Transform, IReadOnlyList<ClipRegion> Clips) : Item(Transform, Clips)
     {
-        private Color? Fill => Open ? null : Paint.Fill;
+        private Color? Fill => Flat ? null : Paint.Fill;
 
         private Color? Stroke => Paint.StrokeWidth > 0 ? Paint.Stroke : null;
 

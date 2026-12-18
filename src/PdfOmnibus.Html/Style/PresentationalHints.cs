@@ -247,10 +247,11 @@ internal static class PresentationalHints
         };
     }
 
-    // In these attributes, unlike in CSS, a length may be a plain number, of pixels.
+    // What an svg would inherit, and whether it is displayed. In these attributes, unlike in CSS, a length may be a plain
+    // number, of pixels.
     private static IEnumerable<CssDeclaration> OfSvg(HtmlElement element)
     {
-        foreach (string property in SvgInherited)
+        foreach (string property in SvgInherited.Append("display"))
         {
             if (element.GetAttribute(property)?.Trim() is { Length: > 0 } value)
             {

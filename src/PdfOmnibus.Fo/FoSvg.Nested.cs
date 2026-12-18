@@ -232,7 +232,8 @@ internal sealed partial class FoSvg
         paint = paint with { Opacity = opacity };
         (double X, double Y, double Width, double Height)? view = chain.Select(p => ViewBoxOf(p, where)).FirstOrDefault(box => box is not null);
 
-        // It begins at the tile's corner, whatever its units, as browsers and Antenna House draw it.
+        // It begins at the tile's corner, whatever its units, as browsers draw it. Antenna House differs where the units of the
+        // tile and its content do, in a turned pattern with an x or y, and for a viewBox that doesn't begin at 0.
         Matrix units = view is { } v ? Aspect.Parse(Given("preserveAspectRatio")).Fit(v, width, height)
             : InBox("patternContentUnits", "userSpaceOnUse") ? new Matrix(boxWidth, 0, 0, boxHeight, 0, 0)
             : Matrix.Identity;

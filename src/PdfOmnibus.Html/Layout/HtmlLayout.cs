@@ -220,7 +220,11 @@ internal sealed partial class HtmlLayout
                 Text(parent, text.Data, parentStyle);
                 break;
             case HtmlElement element when element.Namespace == HtmlNamespace.Svg && element.Name == "svg":
-                Svg(parent, element);
+                if (_styles.Styles(element).Element.Display != "none")
+                {
+                    Svg(parent, element);
+                }
+
                 break;
             case HtmlElement element when element.Namespace == HtmlNamespace.Html:
                 ComputedStyle style = _styles.Styles(element).Element;

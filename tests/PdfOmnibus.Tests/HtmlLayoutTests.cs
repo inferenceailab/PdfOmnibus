@@ -319,6 +319,21 @@ public class HtmlLayoutTests
         Assert.Equal(shown, string.Concat(pages[0].GetLetters().Select(l => l.Text)).Trim());
     }
 
+    [Theory]
+    [InlineData("", "display='none'", "ab")]
+    [InlineData("", "style='display: none'", "ab")]
+    [InlineData(".sprites { display: none }", "class='sprites'", "ab")]
+    [InlineData("svg { display: inline }", "display='none'", "ahib")] // a rule wins over the attribute
+    public void An_inline_svg_that_isnt_displayed_takes_no_room(string rule, string attribute, string shown)
+    {
+        var (pages, _, _) = Render($"<style>{rule}</style><p>a</p><svg width='100' height='50' {attribute}><text y='30'>hi</text></svg><p>b</p>");
+        var (without, _, _) = Render("<p>a</p><p>b</p>");
+
+        var letters = pages[0].GetLetters().Where(l => l.Text != " ").ToList();
+        Assert.Equal(shown, string.Concat(letters.Select(l => l.Text)));
+        Assert.Equal(shown == "ab", Math.Abs(letters[^1].Y - without[0].GetLetters()[^1].Y) < 0.01);
+    }
+
     [Fact]
     public void Sup_and_sub_shift_their_text_by_half_their_font_size()
     {

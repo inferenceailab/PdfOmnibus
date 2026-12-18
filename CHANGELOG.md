@@ -35,6 +35,11 @@ incompatibly only in a major version.
 - In SVG, shapes in a row share the clip paths they have in common, so a clipped group is written once, not once per
   shape. Elements of other namespaces in an SVG are left out, as browsers leave them out.
 
+### Fixed
+- **An inline `svg` in HTML with `display: none` is left out,** whether an attribute, a style attribute or a style sheet
+  says so. It was drawn, or took its room.
+- In SVG, a path or polyline all on one straight line has no fill, which viewers drew as a thin line.
+
 ## [2.1.1] - 2026-12-18
 
 ### Fixed
