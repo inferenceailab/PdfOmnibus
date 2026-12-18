@@ -27,5 +27,5 @@ python tools/fo-compare/compare.py \
     file in the report folder, which `AHF70_64_FONT_CONFIGFILE` points it to.
 - **Output:** `report.md` in the report folder sums it up, and an image shows each page beyond the tolerance (Antenna House's page, PdfOmnibus's, and the difference in red).
 - **Exit code:** 1 when a page differs beyond the tolerance, or the page counts differ.
-- **Settings:** Antenna House runs with the options `FoRenderOptions.AntennaHouseService` stands for: PDF 1.4, every font embedded, RGB as gray. PdfOmnibus finds installed fonts by family, and those in `--fonts` first.
+- **Settings:** Antenna House runs with the options `FoRenderOptions.AntennaHouseService` stands for: PDF 1.4, every font embedded, colors as gray. PdfOmnibus finds installed fonts by family, and those in `--fonts` first.
 - **Keep it outside:** the documents, stylesheets and report folder can be anywhere. Keep them out of this repository when they aren't yours (ADR 0004).
