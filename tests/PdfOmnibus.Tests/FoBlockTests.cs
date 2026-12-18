@@ -24,7 +24,7 @@ public partial class FoBlockTests
 
     internal sealed record Formatted(List<PdfPage> Pages, List<string> Content, FoFormatter Formatter);
 
-    internal static Formatted Format(string body, double height = 200)
+    internal static Formatted Format(string body, double height = 200, FoOptions? options = null)
     {
         string fo = $"""
             <fo:root xmlns:fo="http://www.w3.org/1999/XSL/Format" font-family="Helvetica" font-size="10pt">
@@ -35,7 +35,7 @@ public partial class FoBlockTests
             </fo:root>
             """;
         var document = new PdfDocument { CompressContent = false };
-        var formatter = new FoFormatter(FoDocument.Load(new MemoryStream(Encoding.UTF8.GetBytes(fo))));
+        var formatter = new FoFormatter(FoDocument.Load(new MemoryStream(Encoding.UTF8.GetBytes(fo)), options));
         IReadOnlyList<PdfPage> pages = formatter.Format(document);
         using var stream = new MemoryStream();
         document.Save(stream); // which writes the pages' content into their streams

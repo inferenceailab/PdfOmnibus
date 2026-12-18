@@ -18,8 +18,9 @@ incompatibly only in a major version.
   of the bytes it took. Empty cells write nothing, coordinates have two decimals instead of five, and what is in a
   cell is written from the cell's corner, so cells alike compress to little. Nothing moves by more than about a
   hundredth of a point.
-- **`FoOptions.Grayscale` makes images gray too,** as Antenna House does; they kept their colors before. An image whose
-  data can't be decoded still keeps them.
+- **`FoOptions.Grayscale` makes images and CMYK colors gray too,** as Antenna House does, and as
+  `FoRenderOptions.AntennaHouseService` asks for; they kept their colors before. `cmyk(0, 0.3, 1, 0)` is gray 0.714. An
+  image whose data can't be decoded still keeps its colors.
 - **An embedded font nothing is drawn with isn't written to the file,** such as one that only measured text. A TrueType
   font that shows only spaces is written without outlines and hinting. The samples' XSL-FO invoice goes from 51 to 8 KB.
 

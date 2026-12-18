@@ -28,7 +28,7 @@ public sealed record FoRenderOptions
 
     /// <summary>
     /// Settings for replacing Antenna House Formatter in a service. They match its .NET API's
-    /// <c>PdfVersion = 1</c> (PDF 1.4), <c>PdfEmbedAllFontsEx = 2</c>, <c>PdfRGBConversion = 3</c> (RGB as gray) and
+    /// <c>PdfVersion = 1</c> (PDF 1.4), <c>PdfEmbedAllFontsEx = 2</c>, <c>PdfRGBConversion = 3</c> (colors as gray) and
     /// <c>PdfCompressContentStream = true</c>: the same PDF settings, fonts found on the machine and embedded.
     /// </summary>
     public static FoRenderOptions AntennaHouseService { get; } = new()

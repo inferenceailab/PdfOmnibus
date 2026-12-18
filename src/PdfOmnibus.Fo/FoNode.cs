@@ -268,11 +268,21 @@ public sealed class FoElement : FoNode
         return color is { } c ? Output(c) : null;
     }
 
-    /// <summary>A color as the options put it in the document: RGB as gray when they ask for grayscale; CMYK as it is.</summary>
-    internal Color Output(Color color) =>
-        color is { Space: DeviceColorSpace.DeviceRgb, Components: [var r, var g, var b] } && Options.Grayscale
-            ? Content.Color.Gray(Math.Clamp((0.3 * r) + (0.59 * g) + (0.11 * b), 0, 1))
-            : color;
+    /// <summary>A color as the options put it in the document: as gray when they ask for grayscale, as it is otherwise.</summary>
+    internal Color Output(Color color)
+    {
+        return !Options.Grayscale ? color : color switch
+        {
+            { Space: DeviceColorSpace.DeviceRgb, Components: [var r, var g, var b] } => Gray(r, g, b),
+            { Space: DeviceColorSpace.DeviceCmyk, Components: [var c, var m, var y, var k] } => Gray(Light(c, k), Light(m, k), Light(y, k)),
+            _ => color,
+        };
+
+        static Color Gray(double r, double g, double b) => Content.Color.Gray(Math.Clamp((0.3 * r) + (0.59 * g) + (0.11 * b), 0, 1));
+
+        // What an ink and black leave of its light, to 8 bits: Antenna House turns CMYK into RGB this way first.
+        static double Light(double ink, double black) => Math.Round((1 - ink) * (1 - black) * 255, MidpointRounding.AwayFromZero) / 255;
+    }
 
     /// <summary>A side's border width in points: 0 when its style is none or hidden, the keywords as the options say.</summary>
     /// <param name="side">top, bottom, left or right (or before, after, start, end).</param>

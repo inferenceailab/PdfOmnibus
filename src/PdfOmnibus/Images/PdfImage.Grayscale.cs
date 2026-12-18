@@ -16,7 +16,7 @@ public sealed partial class PdfImage
     /// <para>Nothing more than the color is lost. A JPEG in YCbCr, as nearly all are, keeps its brightness exactly as it
     /// was compressed, without its two color components; only one coded in RGB or CMYK is compressed anew, as finely as
     /// it was. A palette PNG keeps its data with a gray palette. Others become 8-bit gray samples, compressed without loss.</para>
-    /// <para>CMYK becomes 1 − min(1, 0.3 cyan + 0.59 magenta + 0.11 yellow + black).</para>
+    /// <para>CMYK becomes RGB first, each component (1 − ink) × (1 − black).</para>
     /// </remarks>
     /// <example><code>
     /// page.Content.DrawImage(PdfImage.FromPng(logo).ToGrayscale(), 72, 700, 120, 40);
@@ -96,19 +96,16 @@ public sealed partial class PdfImage
         var gray = new byte[colors.Length / components];
         for (int i = 0, at = 0; i < gray.Length; i++, at += components)
         {
+            int light = (30 * colors[at]) + (59 * colors[at + 1]) + (11 * colors[at + 2]);
             if (components == 3)
             {
-                gray[i] = (byte)(((30 * colors[at]) + (59 * colors[at + 1]) + (11 * colors[at + 2]) + 50) / 100);
+                gray[i] = (byte)((light + 50) / 100);
                 continue;
             }
 
-            int c = colors[at], m = colors[at + 1], y = colors[at + 2], k = colors[at + 3];
-            if (inverted)
-            {
-                (c, m, y, k) = (255 - c, 255 - m, 255 - y, 255 - k);
-            }
-
-            gray[i] = (byte)(255 - Math.Min(255, (((30 * c) + (59 * m) + (11 * y) + 50) / 100) + k));
+            // Inverted CMYK holds the light each ink leaves, not the ink.
+            int black = inverted ? colors[at + 3] : 255 - colors[at + 3];
+            gray[i] = (byte)((((inverted ? light : 25500 - light) * black) + 12750) / 25500);
         }
 
         return gray;

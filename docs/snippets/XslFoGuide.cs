@@ -30,7 +30,7 @@ public static class XslFoGuide
         #endregion
 
         #region service
-        // Settings a service rendering with Antenna House Formatter's .NET API had: PDF 1.4, fonts embedded, RGB as gray.
+        // Settings a service rendering with Antenna House Formatter's .NET API had: PDF 1.4, fonts embedded, colors as gray.
         byte[] same = FoRenderer.Render(File.ReadAllBytes("order.xml"), "invoice.xsl", FoRenderOptions.AntennaHouseService);
         #endregion
         File.WriteAllBytes("invoice-service.pdf", same);

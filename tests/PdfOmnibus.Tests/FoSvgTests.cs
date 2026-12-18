@@ -509,8 +509,20 @@ public class FoSvgTests
         Assert.Equal(PdfOmnibus.Content.Color.Cmyk(0.1, 0.2, 0.3, 0.4), FoValues.Color("color", "device-cmyk(10%, 20%, 30%, 40%)"));
     }
 
-    [Fact]
-    public void Grayscale_turns_rgb_gray_and_leaves_cmyk()
+    // The CMYK values are the grays Antenna House Formatter 7.0 writes with PdfRGBConversion 3.
+    [Theory]
+    [InlineData("#ff0000", 0.3)]
+    [InlineData("cmyk(0,0,0,0)", 1)]
+    [InlineData("cmyk(0,0,0,0.6)", 0.4)]
+    [InlineData("cmyk(0,0,0,1)", 0)]
+    [InlineData("cmyk(1,0,0,0)", 0.7)]
+    [InlineData("cmyk(0,0.3,1,0)", 0.71416)]
+    [InlineData("cmyk(0.5,0.5,0.5,0.5)", 0.25098)]
+    [InlineData("cmyk(0.2,0.4,0.6,0.1)", 0.57545)]
+    [InlineData("cmyk(1,0.9,0.9,0.75)", 0.01647)]
+    [InlineData("device-cmyk(0%,30%,100%,0%)", 0.71416)]
+    [InlineData("rgb-icc(255,0,0,#CMYK,0,0.3,1,0)", 0.71416)]
+    public void Grayscale_turns_colors_gray(string value, double gray)
     {
         FoElement Block(string color) => FoDocument.Load(new MemoryStream(Encoding.UTF8.GetBytes(
             $"""
@@ -519,7 +531,30 @@ public class FoSvgTests
             <fo:flow flow-name="xsl-region-body"><fo:block color="{color}"/></fo:flow></fo:page-sequence></fo:root>
             """)), new FoOptions { Grayscale = true }).Root.Elements.Last().Elements.Single().Elements.Single();
 
-        Assert.Equal(PdfOmnibus.Content.Color.Gray(0.3), Block("#ff0000").Color("color"));
-        Assert.Equal(PdfOmnibus.Content.Color.Cmyk(0, 0, 0, 1), Block("cmyk(0,0,0,1)").Color("color"));
+        PdfOmnibus.Content.Color color = Block(value).Color("color")!.Value;
+        Assert.Equal(PdfOmnibus.Content.DeviceColorSpace.DeviceGray, color.Space);
+        Assert.Equal(gray, Assert.Single(color.Components), 5);
+    }
+
+    [Fact]
+    public void Grayscale_leaves_no_color_on_the_page()
+    {
+        const string Orange = "cmyk(0,0.3,1,0)";
+        PdfPage page = Format(
+            $"""
+            <fo:block color="{Orange}" background-color="{Orange}" border="2pt solid {Orange}">Text
+              <fo:inline background-color="{Orange}" text-decoration="underline">inline</fo:inline></fo:block>
+            <fo:table table-layout="fixed" width="100pt"><fo:table-body><fo:table-row background-color="{Orange}">
+              <fo:table-cell border="1pt dashed {Orange}"><fo:block>Cell</fo:block></fo:table-cell></fo:table-row></fo:table-body></fo:table>
+            {Drawing($"<svg width='20pt' height='20pt'><rect width='20pt' height='20pt' fill='{Orange}' stroke='{Orange}'/></svg>")}
+            """, options: new FoOptions { Grayscale = true }).Pages[0];
+        var recorder = new Recorder();
+        page.ReadContent(recorder);
+
+        List<PathEvent> paths = [.. recorder.Paths.Where(p => p.Fill || p.Stroke)];
+        Assert.True(paths.Count >= 6, $"{paths.Count} paths");
+        IEnumerable<PaintColor> colors = [.. paths.Where(p => p.Fill).Select(p => p.FillColor), .. paths.Where(p => p.Stroke).Select(p => p.StrokeColor), .. page.GetLetters().Select(letter => letter.Color)];
+        Assert.All(colors, color => Assert.Equal("DeviceGray", color.Space));
+        Assert.Contains(colors, color => Math.Abs(color.Components[0] - 0.71416) < 1e-5);
     }
 }

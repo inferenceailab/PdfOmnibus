@@ -125,7 +125,7 @@ public class GrayscaleImageTests
     {
         // Pillow's CMYK file is inverted, as Adobe's are: the .raw beside it holds the colors, 255 full ink.
         byte[] cmyk = Read("jpeg-decode", "cmyk.raw");
-        byte[] expected = [.. cmyk.Chunk(4).Select(c => (byte)(255 - Math.Min(255, Math.Round((0.3 * c[0]) + (0.59 * c[1]) + (0.11 * c[2])) + c[3])))];
+        byte[] expected = [.. cmyk.Chunk(4).Select(c => (byte)Math.Round((1 - (c[3] / 255.0)) * (255 - (0.3 * c[0]) - (0.59 * c[1]) - (0.11 * c[2]))))];
         var (image, _) = Saved(PdfImage.FromJpeg(Read("jpeg-decode", "cmyk.jpg")).ToGrayscale());
         Assert.Null(image.Dictionary["Decode"]);
         byte[] levels = Levels(image);
@@ -156,8 +156,9 @@ public class GrayscaleImageTests
         Assert.Equal([Gray(255, 0, 0), Gray(0, 255, 0), Gray(0, 0, 255), Gray(10, 20, 30)], Levels(image));
         Assert.Equal([0, 85, 170, 255], Levels(mask!));
 
-        var cmyk = PdfImage.FromPixels(3, 1, DeviceColorSpace.DeviceCmyk, [0, 0, 0, 0, 0, 0, 0, 100, 255, 255, 255, 100]);
-        Assert.Equal([255, 155, 0], Levels(Saved(cmyk.ToGrayscale()).Image));
+        // No ink, black only, every ink, and half of all four: black darkens what the others leave, as it does for colors.
+        var cmyk = PdfImage.FromPixels(4, 1, DeviceColorSpace.DeviceCmyk, [0, 0, 0, 0, 0, 0, 0, 100, 255, 255, 255, 100, 128, 128, 128, 128]);
+        Assert.Equal([255, 155, 0, 63], Levels(Saved(cmyk.ToGrayscale()).Image));
 
         PdfImage gray = PdfImage.FromPng(Read("pngsuite", "basn0g08.png"));
         Assert.Same(gray, gray.ToGrayscale());
