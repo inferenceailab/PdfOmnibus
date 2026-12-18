@@ -4,7 +4,7 @@
        IsPackable; tests, samples and tools stay unpacked. -->
   <PropertyGroup>
     <IsPackable>false</IsPackable>
-    <Version>2.1.1</Version>
+    <Version>2.2.0</Version>
     <Authors>Hicham Chfiri</Authors>
     <Copyright>Copyright (c) 2026 Hicham Chfiri</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
