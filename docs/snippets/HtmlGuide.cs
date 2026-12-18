@@ -30,6 +30,17 @@ public static class HtmlGuide
         File.WriteAllBytes("hello-letter.pdf", HtmlRenderer.Render(html, options));
         #endregion
 
+        #region resources
+        // Resources from your own store, by URL; null leaves one out. `_ => null` reads no file at all.
+        var assets = new Dictionary<string, byte[]> { ["https://assets.example/brand.css"] = "h1 { color: navy }"u8.ToArray() };
+        var fromStore = new HtmlRenderOptions
+        {
+            BaseUri = new Uri("https://assets.example/"),
+            LoadResource = uri => assets.GetValueOrDefault(uri.AbsoluteUri),
+        };
+        File.WriteAllBytes("hello-store.pdf", HtmlRenderer.Render("<link rel=stylesheet href=brand.css>" + html, fromStore));
+        #endregion
+
         #region refused
         try
         {
