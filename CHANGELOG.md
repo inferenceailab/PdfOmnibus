@@ -6,6 +6,23 @@ incompatibly only in a major version.
 
 ## [Unreleased]
 
+### Added
+- **`PdfImage.ToGrayscale`** turns an image gray. A color JPEG keeps its brightness exactly as it was compressed, without
+  its color components; a palette PNG gets a gray palette; others become gray samples, compressed without loss.
+- **`ContentBuilder.Compact`** writes a page's content in fewer bytes, looking the same: coordinates to a hundredth of a
+  point, and text placed from the text before it.
+- **`ContentBuilder.SaveStateAndClip`** clips what is drawn next to a rectangle. A clip nothing is drawn in isn't written.
+
+### Changed
+- **PDFs from XSL-FO and HTML are smaller,** most of all documents of tables: their page content takes about two thirds
+  of the bytes it took. Empty cells write nothing, coordinates have two decimals instead of five, and what is in a
+  cell is written from the cell's corner, so cells alike compress to little. Nothing moves by more than about a
+  hundredth of a point.
+- **`FoOptions.Grayscale` makes images gray too,** as Antenna House does; they kept their colors before. An image whose
+  data can't be decoded still keeps them.
+- **An embedded font nothing is drawn with isn't written to the file,** such as one that only measured text. A TrueType
+  font that shows only spaces is written without outlines and hinting. The samples' XSL-FO invoice goes from 51 to 8 KB.
+
 ## [2.1.1] - 2026-12-18
 
 ### Fixed

@@ -32,7 +32,7 @@ public sealed partial class ContentBuilder
         // Do is only allowed at page level (8.2, Figure 9), and SaveState below checks the same.
         Require(nameof(DrawImage), Level.Page);
         SaveState();
-        WriteOperator("cm", width, 0, 0, height, x, y);
+        WriteMatrix("cm", width, 0, 0, height, x, y);
         _resources.Image(image).WriteTo(_output);
         _output.Write(" Do\n");
         return RestoreState();

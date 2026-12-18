@@ -30,6 +30,12 @@ internal static class Images
         page.Content.DrawImage(checker, 200, 300, 50, 50);
         #endregion
 
+        #region gray
+        // For a page printed in black and white: a third of the raw bytes, and the transparency stays.
+        page.Content.DrawImage(checker.ToGrayscale(), 300, 300, 100, 100);
+        page.Content.DrawImage(badge.ToGrayscale(), 420, 300, 100, 100);
+        #endregion
+
         document.Save("images.pdf");
     }
 }

@@ -17,7 +17,7 @@ public sealed partial class ContentBuilder
                 $"SaveState() is nested more than {MaxStateDepth} levels deep (ISO 32000-1, Annex C.2).");
         }
 
-        _savedStates.Push(_state);
+        _savedStates.Push(new SavedState(_state));
         WriteOperator("q");
         return this;
     }
@@ -26,12 +26,18 @@ public sealed partial class ContentBuilder
     public ContentBuilder RestoreState()
     {
         Require(nameof(RestoreState), Level.Page);
-        if (!_savedStates.TryPop(out GraphicsState saved))
+        if (!_savedStates.TryPop(out SavedState saved))
         {
             throw new InvalidOperationException("RestoreState() without a matching SaveState().");
         }
 
-        _state = saved;
+        _state = saved.State;
+        if (_buffer.Length == saved.End)
+        {
+            _buffer.SetLength(saved.Start); // nothing was drawn inside the clip
+            return this;
+        }
+
         WriteOperator("Q");
         return this;
     }
@@ -69,7 +75,8 @@ public sealed partial class ContentBuilder
     private ContentBuilder WriteTransform(string operation, double a, double b, double c, double d, double e, double f)
     {
         Require(operation, Level.Page);
-        WriteOperator("cm", a, b, c, d, e, f);
+        WriteMatrix("cm", a, b, c, d, e, f);
+        Transformed(a, b, c, d);
         return this;
     }
 }

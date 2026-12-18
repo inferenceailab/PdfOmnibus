@@ -21,10 +21,13 @@ namespace PdfOmnibus.Fonts.TrueType;
 /// <item>copied unchanged: cvt, fpgm and prep (hinting), OS/2, name, gasp</item>
 /// <item>dropped: everything else, such as GSUB, GPOS, GDEF and kern (PdfOmnibus positions glyphs itself) and hdmx, LTSH, VDMX (tied to the old glyph count)</item>
 /// </list>
+/// <para>When the glyphs asked for draw nothing, a space say, .notdef has no outline either, and the hinting isn't copied:
+/// there is nothing to hint, and it can be most of the file.</para>
 /// </remarks>
 internal static class TrueTypeSubsetter
 {
-    private static readonly string[] CopiedTables = ["cvt ", "fpgm", "prep", "OS/2", "name", "gasp"];
+    private static readonly string[] CopiedTables = ["OS/2", "name"];
+    private static readonly string[] HintingTables = ["cvt ", "fpgm", "prep", "gasp"];
 
     /// <summary>
     /// A font file with the given glyphs, plus .notdef and every component of a composite glyph.
@@ -33,13 +36,15 @@ internal static class TrueTypeSubsetter
     {
         ArgumentNullException.ThrowIfNull(font);
         ArgumentNullException.ThrowIfNull(glyphIds);
-        SortedSet<int> kept = Closure(font, glyphIds);
+        int[] requested = [.. glyphIds];
+        SortedSet<int> kept = Closure(font, requested);
+        bool draws = requested.Any(glyph => !font.GetGlyphData(glyph).IsEmpty);
         int glyphCount = kept.Max + 1;
 
         try
         {
             var tables = new SortedDictionary<string, byte[]>(StringComparer.Ordinal);
-            (tables["glyf"], tables["loca"]) = BuildGlyfAndLoca(font, kept, glyphCount);
+            (tables["glyf"], tables["loca"]) = BuildGlyfAndLoca(font, draws ? kept : [], glyphCount);
             tables["hmtx"] = BuildHmtx(font, glyphCount);
             tables["hhea"] = Patch(font.GetTable("hhea"), table => BinaryPrimitives.WriteUInt16BigEndian(table.AsSpan(34), (ushort)glyphCount));
             tables["maxp"] = Patch(font.GetTable("maxp"), table => BinaryPrimitives.WriteUInt16BigEndian(table.AsSpan(4), (ushort)glyphCount));
@@ -50,7 +55,7 @@ internal static class TrueTypeSubsetter
             });
             tables["post"] = BuildPost(font.GetTable("post"));
             tables["cmap"] = BuildCmap(font.CharacterToGlyph.Where(m => kept.Contains(m.Value)).OrderBy(m => m.Key).ToList());
-            foreach (string tag in CopiedTables.Where(tag => !font.GetTable(tag).IsEmpty))
+            foreach (string tag in CopiedTables.Concat(draws ? HintingTables : []).Where(tag => !font.GetTable(tag).IsEmpty))
             {
                 tables[tag] = font.GetTable(tag).ToArray();
             }

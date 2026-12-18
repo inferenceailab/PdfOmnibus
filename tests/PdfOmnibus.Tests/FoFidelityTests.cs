@@ -77,7 +77,7 @@ public class FoFidelityTests
         Assert.Equal(baselines.Length, drawn.Count);
         for (int i = 0; i < drawn.Count; i++)
         {
-            Assert.Equal(400 - baselines[i], drawn[i], 3);
+            Assert.Equal(400 - baselines[i], drawn[i], Hundredth);
         }
     }
 
@@ -86,7 +86,7 @@ public class FoFidelityTests
     {
         Formatted formatted = Format("<fo:block>Text <fo:leader leader-pattern='rule' leader-length='50pt'/></fo:block><fo:block>After</fo:block>");
 
-        var rule = Assert.Single(Strokes(formatted.Content[0]));
+        var rule = Assert.Single(Rules(formatted.Pages[0]));
         double baseline = 200 - FirstBaseline;
         double start = StandardFontMetricsWidth("Text ");
         Assert.Equal((start, baseline, start + 50, baseline, 1), rule, new RuleComparer());
@@ -102,8 +102,8 @@ public class FoFidelityTests
             height: 50);
 
         Assert.Equal([["f1", "f2", "f3"], ["Text"]], formatted.Pages.Select(p => Lines(p).Select(l => l.Text).ToArray()));
-        var rule = Assert.Single(Strokes(formatted.Content[1]));
-        Assert.Equal(50 - 12 - FirstBaseline, rule.Y1, 3); // on the line under the text
+        var rule = Assert.Single(Rules(formatted.Pages[1]));
+        Assert.Equal(50 - 12 - FirstBaseline, rule.Y1, Hundredth); // on the line under the text
     }
 
     [Theory]

@@ -1222,6 +1222,7 @@ public sealed class PdfDocument
 
         trailer["Root"] = _catalogRef;
         leaveOut = new HashSet<int>(_leaveOut);
+        leaveOut.UnionWith(_embeddedFonts.Where(font => !font.IsUsed).SelectMany(font => font.ObjectNumbers));
         if (!opened || _hadInfo || Info.Dictionary.Count > 0)
         {
             trailer["Info"] = _infoRef;
@@ -1287,7 +1288,7 @@ public sealed class PdfDocument
             page.FlushContent(CompressContent);
         }
 
-        foreach (PdfFont font in _embeddedFonts)
+        foreach (PdfFont font in _embeddedFonts.Where(font => font.IsUsed))
         {
             font.Finish(CompressContent);
         }

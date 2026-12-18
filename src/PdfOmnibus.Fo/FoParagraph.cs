@@ -1074,8 +1074,7 @@ internal sealed class FoRuleLine : LayoutElement, IFoIntrinsic
         }
 
         double left = canvas.Left + x;
-        content.SaveState()
-            .Rectangle(left, baseline - (1.5 * thickness), length, 3 * thickness).Clip().EndPath()
+        content.SaveStateAndClip(left, baseline - (1.5 * thickness), length, 3 * thickness)
             .SetLineCap(LineCap.Round).SetStrokeColor(color).SetLineWidth(thickness)
             .MoveTo(left, baseline).LineTo(left + length, baseline).Stroke()
             .RestoreState();

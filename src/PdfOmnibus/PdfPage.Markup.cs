@@ -355,7 +355,7 @@ public sealed partial class PdfPage
 
     private static PdfArray ColorArray(Color color) => PdfArray.FromNumbers([.. color.Components]);
 
-    private static string ColorOperator(Color color) => string.Join(' ', color.Components.Select(PdfFormat.Real)) + color.Space switch
+    private static string ColorOperator(Color color) => string.Join(' ', color.Components.Select(value => PdfFormat.Real(value))) + color.Space switch
     {
         DeviceColorSpace.DeviceGray => " g",
         DeviceColorSpace.DeviceRgb => " rg",

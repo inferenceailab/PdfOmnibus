@@ -50,8 +50,12 @@ public sealed partial class ContentBuilder
     /// <c>re</c>: adds a closed rectangle as its own subpath. (x, y) is a corner; negative width
     /// or height extend left or down. Starts a path if none is open.
     /// </summary>
-    public ContentBuilder Rectangle(double x, double y, double width, double height) =>
-        Construct(nameof(Rectangle), Level.Page | Level.Path, "re", x, y, width, height);
+    public ContentBuilder Rectangle(double x, double y, double width, double height)
+    {
+        RequireConstruction(nameof(Rectangle), Level.Page | Level.Path);
+        WriteRectangle(x, y, width, height);
+        return this;
+    }
 
     // ---------------------------------------------------------------- Painting (8.5.3)
 
@@ -99,7 +103,14 @@ public sealed partial class ContentBuilder
         return this;
     }
 
-    private ContentBuilder Construct(string operation, Level allowed, string op, params ReadOnlySpan<double> operands)
+    private ContentBuilder Construct(string operation, Level allowed, string op, params ReadOnlySpan<double> points)
+    {
+        RequireConstruction(operation, allowed);
+        WritePoints(op, points);
+        return this;
+    }
+
+    private void RequireConstruction(string operation, Level allowed)
     {
         Require(operation, allowed);
         if (_clipPending)
@@ -110,8 +121,6 @@ public sealed partial class ContentBuilder
         }
 
         _level = Level.Path;
-        WriteOperator(op, operands);
-        return this;
     }
 
     private ContentBuilder Paint(string operation, string op)

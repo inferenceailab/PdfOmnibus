@@ -19,7 +19,7 @@ public sealed partial class ContentBuilder
 
         Require(nameof(DrawPage), Level.Page);
         SaveState();
-        WriteOperator("cm", width / form.Width, 0, 0, height / form.Height, x, y);
+        WriteMatrix("cm", width / form.Width, 0, 0, height / form.Height, x, y);
         _resources.Form(form).WriteTo(_output);
         _output.Write(" Do\n");
         return RestoreState();
@@ -30,7 +30,7 @@ public sealed partial class ContentBuilder
     {
         Require(nameof(DrawForm), Level.Page);
         SaveState();
-        WriteOperator("cm", a, b, c, d, e, f);
+        WriteMatrix("cm", a, b, c, d, e, f);
         _resources.Form(form).WriteTo(_output);
         _output.Write(" Do\n");
         return RestoreState();

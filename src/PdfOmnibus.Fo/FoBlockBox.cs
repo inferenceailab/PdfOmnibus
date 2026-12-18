@@ -119,7 +119,7 @@ internal sealed class FoBlockBox(LayoutElement content, FoBox box, FoState state
 
         if (output is not null && box.Clip)
         {
-            output.SaveState().Rectangle(padX, padTop - padHeight, padWidth, padHeight).Clip().EndPath();
+            output.SaveStateAndClip(padX, padTop - padHeight, padWidth, padHeight);
         }
 
         content.Draw(canvas.Offset(left + box.Left.Width + box.PaddingLeft, top + (first ? box.PaddingTop : 0)), inner);

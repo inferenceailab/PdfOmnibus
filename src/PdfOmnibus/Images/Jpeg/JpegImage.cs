@@ -272,6 +272,59 @@ internal sealed class JpegImage
     }
 
     /// <summary>
+    /// The image in one component, gray. Of YCbCr that is Y, its coefficients as they are; otherwise
+    /// <paramref name="gray"/> makes a gray sample of each pixel's (<see cref="ToSamples"/>), and they are coded with the
+    /// first component's quantization table.
+    /// </summary>
+    public JpegImage ToGray(Func<byte[], byte[]> gray)
+    {
+        if (Components.Count == 1)
+        {
+            return this;
+        }
+
+        JpegComponent first = Components[0];
+        ushort[] quantization = QuantizationTables[first.QuantizationTable] ?? throw new FormatException("A JPEG component has no quantization table.");
+        var component = new JpegComponent { Id = 1, H = 1, V = 1, QuantizationTable = 0, Width = Width, Height = Height, BlocksAcross = (Width + 7) / 8, BlocksDown = (Height + 7) / 8 };
+        component.Coefficients = new short[component.BlocksAcross * component.BlocksDown * 64];
+        bool brightness = Components.Count == 3 && Transformed() && first.H == MaxH && first.V == MaxV;
+
+        // Samples in whole blocks, the image's last column and row repeated to fill them.
+        int stride = component.BlocksAcross * 8;
+        byte[] samples = [];
+        if (!brightness)
+        {
+            byte[] image = gray(ToSamples());
+            samples = new byte[stride * component.BlocksDown * 8];
+            for (int y = 0; y < component.BlocksDown * 8; y++)
+            {
+                Span<byte> row = samples.AsSpan(y * stride, stride);
+                image.AsSpan(Math.Min(y, Height - 1) * Width, Width).CopyTo(row);
+                row[Width..].Fill(row[Width - 1]);
+            }
+        }
+
+        for (int row = 0; row < component.BlocksDown; row++)
+        {
+            for (int column = 0; column < component.BlocksAcross; column++)
+            {
+                if (brightness)
+                {
+                    first.Block(row, column).CopyTo(component.Block(row, column));
+                }
+                else
+                {
+                    JpegDct.Forward(samples, (row * 8 * stride) + (column * 8), stride, quantization, component.Block(row, column));
+                }
+            }
+        }
+
+        var result = new JpegImage { Width = Width, Height = Height, Jfif = Jfif, MaxH = 1, MaxV = 1, McusAcross = component.BlocksAcross, McusDown = component.BlocksDown, Components = [component] };
+        result.QuantizationTables[0] = quantization;
+        return result;
+    }
+
+    /// <summary>
     /// Whether the samples are YCbCr (or YCCK) to turn into RGB (or CMYK): as Adobe's APP14 marker says; without it,
     /// as <paramref name="colorTransform"/> (DCTDecode's /ColorTransform) says, by default for three components. Then,
     /// as libjpeg guesses (jdapimin.c), a JFIF marker means YCbCr, and three components named R, G and B mean RGB.

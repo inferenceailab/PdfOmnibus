@@ -33,7 +33,7 @@ public class FoSvgTests
     private static string Drawing(string svg, string attributes = "") =>
         $"<fo:block font-size='0pt'><fo:instream-foreign-object {attributes}>{svg}</fo:instream-foreign-object></fo:block>";
 
-    private static void Near(double expected, double actual) => Assert.Equal(expected, actual, 3);
+    private static void Near(double expected, double actual) => Assert.Equal(expected, actual, Hundredth);
 
     private static (double Left, double Bottom, double Right, double Top) Box(List<(double X, double Y)> points) =>
         (points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y));
@@ -63,7 +63,8 @@ public class FoSvgTests
         Assert.Equal("DeviceCMYK", path.StrokeColor.Space);
         Assert.Equal([0.0, 0, 0, 1], path.StrokeColor.Components);
         Near(0.25 * MmToPt, path.LineWidth * Math.Abs(path.Ctm.A));
-        Assert.Equal([(0, Math.Round(200 - (5 * MmToPt), 3)), (Math.Round(4 * MmToPt, 3), Math.Round(200 - (5 * MmToPt), 3))], [.. points.Select(p => (Math.Round(p.X, 3), Math.Round(p.Y, 3)))]);
+        Assert.Equal(2, points.Count);
+        Near((0, 200 - (5 * MmToPt), 4 * MmToPt, 200 - (5 * MmToPt)), (points[0].X, points[0].Y, points[1].X, points[1].Y));
     }
 
     [Fact]
@@ -297,7 +298,7 @@ public class FoSvgTests
         List<(double X, double Y)> corners = [.. Assert.Single(clips).Segments.SelectMany(s => s.Points)];
         double half = 10 * Math.Sqrt(2) * 2; // half the diagonal, doubled by the scale
         Near((50 - half, 150 - half, 50 + half, 150 + half), Box(corners));
-        Assert.Contains(corners, c => Math.Abs(c.X - 50) < 1e-3 && Math.Abs(c.Y - (150 + half)) < 1e-3);
+        Assert.Contains(corners, c => Math.Abs(c.X - 50) < Hundredth && Math.Abs(c.Y - (150 + half)) < Hundredth);
     }
 
     [Fact]

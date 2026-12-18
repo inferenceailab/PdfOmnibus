@@ -50,9 +50,6 @@ public partial class FoContainerTests
     [GeneratedRegex(@"(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) cm\s+/Im\d+ Do")]
     private static partial Regex ImagePattern();
 
-    [GeneratedRegex(@"(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) re\s+W\s+n")]
-    private static partial Regex ClipPattern();
-
     [Fact]
     public void An_absolute_container_is_placed_against_its_region_and_takes_no_room_in_the_flow()
     {
@@ -85,9 +82,24 @@ public partial class FoContainerTests
         double top = 200 - 40;
         Assert.Equal(top - 1.5 - FirstBaseline, lines["Inside"].Baseline, 3); // (15 - 12) / 2 down
         Assert.Equal(top - 20 - FirstBaseline, lines["After"].Baseline, 3); // 15, then 5
-        var clips = ClipPattern().Matches(formatted.Content[0]).Select(m => new[] { D(m, 1), D(m, 2), D(m, 3), D(m, 4) }).ToList();
+        List<double[]> clips = Clips(formatted.Pages[0]);
         Assert.Contains(clips, c => c.SequenceEqual([20, top - 15, 160, 15]));
         Assert.Contains(clips, c => c.SequenceEqual([20, top - 20, 160, 5]));
+    }
+
+    [Fact]
+    public void A_clipped_cell_with_nothing_in_it_writes_nothing_and_cells_alike_read_alike()
+    {
+        static string Table(params string[] cells) =>
+            $"<fo:table table-layout='fixed' width='160pt'><fo:table-body>{string.Concat(cells.Select(c => $"<fo:table-row><fo:table-cell><fo:block overflow='hidden'>{c}</fo:block></fo:table-cell></fo:table-row>"))}</fo:table-body></fo:table>";
+
+        Formatted formatted = Format(Table("Same", "", "", "Same", ""));
+
+        Assert.Equal(["Same", "Same"], Lines(formatted.Pages[0]).Select(l => l.Text));
+        Assert.Equal(2, Clips(formatted.Pages[0]).Count);
+        string[] parts = formatted.Content[0].Split(" cm\n");
+        Assert.Equal(3, parts.Length); // each clip moves the origin to its corner
+        Assert.StartsWith(parts[2].TrimEnd(), parts[1], StringComparison.Ordinal); // and what follows is the same
     }
 
     [Fact]
