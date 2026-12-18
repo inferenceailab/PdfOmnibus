@@ -6,6 +6,12 @@ incompatibly only in a major version.
 
 ## [Unreleased]
 
+### Added
+- **Fallback fonts for form fields:** `PdfForm.FallbackFonts` draws values that neither the field's font nor
+  Helvetica can show, such as Chinese, Japanese, Korean, Greek or Cyrillic text, in the first font with every
+  character. The font is embedded once a value needs it, with only the glyphs used. Text that runs right to left or
+  needs shaping (Arabic, Hebrew, Devanagari, Thai) is still left to viewers.
+
 ## [2.0.0] - 2026-12-18
 
 The first public release.

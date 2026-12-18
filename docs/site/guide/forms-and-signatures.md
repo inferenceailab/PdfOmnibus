@@ -13,6 +13,13 @@ in, whether PdfOmnibus or another program made the form.
   boxes, push buttons and signature fields.
 - **Appearances:** setting a value draws the field's appearance, in the field's font where it can show the text,
   so every viewer shows the value; where no font can, PdfOmnibus asks viewers to draw it (NeedAppearances).
+- **Other scripts:** for text the field's font and Helvetica can't show, such as Chinese, Japanese, Korean, Greek or
+  Cyrillic, add fallback fonts. The first one with every character draws the value, and only the glyphs used are
+  embedded. Text that runs right to left or needs shaping (Arabic, Hebrew, Devanagari, Thai) is still left to
+  viewers. Fallback fonts aren't saved with the document: add them again after opening it, before setting values or
+  flattening.
+
+[!code-csharp[](../../snippets/FormsAndSignatures.cs#fallback-fonts)]
 - **Style:** `PdfFieldStyle` sets a new field's font size, colors and border.
 
 ## Signatures

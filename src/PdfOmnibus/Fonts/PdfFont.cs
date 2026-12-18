@@ -50,12 +50,7 @@ public sealed class PdfFont : Font
 
     internal PdfFont(PdfDocument document, FontSource source, TrueTypeFont font, PdfObjectTable objects)
     {
-        if ((font.FsType & (RestrictedLicense | BitmapOnly)) != 0)
-        {
-            throw new InvalidOperationException(
-                $"The license of font {font.PostScriptName} forbids embedding its outlines (OS/2 fsType 0x{font.FsType:X4}).");
-        }
-
+        CheckEmbeddable(font);
         Document = document;
         Source = source;
         TrueType = font;
@@ -113,6 +108,16 @@ public sealed class PdfFont : Font
             ["ToUnicode"] = objects.Add(_toUnicode),
         };
         Reference = objects.Add(_type0);
+    }
+
+    /// <exception cref="InvalidOperationException">The font's license forbids embedding.</exception>
+    internal static void CheckEmbeddable(TrueTypeFont font)
+    {
+        if ((font.FsType & (RestrictedLicense | BitmapOnly)) != 0)
+        {
+            throw new InvalidOperationException(
+                $"The license of font {font.PostScriptName} forbids embedding its outlines (OS/2 fsType 0x{font.FsType:X4}).");
+        }
     }
 
     /// <summary>The font's PostScript name, for example "NotoSans-Regular".</summary>

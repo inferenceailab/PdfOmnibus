@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using PdfOmnibus;
+using PdfOmnibus.Fonts;
 using PdfOmnibus.Forms;
 using PdfOmnibus.Security;
 using PdfOmnibus.Signatures;
@@ -26,6 +27,15 @@ internal static class FormsAndSignatures
         ((PdfTextField)filled.Form["name"]!).Value = "Ada Lovelace";
         ((PdfCheckBox)filled.Form["agree"]!).IsChecked = true;
         filled.Save("form-filled.pdf");   // PdfOmnibus draws the values, so every viewer shows them
+        #endregion
+
+        #region fallback-fonts
+        // Text the field's font can't show, such as Greek or Chinese, is drawn in the first fallback font that has
+        // every character: here Liberation Sans for Greek; for Chinese, a font such as Noto Sans SC.
+        PdfDocument greek = PdfDocument.Open("form.pdf");
+        greek.Form.FallbackFonts.Add(new FontSource(File.ReadAllBytes("LiberationSans-Regular.ttf")));
+        ((PdfTextField)greek.Form["name"]!).Value = "Ωμέγα";
+        greek.Save("form-greek.pdf");
         #endregion
 
         #region sign
