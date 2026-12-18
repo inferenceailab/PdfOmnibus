@@ -6,6 +6,8 @@ incompatibly only in a major version.
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-18
+
 ### Fixed
 - **Large XSL-FO documents take much less memory:** a table's cells have their content built as the layout reaches them
   and given up once drawn, and elements with the same properties share what is computed from them. A 111-page
@@ -511,6 +513,7 @@ dependencies; `PdfOmnibus.Shaping.HarfBuzz` adds text shaping with HarfBuzz. The
   shaping and right-to-left text need `TextBlock`, which has one style.
 - Some public members have no XML documentation yet.
 
-[Unreleased]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.1.0...main
+[Unreleased]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.1.1...main
+[2.1.1]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/inferenceailab/PdfOmnibus/releases/tag/v2.0.0
