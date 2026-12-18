@@ -68,11 +68,16 @@ The text after a gap stays where it was. Each area is then filled and its overla
 
 The report's warnings say where the removed text still is, so you can mark it too.
 
+`PdfDocument.Sanitize` does the same cleanup on its own, without applying marks: to take the metadata, attachments
+and JavaScript out of a document you share.
+
+[!code-csharp[](../../snippets/RedactionGuide.cs#sanitize)]
+
 If PdfOmnibus cannot decode a marked page's content or a form it needs to inspect, `ApplyRedactions` throws.
 Earlier pages may already have changed. Discard that document and reopen the original before retrying.
 
-**Save the whole file** with `Save`. Once redactions were applied, it leaves out every object nothing uses, where
-removed content may linger. `SaveIncremental` refuses, as it would keep the original file in the new one.
+**Save the whole file** with `Save`. Once redactions were applied or a cleanup removed content, it leaves out every
+object nothing uses, where removed content may linger. `SaveIncremental` refuses, as it would keep the original file in the new one.
 
 ## What redaction can't hide yet
 
