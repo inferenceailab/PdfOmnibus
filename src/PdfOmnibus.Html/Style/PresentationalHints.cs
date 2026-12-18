@@ -12,7 +12,11 @@ namespace PdfOmnibus.Html.Style;
 /// </summary>
 internal static class PresentationalHints
 {
-    private static readonly string[] SvgText = ["font-family", "font-size", "font-weight", "font-style", "letter-spacing", "word-spacing", "color"];
+    /// <summary>
+    /// What an svg inherits from the page around it: its text goes on in that font, and currentColor is that color. An
+    /// attribute of the same name wins over what is inherited, so each of them is a hint.
+    /// </summary>
+    internal static readonly string[] SvgInherited = ["font-family", "font-size", "font-weight", "font-style", "letter-spacing", "word-spacing", "visibility", "color"];
 
     public static IEnumerable<CssDeclaration> Of(HtmlElement element)
     {
@@ -246,7 +250,7 @@ internal static class PresentationalHints
     // In these attributes, unlike in CSS, a length may be a plain number, of pixels.
     private static IEnumerable<CssDeclaration> OfSvg(HtmlElement element)
     {
-        foreach (string property in SvgText)
+        foreach (string property in SvgInherited)
         {
             if (element.GetAttribute(property)?.Trim() is { Length: > 0 } value)
             {

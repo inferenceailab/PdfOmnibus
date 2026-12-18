@@ -708,11 +708,8 @@ internal sealed partial class HtmlLayout
         _lineStart = false;
     }
 
-    // What CSS inherits into an svg from the page around it: its text goes on in that font, and currentColor is that color.
-    private static readonly string[] SvgInherited = ["font-family", "font-size", "font-weight", "font-style", "letter-spacing", "word-spacing", "visibility", "color"];
-
-    // What a style sheet may give an element of an svg, besides: the properties of text the SVG reader knows, and display.
-    private static readonly string[] SvgGiven = [.. SvgInherited, "font-variant-caps", "text-decoration-line", "direction", "writing-mode", "display"];
+    // What a style sheet may give an element of an svg, besides what it inherits: the properties of text the SVG reader knows, and display.
+    private static readonly string[] SvgGiven = [.. PresentationalHints.SvgInherited, "font-variant-caps", "text-decoration-line", "direction", "writing-mode", "display"];
 
     // The computed values an svg's element takes from the page's style sheets, and the svg itself from the page around it,
     // as a style attribute: they win over the element's attributes, and its own style attribute is in them already. A font
@@ -722,7 +719,7 @@ internal sealed partial class HtmlLayout
         ComputedStyle style = _styles.Styles(element).Element;
         bool outermost = element.Parent is not HtmlElement { Namespace: HtmlNamespace.Svg };
         List<string> css = [.. (xml.Attribute("style")?.Value ?? "").Split(';').Where(d => !d.Split(':')[0].Trim().Equals("font", StringComparison.OrdinalIgnoreCase))];
-        foreach (string property in SvgGiven.Where(p => style.Given.Contains(p) || (outermost && SvgInherited.Contains(p))))
+        foreach (string property in SvgGiven.Where(p => style.Given.Contains(p) || (outermost && PresentationalHints.SvgInherited.Contains(p))))
         {
             var (name, value) = property switch
             {

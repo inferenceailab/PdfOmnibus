@@ -94,7 +94,7 @@ internal sealed partial class FoSvg : IFoDrawing
 
         double pixelsWide = width ?? viewBox?.Width ?? throw new FoException($"The svg has no width and no viewBox to size it (at {path}).");
         double pixelsHigh = height ?? viewBox?.Height ?? throw new FoException($"The svg has no height and no viewBox to size it (at {path}).");
-        var drawing = new FoSvg(svg, pixelsWide * PointsPerPixel, pixelsHigh * PointsPerPixel, viewBox, Aspect.Parse(Attribute(svg, "preserveAspectRatio"), $"{path}/svg"));
+        var drawing = new FoSvg(svg, pixelsWide * PointsPerPixel, pixelsHigh * PointsPerPixel, viewBox, Aspect.Parse(Attribute(svg, "preserveAspectRatio")));
         var context = new Context(Paint.Initial, Matrix.Identity, [], viewBox?.Width ?? pixelsWide, viewBox?.Height ?? pixelsHigh, Depth: 0);
         drawing.ReadChildren(svg, context.With(Declared(svg), $"{path}/svg"), $"{path}/svg");
         return drawing;

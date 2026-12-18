@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Xml.Linq;
 using PdfOmnibus.Content;
@@ -328,6 +329,8 @@ public class SvgDrawingTests
     [InlineData("xMaxYMax meet", 40, 20, 60, 40)]
     [InlineData("none", 20, 20, 60, 40)]
     [InlineData("xMidYMin slice", 20, 20, 60, 60)]
+    [InlineData("middle", 30, 20, 50, 40)] // not a value: as if it weren't given
+    [InlineData("middle slice", 30, 20, 50, 40)]
     public void PreserveAspectRatio_fits_the_viewbox_into_the_frame(string value, double left, double top, double right, double bottom)
     {
         string attribute = value.Length == 0 ? "" : $"preserveAspectRatio='{value}'";
@@ -404,7 +407,7 @@ public class SvgDrawingTests
 
     // ---------------------------------------------------------------- patterns
 
-    private const string Dots = "<pattern id='dots' x='5' width='10' height='10' patternUnits='userSpaceOnUse'><rect x='5' width='4' height='4' fill='red'/></pattern>";
+    private const string Dots = "<pattern id='dots' x='5' width='10' height='10' patternUnits='userSpaceOnUse'><rect width='4' height='4' fill='red'/></pattern>";
 
     [Fact]
     public void A_pattern_is_repeated_over_the_shape_and_clipped_to_it()
@@ -415,6 +418,21 @@ public class SvgDrawingTests
         Assert.Equal([(5, 10, 9, 14), (15, 10, 19, 14), (25, 10, 29, 14), (10, 10, 30, 20)], shapes.Select(Box));
         Assert.True(shapes[^1].Stroke && !shapes[^1].Fill);
         Assert.Equal((10, 10, 30, 20), Box(Assert.Single(clips)));
+    }
+
+    [Theory]
+    [InlineData("x='5' y='5' width='20' height='20' patternUnits='userSpaceOnUse'", 4, 4, 25, 25, 29, 29)]
+    [InlineData("width='0.5' height='0.5'", 4, 4, 30, 30, 34, 34)]
+    [InlineData("x='0.1' y='0.2' width='0.5' height='0.5'", 4, 4, 22, 24, 26, 28)]
+    [InlineData("x='0.1' y='0.2' width='0.5' height='0.5' patternContentUnits='objectBoundingBox'", 0.2, 0.2, 22, 24, 26, 28)]
+    [InlineData("x='22' y='24' width='10' height='10' patternUnits='userSpaceOnUse' patternContentUnits='objectBoundingBox'", 0.2, 0.2, 22, 24, 26, 28)]
+    [InlineData("x='5' width='10' height='10' patternUnits='userSpaceOnUse' patternTransform='rotate(90)'", 4, 2, 28, 25, 30, 29)]
+    public void A_patterns_drawing_begins_at_the_corner_of_its_tile(string pattern, double width, double height, double left, double top, double right, double bottom)
+    {
+        // As browsers and Antenna House draw it.
+        var (shapes, _, _) = Draw(string.Create(CultureInfo.InvariantCulture, $"<pattern id='p' {pattern}><rect width='{width}' height='{height}'/></pattern><rect x='20' y='20' width='20' height='20' fill='url(#p)'/>")).Recorded;
+
+        Assert.Contains((left, top, right, bottom), shapes.Select(Box));
     }
 
     [Theory]
@@ -474,7 +492,7 @@ public class SvgDrawingTests
         var (shapes, clips, _) = Draw(
             "<clipPath id='half' clipPathUnits='objectBoundingBox'><rect width='0.5' height='1'/></clipPath>" +
             "<pattern id='in' width='5' height='5' patternUnits='userSpaceOnUse'><rect width='2' height='2' fill='blue'/></pattern>" +
-            "<pattern id='out' x='10' width='20' height='20' patternUnits='userSpaceOnUse'><rect x='10' width='10' height='5' fill='url(#in)'/><rect x='10' y='10' width='8' height='8' clip-path='url(#half)'/></pattern>" +
+            "<pattern id='out' x='10' width='20' height='20' patternUnits='userSpaceOnUse'><rect width='10' height='5' fill='url(#in)'/><rect y='10' width='8' height='8' clip-path='url(#half)'/></pattern>" +
             "<rect x='10' y='20' width='40' height='20' fill='url(#out)' stroke='none'/>").Recorded;
 
         Assert.Equal([(10, 20, 12, 22), (15, 20, 17, 22), (10, 30, 18, 38), (30, 20, 32, 22), (35, 20, 37, 22), (30, 30, 38, 38)], shapes.Select(Box));
@@ -573,7 +591,6 @@ public class SvgDrawingTests
     [InlineData("<pattern id='p' href='#p' width='1' height='1'/><rect width='10' height='10' fill='url(#p)'/>", "refers to itself")]
     [InlineData("<pattern id='p' width='0.001' height='0.001'/><rect width='10' height='10' fill='url(#p)'/>", "250000 times")]
     [InlineData("<pattern id='p' width='1' height='1'/><path d='M0 0 H9' stroke-dasharray='1' stroke='url(#p)'/>", "dashed")]
-    [InlineData("<svg viewBox='0 0 10 10' preserveAspectRatio='middle'/>", "preserveAspectRatio=\"middle\"")]
     [InlineData("<clipPath id='c' clipPathUnits='objectBoundingBox'><rect width='1' height='1'/></clipPath><text clip-path='url(#c)'>A</text>", "around text")]
     [InlineData("<style>text { fill: red }</style><text>A</text>", "<style>")]
     [InlineData("<text font-size='1rem'>A</text>", "font-size=\"1rem\"")]

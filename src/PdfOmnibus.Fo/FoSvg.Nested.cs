@@ -29,7 +29,8 @@ internal sealed partial class FoSvg
     /// <summary>preserveAspectRatio: where the content goes in what its frame has to spare (0 to 1), and how it is scaled.</summary>
     private readonly record struct Aspect(double X, double Y, bool Stretch, bool Slice)
     {
-        public static Aspect Parse(string? text, string at)
+        // A value SVG doesn't know counts as none given, as in browsers: xMidYMid meet.
+        public static Aspect Parse(string? text)
         {
             string[] words = [.. (text ?? "").Split([' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries).Where(word => word != "defer")];
             string align = words.Length > 0 ? words[0] : "xMidYMid";
@@ -40,7 +41,7 @@ internal sealed partial class FoSvg
 
             return align.Length == 8 && Part(align[..4], "xMin", "xMid", "xMax") is { } x && Part(align[4..], "YMin", "YMid", "YMax") is { } y
                 ? new Aspect(x, y, Stretch: false, Slice: words.Length > 1 && words[1] == "slice")
-                : throw new FoException($"preserveAspectRatio=\"{text}\" isn't one SVG knows (at {at}).");
+                : new Aspect(0.5, 0.5, Stretch: false, Slice: false);
         }
 
         private static double? Part(string text, string min, string mid, string max) => text == min ? 0 : text == mid ? 0.5 : text == max ? 1 : null;
@@ -110,7 +111,7 @@ internal sealed partial class FoSvg
         IReadOnlyList<ClipRegion> clips = declared.GetValueOrDefault("overflow") is "visible" or "auto" ? context.Clips
             : [.. context.Clips, new ClipRegion(Transformed(Frame(0, 0, width, height), placed), FillRule.NonZero)];
         (double X, double Y, double Width, double Height)? box = ViewBoxOf(element, at);
-        Matrix inside = box is { } view ? Aspect.Parse(Attribute(element, "preserveAspectRatio"), at).Fit(view, width, height).Then(placed) : placed;
+        Matrix inside = box is { } view ? Aspect.Parse(Attribute(element, "preserveAspectRatio")).Fit(view, width, height).Then(placed) : placed;
         ReadChildren(element, context with { Matrix = inside, Clips = clips, Width = box?.Width ?? width, Height = box?.Height ?? height }, at);
     }
 
@@ -136,7 +137,7 @@ internal sealed partial class FoSvg
             _images[element] = image = ImageOf(element, at);
         }
 
-        var aspect = Aspect.Parse(Attribute(element, "preserveAspectRatio"), at);
+        var aspect = Aspect.Parse(Attribute(element, "preserveAspectRatio"));
         Matrix placed = Moved(Across(element, "x", context, at, 0), Down(element, "y", context, at, 0)).Then(context.Matrix);
         IReadOnlyList<ClipRegion> clips = aspect.Slice ? [.. context.Clips, new ClipRegion(Transformed(Frame(0, 0, width, height), placed), FillRule.NonZero)] : context.Clips;
 
@@ -230,9 +231,12 @@ internal sealed partial class FoSvg
 
         paint = paint with { Opacity = opacity };
         (double X, double Y, double Width, double Height)? view = chain.Select(p => ViewBoxOf(p, where)).FirstOrDefault(box => box is not null);
-        Matrix drawing = view is { } v ? Aspect.Parse(Given("preserveAspectRatio"), where).Fit(v, width, height).Then(Moved(x, y))
-            : InBox("patternContentUnits", "userSpaceOnUse") ? new Matrix(boxWidth, 0, 0, boxHeight, shape.Left, shape.Top)
+
+        // It begins at the tile's corner, whatever its units, as browsers and Antenna House draw it.
+        Matrix units = view is { } v ? Aspect.Parse(Given("preserveAspectRatio")).Fit(v, width, height)
+            : InBox("patternContentUnits", "userSpaceOnUse") ? new Matrix(boxWidth, 0, 0, boxHeight, 0, 0)
             : Matrix.Identity;
+        Matrix drawing = units.Then(Moved(x, y));
 
         // One tile, read into items of its own, and what drawing the others costs.
         List<Item> outside = _items, tile = _items = [];

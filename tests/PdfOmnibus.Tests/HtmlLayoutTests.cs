@@ -307,6 +307,18 @@ public class HtmlLayoutTests
         Assert.Equal([[0.0, 1, 0], [0.0, 1, 0], [0.0, 0, 1]], letters.Select(l => l.Color.Components.ToArray()));
     }
 
+    [Theory]
+    [InlineData("", "<svg width='100' height='50' visibility='hidden'>", "b")]
+    [InlineData("svg { visibility: visible }", "<svg width='100' height='50' visibility='hidden'>", "ab")] // a rule wins over the attribute
+    [InlineData("div { visibility: hidden }", "<svg width='100' height='50' visibility='visible'>", "ab")] // and the attribute over what is around
+    [InlineData("div { visibility: hidden }", "<svg width='100' height='50'>", "b")]
+    public void An_inline_svg_may_be_hidden_by_its_attribute(string rule, string svg, string shown)
+    {
+        var (pages, _, _) = Render($"<style>{rule}</style><div>{svg}<text y='30'>a<tspan visibility='visible'>b</tspan></text></svg></div>");
+
+        Assert.Equal(shown, string.Concat(pages[0].GetLetters().Select(l => l.Text)).Trim());
+    }
+
     [Fact]
     public void Sup_and_sub_shift_their_text_by_half_their_font_size()
     {
