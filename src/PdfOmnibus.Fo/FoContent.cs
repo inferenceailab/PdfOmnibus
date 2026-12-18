@@ -12,6 +12,7 @@ internal readonly record struct FoArea(double Left, double Top, double Width, do
 internal sealed class FoState(FoFontSelector fonts, FoOptions options)
 {
     private readonly Dictionary<string, (PdfOmnibus.Images.PdfImage? Image, PdfPageForm? Page)> _graphics = new(StringComparer.Ordinal);
+    private readonly Dictionary<PdfOmnibus.Images.PdfImage, PdfOmnibus.Images.PdfImage> _shades = []; // in color → in gray
     private readonly Dictionary<string, PdfDocument> _pdfs = new(StringComparer.Ordinal);
 
     public FoFontSelector Fonts { get; } = fonts;
@@ -262,7 +263,7 @@ internal sealed class FoState(FoFontSelector fonts, FoOptions options)
                 }
             }
 
-            var graphic = data.AsSpan().StartsWith("%PDF"u8) ? ((PdfOmnibus.Images.PdfImage?)null, FormOf(file, data, pageNumber, src, where)) : (ImageOf(data), null);
+            var graphic = data.AsSpan().StartsWith("%PDF"u8) ? ((PdfOmnibus.Images.PdfImage?)null, FormOf(file, data, pageNumber, src, where)) : (Shade(PdfOmnibus.Images.PdfImage.Load(data)), null);
             _graphics[uri] = graphic;
             return graphic;
         }
@@ -272,18 +273,32 @@ internal sealed class FoState(FoFontSelector fonts, FoOptions options)
         }
     }
 
-    // An image, gray when the output is. One whose colors can't be decoded keeps them: viewers may still show it.
-    private PdfOmnibus.Images.PdfImage ImageOf(byte[] data)
+    /// <summary>
+    /// An image as the output shows it, gray when that is; each is turned gray once. One whose colors can't be decoded
+    /// keeps them: viewers may still show it.
+    /// </summary>
+    public PdfOmnibus.Images.PdfImage Shade(PdfOmnibus.Images.PdfImage image)
     {
-        var image = PdfOmnibus.Images.PdfImage.Load(data);
-        try
-        {
-            return Options.Grayscale ? image.ToGrayscale() : image;
-        }
-        catch (Exception e) when (e is FormatException or NotSupportedException)
+        if (!Options.Grayscale)
         {
             return image;
         }
+
+        if (_shades.TryGetValue(image, out PdfOmnibus.Images.PdfImage? gray))
+        {
+            return gray;
+        }
+
+        try
+        {
+            gray = image.ToGrayscale();
+        }
+        catch (Exception e) when (e is FormatException or NotSupportedException)
+        {
+            gray = image;
+        }
+
+        return _shades[image] = gray;
     }
 
     // A page of a PDF, imported into the output document as a form; the PDF opened once.

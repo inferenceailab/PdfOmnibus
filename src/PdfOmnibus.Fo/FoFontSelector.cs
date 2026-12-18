@@ -175,7 +175,8 @@ public sealed class FoFontSelector
         _ => [FontStyle.Regular, FontStyle.Bold, FontStyle.Italic, FontStyle.BoldItalic],
     };
 
-    private void Warn(string message)
+    /// <summary>Adds a warning, once.</summary>
+    internal void Warn(string message)
     {
         if (!_warnings.Contains(message))
         {

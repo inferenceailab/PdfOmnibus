@@ -69,6 +69,11 @@ header { position: running(header) }  /* shown with content: element(header) */
 | Generated content | `::before` and `::after`, counters, `attr()`, quotes |
 | Breaks | `break-before`, `break-after`, `break-inside`, `orphans`, `widows` |
 
+**Inline SVG** is drawn as [XSL-FO draws it](xsl-fo.md#svg). Its text goes on in the font of the page around it, and the
+page's style sheets reach its elements for `font`, `letter-spacing`, `word-spacing`, `visibility`, `display` and `color`,
+which `currentColor` stands for. Give `fill`, `stroke` and the other properties in the SVG itself: in a style sheet they
+are left out, with a warning.
+
 ## What isn't
 
 PdfOmnibus refuses flexbox, grid, floats, absolute positioning, transforms and multi-column layouts. The exception

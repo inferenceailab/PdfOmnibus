@@ -28,7 +28,7 @@ internal sealed class FoGraphic
         _graphic = graphic;
         _state = state;
         _svg = graphic.Drawing;
-        _svg?.Prepare(state.Fonts);
+        _svg?.Prepare(state);
         (_image, _page) = _svg is null ? state.Graphic(graphic.Get("src"), graphic.Path) : (null, null);
     }
 

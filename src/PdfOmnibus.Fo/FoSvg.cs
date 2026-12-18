@@ -5,19 +5,25 @@ using PdfOmnibus.Content;
 namespace PdfOmnibus.Fo;
 
 /// <summary>
-/// SVG given inline in fo:instream-foreign-object (XSL 1.1, 6.6.6): the part of SVG 1.1 that draws shapes, read once
-/// and drawn as PDF paths. The svg element may be in the SVG namespace or in none, as Antenna House accepts both.
+/// SVG, inline in fo:instream-foreign-object (XSL 1.1, 6.6.6) or on its own (<see cref="SvgDrawing"/>): the part of
+/// SVG 1.1 that draws shapes, text and images, read once and drawn as PDF paths, text and images. Its elements may be in
+/// the SVG namespace or in none, as Antenna House accepts both.
 /// </summary>
 /// <remarks>
-/// <para><b>Elements:</b> svg (width, height, viewBox), g, rect (with rx and ry), line, circle, ellipse, polyline,
-/// polygon and path (every command, arcs included); title and desc are skipped; defs and clipPath are read only where
-/// clip-path refers to them (FoSvg.Clip.cs). Any other element is refused by name.</para>
+/// <para><b>Elements:</b> svg (width, height, viewBox, preserveAspectRatio), also inside one another, g, use, symbol,
+/// image and pattern (FoSvg.Nested.cs), text and tspan (FoSvg.Text.cs), rect (with rx and ry), line, circle, ellipse,
+/// polyline, polygon and path (every command, arcs included); title, desc and elements of other vocabularies are
+/// skipped; what defs, symbol, pattern and clipPath (FoSvg.Clip.cs) hold is read only where something refers to it. Any
+/// other element is refused by name.</para>
 /// <para><b>Painting:</b> fill, fill-opacity, fill-rule, stroke, stroke-width, stroke-opacity, stroke-linecap,
-/// stroke-linejoin, stroke-miterlimit, stroke-dasharray, opacity, transform, display, visibility and clip-path, as
-/// attributes or in style, inherited through g as SVG inherits them. Colors are XSL-FO's: names, #rgb, rgb() and cmyk() for DeviceCMYK. Fill is black and stroke none unless
-/// set, as in SVG.</para>
-/// <para><b>Units:</b> a user unit is a CSS pixel (0.75pt); lengths may carry pt, pc, in, cm, mm or px. The drawing
-/// is clipped to its viewport, as SVG clips an svg element.</para>
+/// stroke-linejoin, stroke-miterlimit, stroke-dasharray, stroke-dashoffset, opacity, transform, display, visibility and
+/// clip-path, as attributes or in style, inherited through g as SVG inherits them. Colors are XSL-FO's: names, #rgb,
+/// rgb() and cmyk() for DeviceCMYK; and currentColor, the color property. Fill is black and stroke none unless set, as in
+/// SVG. A font property PdfOmnibus can't draw is refused where text has it, not on a shape, where drawing programs write
+/// them too.</para>
+/// <para><b>Units:</b> a user unit is a CSS pixel (0.75pt); lengths may carry pt, pc, in, cm, mm or px, or be
+/// percentages of the svg around them (7.10), or of the tile in a pattern, as Antenna House takes them. The drawing is
+/// clipped to its viewport, as SVG clips an svg element.</para>
 /// </remarks>
 internal sealed partial class FoSvg : IFoDrawing
 {
@@ -37,17 +43,29 @@ internal sealed partial class FoSvg : IFoDrawing
 
     private static readonly HashSet<string> Skipped = ["title", "desc", "metadata"];
 
-    private readonly List<Shape> _shapes = [];
+    private List<Item> _items = []; // what is read goes here: the drawing's, or those of a pattern's tile
 
-    // The svg's elements by id, for clip-path to refer to: the first of each id, wherever it is.
-    private readonly Dictionary<string, XElement> _ids;
+    // The svg's elements by id, for clip-path, use and fill to refer to: the first of each id, wherever it is.
+    private readonly Dictionary<string, XElement> _ids = new(StringComparer.Ordinal);
+    private readonly XElement _root;
+    private readonly Aspect _aspect;
+    private long _elements; // read so far, again for each use and each tile of a pattern
+    private Means? _means;
 
-    private FoSvg(double width, double height, (double X, double Y, double Width, double Height)? viewBox, Dictionary<string, XElement> ids)
+    private FoSvg(XElement root, double width, double height, (double X, double Y, double Width, double Height)? viewBox, Aspect aspect)
     {
+        _root = root;
         Width = width;
         Height = height;
         ViewBox = viewBox;
-        _ids = ids;
+        _aspect = aspect;
+        foreach (XElement element in root.Descendants())
+        {
+            if (Attribute(element, "id") is { } id)
+            {
+                _ids.TryAdd(id, element);
+            }
+        }
     }
 
     /// <summary>The drawing's width in points, from the svg element's width (or its viewBox's).</summary>
@@ -68,42 +86,32 @@ internal sealed partial class FoSvg : IFoDrawing
     {
         double? width = Attribute(svg, "width") is { } w ? Length(w, $"{path}/svg width") : null;
         double? height = Attribute(svg, "height") is { } h ? Length(h, $"{path}/svg height") : null;
-        (double, double, double, double)? viewBox = null;
-        if (Attribute(svg, "viewBox") is { } box)
-        {
-            double[] numbers = Numbers(box, $"{path}/svg viewBox");
-            viewBox = numbers is [var x, var y, var vw, var vh] && vw > 0 && vh > 0
-                ? (x, y, vw, vh) : throw new FoException($"The svg's viewBox=\"{box}\" is not four numbers with a positive width and height (at {path}).");
-        }
-
+        (double X, double Y, double Width, double Height)? viewBox = ViewBoxOf(svg, $"{path}/svg");
         if (width < 0 || height < 0)
         {
             throw new FoException($"The svg's width and height can't be negative (at {path}); SVG 1.1, 5.1.2.");
         }
 
-        double pixelsWide = width ?? viewBox?.Item3 ?? throw new FoException($"The svg has no width and no viewBox to size it (at {path}).");
-        double pixelsHigh = height ?? viewBox?.Item4 ?? throw new FoException($"The svg has no height and no viewBox to size it (at {path}).");
-        var ids = new Dictionary<string, XElement>(StringComparer.Ordinal);
-        foreach (XElement element in svg.Descendants())
-        {
-            if (Attribute(element, "id") is { } id)
-            {
-                ids.TryAdd(id, element);
-            }
-        }
-
-        var drawing = new FoSvg(pixelsWide * PointsPerPixel, pixelsHigh * PointsPerPixel, viewBox, ids);
-        drawing.ReadChildren(svg, Paint.Initial, Matrix.Identity, $"{path}/svg", []);
+        double pixelsWide = width ?? viewBox?.Width ?? throw new FoException($"The svg has no width and no viewBox to size it (at {path}).");
+        double pixelsHigh = height ?? viewBox?.Height ?? throw new FoException($"The svg has no height and no viewBox to size it (at {path}).");
+        var drawing = new FoSvg(svg, pixelsWide * PointsPerPixel, pixelsHigh * PointsPerPixel, viewBox, Aspect.Parse(Attribute(svg, "preserveAspectRatio")));
+        var context = new Context(Paint.Initial, Matrix.Identity, [], viewBox?.Width ?? pixelsWide, viewBox?.Height ?? pixelsHigh, Depth: 0);
+        drawing.ReadChildren(svg, context.With(Declared(svg), $"{path}/svg"), $"{path}/svg");
         return drawing;
     }
 
-    /// <summary>SVG takes its fonts as it draws.</summary>
-    public void Prepare(FoFontSelector fonts)
-    {
-    }
+    /// <summary>SVG's text takes its fonts from the formatter, and its images are gray when the formatter's are.</summary>
+    public void Prepare(FoState state) => _means = new Means(color => color, state.Shade, state.Fonts);
 
     /// <summary>Draws the drawing into the box whose bottom-left corner is (x, y), scaled to its size.</summary>
-    public void Draw(ContentBuilder output, double x, double y, double width, double height, Func<Color, Color> color)
+    public void Draw(ContentBuilder output, double x, double y, double width, double height, Func<Color, Color> color) =>
+        Draw(output, x, y, width, height, (_means ?? throw new InvalidOperationException("Prepare gives the drawing its fonts first.")) with { Color = color });
+
+    /// <summary>Draws the drawing into the box whose bottom-left corner is (x, y), its text in these fonts.</summary>
+    public void Draw(ContentBuilder output, double x, double y, double width, double height, FoFontSelector fonts) =>
+        Draw(output, x, y, width, height, new Means(color => color, image => image, fonts));
+
+    private void Draw(ContentBuilder output, double x, double y, double width, double height, Means means)
     {
         // A zero width or height disables rendering (SVG 1.1, 5.1.2), and an empty box shows nothing either.
         if (Width <= 0 || Height <= 0 || !(width > 0) || !(height > 0))
@@ -111,109 +119,198 @@ internal sealed partial class FoSvg : IFoDrawing
             return;
         }
 
-        // User units → points: the viewBox (or the svg's own size in pixels) stretched over the box, y turned up.
-        var (vx, vy, vw, vh) = ViewBox ?? (0, 0, Width / PointsPerPixel, Height / PointsPerPixel);
-        double sx = width / vw, sy = height / vh;
-        if (ViewBox is not null)
-        {
-            // preserveAspectRatio's default, xMidYMid meet: uniform, centered.
-            double scale = Math.Min(sx, sy);
-            x += (width - (vw * scale)) / 2;
-            y += (height - (vh * scale)) / 2;
-            sx = sy = scale;
-        }
-
+        // User units → points: the viewBox, or the svg's own size in pixels stretched over the box, y turned up.
+        Matrix fit = ViewBox is { } box ? _aspect.Fit(box, width, height) : new Matrix(width * PointsPerPixel / Width, 0, 0, height * PointsPerPixel / Height, 0, 0);
         output.SaveStateAndClip(x, y, width, height);
-        output.Transform(sx, 0, 0, -sy, x - (vx * sx), y + height + (vy * sy));
-        foreach (Shape shape in _shapes)
-        {
-            shape.Draw(output, color);
-        }
-
+        output.Transform(fit.A, 0, 0, -fit.D, x + fit.E, y + height - fit.F);
+        DrawItems(_items, output, means);
         output.RestoreState();
     }
 
-    // The shapes of the parent's children, each drawn inside the clips around it, outermost first.
-    private void ReadChildren(XElement parent, Paint paint, Matrix matrix, string path, IReadOnlyList<ClipRegion> clips)
+    // Each item inside the clips around it. Items in a row share the clips they have in common: a group of thousands of
+    // shapes writes its clip path once.
+    private static void DrawItems(List<Item> items, ContentBuilder output, Means means)
     {
-        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (XElement child in parent.Elements())
+        var open = new List<ClipRegion>(); // each in a state of its own
+        foreach (Item item in items)
         {
-            string name = child.Name.LocalName;
-            counts[name] = counts.GetValueOrDefault(name) + 1;
-            string at = $"{path}/{name}[{counts[name]}]";
-            if (child.Name.Namespace != parent.Name.Namespace)
-            {
-                throw new FoException($"The element {child.Name} isn't SVG (at {at}).");
-            }
-
-            if (Skipped.Contains(name))
+            // Nothing to paint, or a clip that leaves nothing.
+            if (!item.Shows || item.Clips.Any(clip => clip.Outline.Count == 0))
             {
                 continue;
             }
 
-            // What defs holds and a clipPath draws only where clip-path refers to them (SVG 1.1, 5.3.2, 14.3.5).
-            if (name is "defs" or "clipPath")
+            int shared = 0;
+            while (shared < open.Count && shared < item.Clips.Count && ReferenceEquals(open[shared], item.Clips[shared]))
+            {
+                shared++;
+            }
+
+            for (; open.Count > shared; open.RemoveAt(open.Count - 1))
+            {
+                output.RestoreState();
+            }
+
+            foreach (ClipRegion clip in item.Clips.Skip(shared))
+            {
+                output.SaveState();
+                Write(output, clip.Outline);
+                output.Clip(clip.Rule).EndPath();
+                open.Add(clip);
+            }
+
+            item.Draw(output, means);
+        }
+
+        foreach (ClipRegion _ in open)
+        {
+            output.RestoreState();
+        }
+    }
+
+    /// <summary>What a drawing is drawn with: how its colors and its images are written (gray, perhaps), and its fonts.</summary>
+    private sealed record Means(Func<Color, Color> Color, Func<Images.PdfImage, Images.PdfImage> Image, FoFontSelector Fonts);
+
+    /// <summary>
+    /// What an element is read in: the paint it inherits, the transform from its user units to the svg's, the clips
+    /// around it, outermost first, the size percentages are of, and how many uses and patterns it is in.
+    /// </summary>
+    private readonly record struct Context(Paint Paint, Matrix Matrix, IReadOnlyList<ClipRegion> Clips, double Width, double Height, int Depth)
+    {
+        /// <summary>What a percentage is of when it goes neither across nor down, as a circle's radius (SVG 1.1, 7.10).</summary>
+        public double Diagonal => Math.Sqrt(((Width * Width) + (Height * Height)) / 2);
+
+        /// <summary>This context with the painting properties an element declares.</summary>
+        public Context With(Dictionary<string, string> declared, string at) => this with { Paint = Paint.With(declared, Diagonal, at) };
+    }
+
+    private void ReadChildren(XElement parent, Context context, string path)
+    {
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (XElement child in parent.Elements())
+        {
+            // Another vocabulary's data is left out, as SVG viewers and Antenna House leave it out (SVG 1.1, 23.1).
+            string name = child.Name.LocalName;
+            counts[name] = counts.GetValueOrDefault(name) + 1;
+            if (!IsSvgName(child) || Skipped.Contains(name))
+            {
+                continue;
+            }
+
+            // Drawn only where something refers to them (SVG 1.1, 5.3.2, 5.5, 13.3, 14.3.5).
+            string at = $"{path}/{name}[{counts[name]}]";
+            if (name is "defs" or "clipPath" or "symbol" or "pattern" or "linearGradient" or "radialGradient" or "style")
             {
                 RefuseStyleSheets(child, at);
                 continue;
             }
 
-            // display="none" leaves the element out with everything in it (SVG 1.1, 11.5): not inherited, but nothing
-            // under it is drawn, so it isn't read either.
-            Dictionary<string, string> declared = Declared(child);
-            if (declared.GetValueOrDefault("display") == "none")
-            {
-                continue;
-            }
+            ReadElement(child, context, at);
+        }
+    }
 
-            RefuseUndrawnReferences(declared, at);
-            Paint own = paint.With(declared, at);
-            Matrix transform = Attribute(child, "transform") is { } text ? Transform(text, at).Then(matrix) : matrix;
-            XElement? clipPath = ClipPathOf(declared, at);
-            if (name == "g")
-            {
-                // A group's clip goes around its shapes, inside the clips around the group and outside their own; with
-                // objectBoundingBox units it needs the box around them, so it is added once they are read.
-                int first = _shapes.Count;
-                ReadChildren(child, own, transform, at, clips);
-                if (clipPath is not null)
-                {
-                    List<ClipRegion> regions = Regions(clipPath, transform, () => GroupBounds(first, transform), at);
-                    for (int i = first; i < _shapes.Count; i++)
-                    {
-                        _shapes[i] = _shapes[i] with { Clips = [.. clips, .. regions, .. _shapes[i].Clips.Skip(clips.Count)] };
-                    }
-                }
+    private static bool IsSvgName(XElement element) => element.Name.NamespaceName is "" or SvgNamespace;
 
-                continue;
-            }
+    // An element and what is in it, as items to draw; use is the element that refers to it, if one does.
+    private void ReadElement(XElement element, Context context, string at, XElement? use = null)
+    {
+        Count(1, context.Depth, at);
 
-            List<Segment> outline = Outline(child, at);
-            if (outline.Count > 0 && own.Visible)
+        // display="none" leaves the element out with everything in it (SVG 1.1, 11.5): not inherited, but nothing
+        // under it is drawn, so it isn't read either.
+        Dictionary<string, string> declared = Declared(element);
+        if (declared.GetValueOrDefault("display") == "none")
+        {
+            return;
+        }
+
+        RefuseUndrawnReferences(declared, at);
+        Context own = context.With(declared, at) with
+        {
+            Matrix = Attribute(element, "transform") is { } text ? Transform(text, at).Then(context.Matrix) : context.Matrix,
+        };
+        XElement? clipPath = ClipPathOf(declared, at);
+        int first = _items.Count;
+        switch (element.Name.LocalName)
+        {
+            case "g":
+                ReadChildren(element, own, at);
+                break;
+            case "svg" or "symbol":
+                ReadFrame(element, declared, own, use, at);
+                break;
+            case "use":
+                ReadUse(element, own, at);
+                break;
+            case "image":
+                ReadImage(element, own, at);
+                break;
+            case "text":
+                ReadText(element, declared, own, at);
+                break;
+            default:
+                ReadShape(element, own, at);
+                break;
+        }
+
+        // An element's clip goes around what it draws, inside the clips around the element and outside those within it;
+        // with objectBoundingBox units it needs the box around its items, so it is added once they are read.
+        if (clipPath is not null && first < _items.Count)
+        {
+            List<ClipRegion> regions = Regions(clipPath, own, () => BoundsOf(first, own.Matrix), at);
+            for (int i = first; i < _items.Count; i++)
             {
-                IReadOnlyList<ClipRegion> shapeClips = clipPath is null ? clips : [.. clips, .. Regions(clipPath, transform, () => Bounds(outline), at)];
-                _shapes.Add(new Shape(outline, own, transform, Open: name == "line", shapeClips)); // a line has no inside; a polyline's is filled
+                _items[i] = _items[i] with { Clips = [.. context.Clips, .. regions, .. _items[i].Clips.Skip(context.Clips.Count)] };
             }
         }
     }
 
-    // A shape element's outline in its own user units.
-    private static List<Segment> Outline(XElement element, string at) => element.Name.LocalName switch
+    private void ReadShape(XElement element, Context context, string at)
     {
-        "rect" => Rect(element, at),
-        "line" => [new(Op.Move, [Number(element, "x1", at), Number(element, "y1", at)]), new(Op.Line, [Number(element, "x2", at), Number(element, "y2", at)])],
-        "circle" => Ellipse(Number(element, "cx", at), Number(element, "cy", at), Number(element, "r", at), Number(element, "r", at)),
-        "ellipse" => Ellipse(Number(element, "cx", at), Number(element, "cy", at), Number(element, "rx", at), Number(element, "ry", at)),
+        List<Segment> outline = Outline(element, context, at);
+        Paint paint = context.Paint;
+        if (outline.Count == 0 || !paint.Visible)
+        {
+            return;
+        }
+
+        paint.RefuseUnknownDashes(at);
+
+        // The fill, then the stroke over it, whichever of the two a pattern paints. A gradient or pattern that would show nothing isn't looked at.
+        bool flat = !HasInside(outline); // a line, or a path all on one
+        if (paint.FillServer is { } fill && !flat)
+        {
+            ReadPattern(fill, outline, paint.FillRule, outline, paint.Opacity * paint.FillOpacity, context, $"{at} fill");
+        }
+
+        _items.Add(new Shape(outline, paint, flat, context.Matrix, context.Clips));
+        if (paint.StrokeServer is { } stroke && paint.StrokeWidth > 0 && StrokeArea(outline, paint) is { Count: > 0 } area)
+        {
+            if (paint.Dashes.Any(d => d > 0))
+            {
+                throw new FoException($"A dashed SVG stroke with #{stroke} isn't supported (at {at}); PdfOmnibus dashes strokes in colors.");
+            }
+
+            ReadPattern(stroke, area, FillRule.NonZero, outline, paint.Opacity * paint.StrokeOpacity, context, $"{at} stroke");
+        }
+    }
+
+    // A shape element's outline in its own user units, its percentages of the context's size.
+    private static List<Segment> Outline(XElement element, Context context, string at) => element.Name.LocalName switch
+    {
+        "rect" => Rect(element, context, at),
+        "line" => [new(Op.Move, [Across(element, "x1", context, at), Down(element, "y1", context, at)]), new(Op.Line, [Across(element, "x2", context, at), Down(element, "y2", context, at)])],
+        "circle" => Circle(Across(element, "cx", context, at), Down(element, "cy", context, at), Number(element, "r", context.Diagonal, at)),
+        "ellipse" => Ellipse(Across(element, "cx", context, at), Down(element, "cy", context, at), Across(element, "rx", context, at), Down(element, "ry", context, at)),
         "polyline" or "polygon" => Polygon(element, at, closed: element.Name.LocalName == "polygon"),
         "path" => FoSvgPath.Parse(Attribute(element, "d") ?? "", at),
-        var name => throw new FoException($"SVG <{name}> isn't supported (at {at}); PdfOmnibus draws svg, g, rect, line, circle, ellipse, polyline, polygon and path, and clips to clipPath."),
+        var name => throw new FoException($"SVG <{name}> isn't supported (at {at}); PdfOmnibus draws svg, g, use, symbol, rect, line, circle, ellipse, polyline, polygon, path, text and image, and clips to shapes."),
     };
 
-    private static List<Segment> Rect(XElement rect, string at)
+    private static List<Segment> Rect(XElement rect, Context context, string at)
     {
-        double x = Number(rect, "x", at, 0), y = Number(rect, "y", at, 0), w = Number(rect, "width", at), h = Number(rect, "height", at);
-        double? rx = Attribute(rect, "rx") is { } rxText ? Length(rxText, at) : null, ry = Attribute(rect, "ry") is { } ryText ? Length(ryText, at) : null;
+        double x = Across(rect, "x", context, at, 0), y = Down(rect, "y", context, at, 0), w = Across(rect, "width", context, at), h = Down(rect, "height", context, at);
+        double? rx = Attribute(rect, "rx") is null ? null : Across(rect, "rx", context, at), ry = Attribute(rect, "ry") is null ? null : Down(rect, "ry", context, at);
         double cornerX = Math.Min(rx ?? ry ?? 0, w / 2), cornerY = Math.Min(ry ?? rx ?? 0, h / 2);
         if (w <= 0 || h <= 0)
         {
@@ -235,6 +332,8 @@ internal sealed partial class FoSvg : IFoDrawing
             new(Op.Curve, [x, y + cornerY - ky, x + cornerX - kx, y, x + cornerX, y]), new(Op.Close, []),
         ];
     }
+
+    private static List<Segment> Circle(double cx, double cy, double r) => Ellipse(cx, cy, r, r);
 
     private static List<Segment> Ellipse(double cx, double cy, double rx, double ry)
     {
@@ -276,12 +375,25 @@ internal sealed partial class FoSvg : IFoDrawing
 
     internal static string? Attribute(XElement element, string name) => element.Attribute(name)?.Value;
 
-    private static double Number(XElement element, string name, string at, double? fallback = null) =>
-        Attribute(element, name) is { } text ? Length(text, $"{at} {name}")
+    // An element's length, or percentage of a whole: what is around it, across, down, or neither.
+    private static double Number(XElement element, string name, double whole, string at, double? fallback = null) =>
+        Attribute(element, name) is { } text ? Extent(text, whole, $"{at} {name}")
         : fallback ?? throw new FoException($"SVG <{element.Name.LocalName}> needs {name} (at {at}).");
 
+    private static double Across(XElement element, string name, Context context, string at, double? fallback = null) => Number(element, name, context.Width, at, fallback);
+
+    private static double Down(XElement element, string name, Context context, string at, double? fallback = null) => Number(element, name, context.Height, at, fallback);
+
+    private static double Extent(string text, double whole, string at) => TryExtent(text, whole) ?? Length(text, at);
+
+    private static double? TryExtent(string text, double whole) =>
+        text.Trim() is var value && value.EndsWith('%') ? FoValues.Number(value[..^1]) / 100 * whole : TryLength(value);
+
     /// <summary>A length in user units (pixels): a number, or a number with an absolute unit.</summary>
-    internal static double Length(string text, string at)
+    internal static double Length(string text, string at) => TryLength(text)
+        ?? throw new FoException($"\"{text}\" is not an SVG length PdfOmnibus knows (at {at}): a number, or one in px, pt, pc, in, cm or mm.");
+
+    private static double? TryLength(string text)
     {
         string value = text.Trim();
         int split = value.Length;
@@ -291,26 +403,34 @@ internal sealed partial class FoSvg : IFoDrawing
         }
 
         string unit = value[split..];
-        if (double.TryParse(value[..split], NumberStyles.Float, CultureInfo.InvariantCulture, out double number) && (unit.Length == 0 || Units.ContainsKey(unit)))
-        {
-            return unit.Length == 0 ? number : number * Units[unit];
-        }
-
-        throw new FoException($"\"{text}\" is not an SVG length PdfOmnibus knows (at {at}): a number, or one in px, pt, pc, in, cm or mm.");
+        return !double.TryParse(value[..split], NumberStyles.Float, CultureInfo.InvariantCulture, out double number) ? null
+            : unit.Length == 0 ? number
+            : Units.TryGetValue(unit, out double pixels) ? number * pixels
+            : null;
     }
 
-    /// <summary>Numbers separated by commas or white space.</summary>
+    // What a list holds, separated by commas or white space.
+    private static string[] Values(string list) => list.Split([',', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
+
+    /// <summary>Numbers separated by commas or white space, or by nothing before a sign: <c>10-5</c> is two.</summary>
     internal static double[] Numbers(string text, string at)
     {
-        string[] parts = text.Split([',', ' ', '\t', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
-        var numbers = new double[parts.Length];
-        for (int i = 0; i < parts.Length; i++)
+        var numbers = new List<double>();
+        foreach (string part in Values(text))
         {
-            numbers[i] = double.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out double n)
-                ? n : throw new FoException($"\"{parts[i]}\" is not a number (at {at}).");
+            int start = 0;
+            for (int i = 1; i <= part.Length; i++)
+            {
+                if (i == part.Length || (part[i] is '-' or '+' && part[i - 1] is not ('e' or 'E')))
+                {
+                    numbers.Add(double.TryParse(part[start..i], NumberStyles.Float, CultureInfo.InvariantCulture, out double n)
+                        ? n : throw new FoException($"\"{part}\" is not a number (at {at})."));
+                    start = i;
+                }
+            }
         }
 
-        return numbers;
+        return [.. numbers];
     }
 
     // transform (SVG 1.1, 7.6): matrix, translate, scale, rotate, skewX and skewY, applied right to left.
@@ -425,27 +545,40 @@ internal sealed partial class FoSvg : IFoDrawing
 
     /// <summary>
     /// The painting properties an element has, its own or inherited (SVG 1.1, 11). Visible is the visibility property,
-    /// false for hidden or collapse; inherited, so a child can show again.
+    /// false for hidden or collapse; inherited, so a child can show again. FillServer and StrokeServer are the id of the
+    /// pattern or gradient to paint with instead of a color; FillsCurrent and StrokesCurrent say the color is Current, the
+    /// color property as written. UnknownOffset is a stroke-dashoffset that can't be read.
     /// </summary>
     private sealed record Paint(Color? Fill, Color? Stroke, double StrokeWidth, double FillOpacity, double StrokeOpacity, double Opacity,
-        FillRule FillRule, LineCap Cap, LineJoin Join, double MiterLimit, double[] Dashes, bool Visible)
+        FillRule FillRule, LineCap Cap, LineJoin Join, double MiterLimit, double[] Dashes, double DashOffset, bool Visible, TextStyle Text,
+        string? FillServer = null, string? StrokeServer = null, bool FillsCurrent = false, bool StrokesCurrent = false, string? Current = null, string? UnknownOffset = null)
     {
-        public static Paint Initial { get; } = new(Content.Color.Gray(0), null, 1, 1, 1, 1, FillRule.NonZero, LineCap.Butt, LineJoin.Miter, 4, [], Visible: true);
+        public static Paint Initial { get; } =
+            new(Content.Color.Gray(0), null, 1, 1, 1, 1, FillRule.NonZero, LineCap.Butt, LineJoin.Miter, 4, [], 0, Visible: true, TextStyle.Initial);
 
-        // The painting properties an element declares, over what it inherits.
-        public Paint With(Dictionary<string, string> declared, string at)
+        // The painting properties an element declares, over what it inherits. Percentages are of the diagonal.
+        public Paint With(Dictionary<string, string> declared, double diagonal, string at)
         {
+            // The font size first: spacing in em is of it.
+            Paint paint = declared.TryGetValue("font-size", out string? size) ? this with { Text = Text.With("font-size", size) } : this;
+
             // A group's opacity, which SVG applies to the group drawn as a whole, is multiplied into each shape's: the
             // same unless shapes of the group overlap.
-            Paint paint = this;
             foreach (var (name, value) in declared)
             {
+                // All of these but opacity are inherited anyway.
+                if (name == "font-size" || (value == "inherit" && name != "opacity"))
+                {
+                    continue;
+                }
+
                 string where = $"{at} {name}";
                 paint = name switch
                 {
-                    "fill" => paint with { Fill = ColorOf(value, where) },
-                    "stroke" => paint with { Stroke = ColorOf(value, where) },
-                    "stroke-width" => paint with { StrokeWidth = Length(value, where) },
+                    "color" => IsCurrent(value) ? paint : paint with { Current = value },
+                    "fill" => paint with { Fill = ColorOf(value, where), FillServer = ServerOf(value, where), FillsCurrent = IsCurrent(value) },
+                    "stroke" => paint with { Stroke = ColorOf(value, where), StrokeServer = ServerOf(value, where), StrokesCurrent = IsCurrent(value) },
+                    "stroke-width" => paint with { StrokeWidth = Extent(value, diagonal, where) },
                     "fill-opacity" => paint with { FillOpacity = Fraction(value, where) },
                     "stroke-opacity" => paint with { StrokeOpacity = Fraction(value, where) },
                     "opacity" => paint with { Opacity = Opacity * Fraction(value, where) },
@@ -453,92 +586,170 @@ internal sealed partial class FoSvg : IFoDrawing
                     "stroke-linecap" => paint with { Cap = value switch { "round" => LineCap.Round, "square" => LineCap.ProjectingSquare, _ => LineCap.Butt } },
                     "stroke-linejoin" => paint with { Join = value switch { "round" => LineJoin.Round, "bevel" => LineJoin.Bevel, _ => LineJoin.Miter } },
                     "stroke-miterlimit" => paint with { MiterLimit = Math.Max(1, Length(value, where)) },
-                    "stroke-dasharray" => paint with { Dashes = value == "none" ? [] : [.. Numbers(value.Replace("px", "", StringComparison.Ordinal), where)] },
+                    "stroke-dasharray" => paint with { Dashes = value == "none" ? [] : [.. Values(value).Select(dash => Extent(dash, diagonal, where))] },
+                    "stroke-dashoffset" => TryExtent(value, diagonal) is { } offset ? paint with { DashOffset = offset, UnknownOffset = null } : paint with { UnknownOffset = value },
                     "visibility" => paint with { Visible = value switch { "hidden" or "collapse" => false, "visible" => true, _ => paint.Visible } },
-                    _ => paint,
+                    _ => paint.Text.With(name, value) is var text && !ReferenceEquals(text, paint.Text) ? paint with { Text = text } : paint,
                 };
+            }
+
+            if (paint.FillsCurrent || paint.StrokesCurrent)
+            {
+                Color? current = paint.Current is { } color ? ColorOf(color, $"{at} color") : Initial.Fill;
+                paint = paint with { Fill = paint.FillsCurrent ? current : paint.Fill, Stroke = paint.StrokesCurrent ? current : paint.Stroke };
             }
 
             return paint;
         }
 
-        private static Color? ColorOf(string value, string at) =>
-            value is "none" ? null : FoValues.Color(at, value) ?? null;
-
-        private static double Fraction(string value, string at) =>
-            Math.Clamp(FoValues.Number(value) ?? throw new FoException($"\"{value}\" is not a number from 0 to 1 (at {at})."), 0, 1);
-    }
-
-    /// <summary>
-    /// A shape: its outline in its own user units, how it's painted, its transform to the svg's, and the clips it is
-    /// drawn inside, outermost first, in the svg's user units.
-    /// </summary>
-    private sealed record Shape(List<Segment> Outline, Paint Paint, Matrix Transform, bool Open, IReadOnlyList<ClipRegion> Clips)
-    {
-        public void Draw(ContentBuilder output, Func<Color, Color> color)
+        /// <summary>Refuses a stroke-dashoffset that can't be read where a dashed line has it.</summary>
+        public void RefuseUnknownDashes(string at)
         {
-            // An open shape (line, polyline) isn't filled; nothing to paint, nothing drawn. Nor where a clip leaves nothing.
-            Color? fill = Open ? null : Paint.Fill;
-            Color? stroke = Paint.StrokeWidth > 0 ? Paint.Stroke : null;
-            if ((fill is null && stroke is null) || Clips.Any(clip => clip.Outline.Count == 0))
+            if (UnknownOffset is not null && Stroke is not null && StrokeWidth > 0 && Dashes.Any(d => d > 0))
             {
-                return;
+                throw new FoException($"A dashed SVG stroke with stroke-dashoffset=\"{UnknownOffset}\" isn't supported (at {at}).");
             }
+        }
 
-            output.SaveState();
-            foreach (ClipRegion clip in Clips)
-            {
-                Write(output, clip.Outline);
-                output.Clip(clip.Rule).EndPath();
-            }
-
-            output.Transform(Transform.A, Transform.B, Transform.C, Transform.D, Transform.E, Transform.F);
+        /// <summary>Sets the colors, opacities and line style to paint with.</summary>
+        public void Set(ContentBuilder output, Func<Color, Color> color, Color? fill, Color? stroke)
+        {
             if (fill is { } f)
             {
                 output.SetFillColor(color(f));
-                if (Paint.FillOpacity * Paint.Opacity < 1)
+                if (FillOpacity * Opacity < 1)
                 {
-                    output.SetFillOpacity(Paint.FillOpacity * Paint.Opacity);
+                    output.SetFillOpacity(FillOpacity * Opacity);
                 }
             }
 
             if (stroke is { } s)
             {
-                output.SetStrokeColor(color(s)).SetLineWidth(Paint.StrokeWidth).SetLineCap(Paint.Cap).SetLineJoin(Paint.Join).SetMiterLimit(Paint.MiterLimit);
-                if (Paint.Dashes.Length > 0 && Paint.Dashes.Any(d => d > 0))
+                output.SetStrokeColor(color(s)).SetLineWidth(StrokeWidth).SetLineCap(Cap).SetLineJoin(Join).SetMiterLimit(MiterLimit);
+                if (Dashes.Any(d => d > 0))
                 {
-                    output.SetLineDash(Paint.Dashes.Length % 2 == 0 ? Paint.Dashes : [.. Paint.Dashes, .. Paint.Dashes]);
+                    // An odd number of lengths is repeated (11.4), and PDF takes no negative offset.
+                    double[] dashes = Dashes.Length % 2 == 0 ? Dashes : [.. Dashes, .. Dashes];
+                    double length = dashes.Sum();
+                    output.SetLineDash(dashes, ((DashOffset % length) + length) % length);
                 }
 
-                if (Paint.StrokeOpacity * Paint.Opacity < 1)
+                if (StrokeOpacity * Opacity < 1)
                 {
-                    output.SetStrokeOpacity(Paint.StrokeOpacity * Paint.Opacity);
+                    output.SetStrokeOpacity(StrokeOpacity * Opacity);
                 }
             }
+        }
 
+        private static bool IsCurrent(string value) => value.Trim().Equals("currentColor", StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsUrl(string value) => value.TrimStart().StartsWith("url(", StringComparison.Ordinal);
+
+        // The id in fill="url(#id)"; null for a color.
+        private static string? ServerOf(string value, string at) =>
+            !IsUrl(value) ? null
+            : ClipReference().Match(value.Trim()) is { Success: true } reference ? reference.Groups[1].Value
+            : throw new FoException($"\"{value}\" isn't url(#id) of something in this svg (at {at}).");
+
+        private static Color? ColorOf(string value, string at) =>
+            value is "none" || IsCurrent(value) || IsUrl(value) ? null : FoValues.Color(at, value);
+
+        private static double Fraction(string value, string at) =>
+            Math.Clamp(FoValues.Number(value) ?? throw new FoException($"\"{value}\" is not a number from 0 to 1 (at {at})."), 0, 1);
+    }
+
+    /// <summary>Something to draw: its transform to the svg's user units, and the clips it is drawn inside, outermost first, in those units.</summary>
+    private abstract record Item(Matrix Transform, IReadOnlyList<ClipRegion> Clips)
+    {
+        /// <summary>Whether there is anything to paint.</summary>
+        public abstract bool Shows { get; }
+
+        /// <summary>The box around its geometry, its transform and then <paramref name="to"/> applied.</summary>
+        public abstract (double Left, double Top, double Right, double Bottom)? Bounds(Matrix to);
+
+        /// <summary>The box around all it paints, its stroke too, its transform applied; null when that isn't known.</summary>
+        public virtual (double Left, double Top, double Right, double Bottom)? Painted => null;
+
+        /// <summary>How much there is to write of it: path segments or characters.</summary>
+        public virtual int Size => 0;
+
+        public void Draw(ContentBuilder output, Means means)
+        {
+            output.SaveState();
+            if (Transform != Matrix.Identity)
+            {
+                output.Transform(Transform.A, Transform.B, Transform.C, Transform.D, Transform.E, Transform.F);
+            }
+
+            DrawInPlace(output, means);
+            output.RestoreState();
+        }
+
+        /// <summary>Draws it in its own user units, in a graphics state of its own.</summary>
+        protected abstract void DrawInPlace(ContentBuilder output, Means means);
+    }
+
+    /// <summary>
+    /// A shape: its outline in its own user units and how it's painted. A flat one, without an inside, isn't filled: PDF
+    /// viewers would draw a thin line there, browsers draw nothing.
+    /// </summary>
+    private sealed record Shape(List<Segment> Outline, Paint Paint, bool Flat, Matrix Transform, IReadOnlyList<ClipRegion> Clips) : Item(Transform, Clips)
+    {
+        private Color? Fill => Flat ? null : Paint.Fill;
+
+        private Color? Stroke => Paint.StrokeWidth > 0 ? Paint.Stroke : null;
+
+        public override bool Shows => Fill is not null || Stroke is not null;
+
+        public override (double Left, double Top, double Right, double Bottom)? Bounds(Matrix to) => FoSvg.Bounds(Transformed(Outline, Transform.Then(to)));
+
+        public override (double Left, double Top, double Right, double Bottom)? Painted
+        {
+            get
+            {
+                List<Segment> painted = Fill is null ? [] : [.. Outline];
+                if (Stroke is not null)
+                {
+                    painted.AddRange(StrokeArea(Outline, Paint));
+                    if (Outline.Exists(segment => segment.Op == Op.Curve) && FoSvg.Bounds(Outline) is var (left, top, right, bottom))
+                    {
+                        // The stroke's area takes a curve as lines, which fall short of where it turns: half a width out.
+                        double half = Paint.StrokeWidth / 2;
+                        painted.AddRange(Frame(left - half, top - half, right - left + Paint.StrokeWidth, bottom - top + Paint.StrokeWidth));
+                    }
+                }
+
+                return FoSvg.Bounds(Transformed(painted, Transform));
+            }
+        }
+
+        public override int Size => Outline.Count;
+
+        protected override void DrawInPlace(ContentBuilder output, Means means)
+        {
+            Paint.Set(output, means.Color, Fill, Stroke);
             Write(output, Outline);
-            _ = (fill, stroke) switch
+            _ = (Fill, Stroke) switch
             {
                 (not null, not null) => output.FillAndStroke(Paint.FillRule),
                 (not null, null) => output.Fill(Paint.FillRule),
                 _ => output.Stroke(),
             };
-            output.RestoreState();
         }
+    }
 
-        private static void Write(ContentBuilder output, List<Segment> outline)
+    private static void Write(ContentBuilder output, List<Segment> outline)
+    {
+        foreach (Segment segment in outline)
         {
-            foreach (Segment segment in outline)
+            double[] p = segment.Points;
+            _ = segment.Op switch
             {
-                double[] p = segment.Points;
-                _ = segment.Op switch
-                {
-                    Op.Move => output.MoveTo(p[0], p[1]),
-                    Op.Line => output.LineTo(p[0], p[1]),
-                    Op.Curve => output.CurveTo(p[0], p[1], p[2], p[3], p[4], p[5]),
-                    _ => output.ClosePath(),
-                };
-            }
+                Op.Move => output.MoveTo(p[0], p[1]),
+                Op.Line => output.LineTo(p[0], p[1]),
+                Op.Curve => output.CurveTo(p[0], p[1], p[2], p[3], p[4], p[5]),
+                _ => output.ClosePath(),
+            };
         }
     }
 }

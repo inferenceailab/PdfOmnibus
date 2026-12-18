@@ -12,6 +12,15 @@ incompatibly only in a major version.
 - **`ContentBuilder.Compact`** writes a page's content in fewer bytes, looking the same: coordinates to a hundredth of a
   point, and text placed from the text before it.
 - **`ContentBuilder.SaveStateAndClip`** clips what is drawn next to a rectangle. A clip nothing is drawn in isn't written.
+- **SVG with text, images and patterns:** SVG in XSL-FO and HTML is drawn with its `text` (positions and angles per
+  character, anchors, `baseline-shift`, letter and word spacing, outlined text, fallback per character), nested `svg`
+  elements, `use` and `symbol`, embedded images, `pattern` on fills and strokes, `stroke-dashoffset` and
+  `preserveAspectRatio`. Positions and sizes may be percentages, and colors `currentColor`. What still isn't drawn, such
+  as gradients and text on a path, is refused by name as before; a font property on a shape never is.
+- **Inline SVG in HTML follows the page's CSS** for its text: the font, spacing and visibility around it, and the rules
+  that match its elements, `display` included. `currentColor` is the page's color. Other properties of shapes, such as
+  `fill`, still have to be in the SVG, and a rule that sets them gives a warning.
+- **`SvgDrawing`** draws an SVG file straight onto a page, at its own size or scaled into a box, without XSL-FO.
 
 ### Changed
 - **PDFs from XSL-FO and HTML are smaller,** most of all documents of tables: their page content takes about two thirds
@@ -23,6 +32,13 @@ incompatibly only in a major version.
   image whose data can't be decoded still keeps its colors.
 - **An embedded font nothing is drawn with isn't written to the file,** such as one that only measured text. A TrueType
   font that shows only spaces is written without outlines and hinting. The samples' XSL-FO invoice goes from 51 to 8 KB.
+- In SVG, shapes in a row share the clip paths they have in common, so a clipped group is written once, not once per
+  shape. Elements of other namespaces in an SVG are left out, as browsers leave them out.
+
+### Fixed
+- **An inline `svg` in HTML with `display: none` is left out,** whether an attribute, a style attribute or a style sheet
+  says so. It was drawn, or took its room.
+- In SVG, a path or polyline all on one straight line has no fill, which viewers drew as a thin line.
 
 ## [2.1.1] - 2026-12-18
 
