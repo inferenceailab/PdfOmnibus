@@ -26,7 +26,7 @@ namespace PdfOmnibus.Content;
 /// <c>ContentBuilder.LineStyle.cs</c> (w J j M d), <c>ContentBuilder.Opacity.cs</c> (gs),
 /// <c>ContentBuilder.Images.cs</c> (Do),
 /// <c>ContentBuilder.TextState.cs</c> (Tf Tc Tw Tz TL Ts Tr) and
-/// <c>ContentBuilder.Text.cs</c> (BT ET, Td Tm T*, Tj ' ").
+/// <c>ContentBuilder.Text.cs</c> (BT ET, Td Tm T*, Tj ' "). <c>ContentBuilder.Compact.cs</c> writes their coordinates.
 /// This file holds what they share: the output buffer and the checks that keep the stream valid.
 /// </para>
 /// <para>The operators are collected in memory and copied into the page's /Contents stream on save (ADR 0001).</para>
@@ -39,8 +39,8 @@ public sealed partial class ContentBuilder
     private readonly MemoryStream _buffer = new();
     private readonly PdfOutput _output;
     private readonly IPageResources _resources;
-    private readonly Stack<GraphicsState> _savedStates = new();
-    private GraphicsState _state;
+    private readonly Stack<SavedState> _savedStates = new();
+    private GraphicsState _state = new() { Scale = 1 };
     private Level _level = Level.Page;
     private bool _clipPending;
 
@@ -113,8 +113,7 @@ public sealed partial class ContentBuilder
     {
         foreach (double operand in operands)
         {
-            _output.Write(PdfFormat.Real(operand));
-            _output.Write((byte)' ');
+            WriteNumber(operand);
         }
 
         _output.Write(op);
@@ -144,6 +143,15 @@ public sealed partial class ContentBuilder
     /// The parts of the graphics state that ContentBuilder checks. SaveState() pushes a copy,
     /// RestoreState() pops it (8.4.2). The font is part of the graphics state (9.3.1).
     /// EmbeddedFont is set when the current font is an embedded one, which changes how text is encoded.
+    /// Scale is how much the transforms enlarge coordinates, at most; Origin is where the content stream's origin is in
+    /// the caller's coordinates (see SaveStateAndClip).
     /// </summary>
-    private record struct GraphicsState(bool FontSelected, Fonts.PdfFont? EmbeddedFont, Fonts.StandardFont StandardFont, double FontSize, double TextRise);
+    private record struct GraphicsState(bool FontSelected, Fonts.PdfFont? EmbeddedFont, Fonts.StandardFont StandardFont, double FontSize, double TextRise,
+        double Scale, double OriginX, double OriginY);
+
+    /// <summary>
+    /// What a SaveState() saved. For a SaveStateAndClip(), also where it starts in the content and where it ends: a
+    /// RestoreState() right there takes it back.
+    /// </summary>
+    private record struct SavedState(GraphicsState State, long Start = -1, long End = -1);
 }

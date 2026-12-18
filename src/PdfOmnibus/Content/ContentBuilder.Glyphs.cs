@@ -128,7 +128,7 @@ public sealed partial class ContentBuilder
         for (int i = 0; i < glyphs.Count; i++)
         {
             ShapedGlyph glyph = glyphs[i];
-            shift += glyph.OffsetX;
+            shift = Adjustment(shift + glyph.OffsetX);
             if (runs.Count == 0 || runs[^1].Rise != glyph.OffsetY)
             {
                 runs.Add((glyph.OffsetY, []));
@@ -149,6 +149,7 @@ public sealed partial class ContentBuilder
             shift = glyph.Advance - widths[i] - glyph.OffsetX; // what the viewer's own advance misses
         }
 
+        shift = Adjustment(shift);
         PdfString String(List<byte> codes) =>
             twoByteCodes ? new PdfString([.. codes], PdfStringFormat.Hexadecimal) : new PdfString([.. codes]);
 

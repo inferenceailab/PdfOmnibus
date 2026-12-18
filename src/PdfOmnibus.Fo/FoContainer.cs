@@ -130,7 +130,7 @@ internal sealed class FoContainer : LayoutElement
         double align = displayAlign switch { "center" => free / 2, "after" => free, _ => 0 };
         if (output is not null && box.Clip)
         {
-            output.SaveState().Rectangle(padX, padTop - padHeight, padWidth, padHeight).Clip().EndPath();
+            output.SaveStateAndClip(padX, padTop - padHeight, padWidth, padHeight);
         }
 
         if (plan.Draws)

@@ -340,4 +340,37 @@ public class EmbeddedFontTests
         Assert.Matches(new Regex(@"^/[A-Z]{6}\+NotoSans-Regular$"), font.Type0["BaseFont"]!.ToString());
         Assert.True(font.FontFile.Data.Length < 20_000);
     }
+
+    // ---------------------------------------------------------------- fonts nothing shows
+
+    private static int FontPrograms(PdfDocument document)
+    {
+        using var stream = new MemoryStream();
+        document.Save(stream);
+        PdfDocument opened = PdfDocument.Open(stream.ToArray());
+        return opened.Objects.Entries.Count(entry => entry.Value is PdfDictionary dictionary && dictionary["Type"] is PdfName { Value: "FontDescriptor" });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_font_that_only_measured_text_isnt_written_until_it_shows_some(bool compressStructure)
+    {
+        var document = new PdfDocument { CompressStructure = compressStructure };
+        PdfFont measured = document.EmbedFont(FontBytes("PdfLibTest-Regular.ttf")), shown = document.EmbedFont(FontBytes("noto/NotoSans-Regular.ttf"));
+        Assert.True(measured.MeasureText("AB", 10) > 0);
+        PdfPage page = document.AddPage();
+        page.Content.BeginText().SetFont(shown, 12).ShowText("A").EndText();
+
+        if (!compressStructure)
+        {
+            Assert.DoesNotContain("PdfLibTest", PdfAssert.SaveAndCheck(document), StringComparison.Ordinal); // its numbers are free entries
+        }
+
+        Assert.Equal(1, FontPrograms(document));
+
+        // The document goes on: the font is there once a page uses it.
+        page.Content.BeginText().SetFont(measured, 12).ShowText("A").EndText();
+        Assert.Equal(2, FontPrograms(document));
+    }
 }

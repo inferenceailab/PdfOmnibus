@@ -262,13 +262,27 @@ internal sealed class FoState(FoFontSelector fonts, FoOptions options)
                 }
             }
 
-            var graphic = data.AsSpan().StartsWith("%PDF"u8) ? ((PdfOmnibus.Images.PdfImage?)null, FormOf(file, data, pageNumber, src, where)) : (PdfOmnibus.Images.PdfImage.Load(data), null);
+            var graphic = data.AsSpan().StartsWith("%PDF"u8) ? ((PdfOmnibus.Images.PdfImage?)null, FormOf(file, data, pageNumber, src, where)) : (ImageOf(data), null);
             _graphics[uri] = graphic;
             return graphic;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or NotSupportedException or PdfOmnibus.Parsing.PdfParseException)
         {
             throw new FoException($"{where}: the image \"{src}\" can't be read: {e.Message}", e);
+        }
+    }
+
+    // An image, gray when the output is. One whose colors can't be decoded keeps them: viewers may still show it.
+    private PdfOmnibus.Images.PdfImage ImageOf(byte[] data)
+    {
+        var image = PdfOmnibus.Images.PdfImage.Load(data);
+        try
+        {
+            return Options.Grayscale ? image.ToGrayscale() : image;
+        }
+        catch (Exception e) when (e is FormatException or NotSupportedException)
+        {
+            return image;
         }
     }
 

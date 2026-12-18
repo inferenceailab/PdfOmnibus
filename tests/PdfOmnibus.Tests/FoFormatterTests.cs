@@ -229,12 +229,11 @@ public class FoFormatterTests
         string content = Encoding.Latin1.GetString(((Objects.PdfStream)document.Objects.Resolve((Objects.PdfReference)page.Dictionary["Contents"]!)).Data);
 
         Assert.Contains("(Three) Tj", content, StringComparison.Ordinal); // laid out in full, not cut at the extent
-        Match clip = Regex.Match(content, @"(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) re\s+W\s+n");
-        Assert.Equal(clipped, clip.Success);
+        List<double[]> clips = FoBlockTests.Clips(PdfDocument.Open(stream.ToArray()).Pages[0]);
+        Assert.Equal(clipped ? 1 : 0, clips.Count);
         if (clipped)
         {
-            double[] box = [.. Enumerable.Range(1, 4).Select(g => double.Parse(clip.Groups[g].Value, CultureInfo.InvariantCulture))];
-            Assert.Equal([10 * Mm, 65 * Mm, 80 * Mm, 5 * Mm], box, (a, b) => Math.Abs(a - b) < 0.01); // the region, 10 mm in
+            Assert.Equal([10 * Mm, 65 * Mm, 80 * Mm, 5 * Mm], clips[0], (a, b) => Math.Abs(a - b) < 0.01); // the region, 10 mm in
         }
     }
 }

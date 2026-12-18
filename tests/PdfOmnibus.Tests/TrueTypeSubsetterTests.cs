@@ -126,6 +126,22 @@ public class TrueTypeSubsetterTests
     // ---------------------------------------------------------------- tables and checksums
 
     [Fact]
+    public void A_font_whose_glyphs_draw_nothing_has_no_outlines_and_no_hinting()
+    {
+        int space = Noto.GetGlyphId(' ');
+        byte[] font = TrueTypeSubsetter.Subset(Noto, [space]);
+        TrueTypeFont subset = TrueTypeFont.Parse(font);
+
+        Assert.True(subset.GetGlyphData(0).IsEmpty); // .notdef, which nothing shows
+        Assert.Equal(Noto.GetAdvanceWidth(space), subset.GetAdvanceWidth(space));
+        Assert.Empty(subset.TableTags.Intersect(["cvt ", "fpgm", "prep", "gasp"]));
+        Assert.True(font.Length < TrueTypeSubsetter.Subset(Noto, [Noto.GetGlyphId('A')]).Length / 2);
+
+        // .notdef itself asked for is drawn, so it stays as it is, hinting and all.
+        Assert.False(Subset(Noto, 0, space).GetGlyphData(0).IsEmpty);
+    }
+
+    [Fact]
     public void Hinting_tables_are_copied_and_layout_tables_dropped()
     {
         byte[] font = TrueTypeSubsetter.Subset(Noto, [Noto.GetGlyphId('A')]);

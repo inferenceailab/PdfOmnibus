@@ -78,7 +78,7 @@ public sealed partial class ContentBuilder
         }
 
         Require(nameof(SetLineDash), Level.Page | Level.Text);
-        _output.Write($"[{string.Join(' ', pattern.Select(PdfFormat.Real))}] ");
+        _output.Write($"[{string.Join(' ', pattern.Select(length => PdfFormat.Real(length)))}] ");
         WriteOperator("d", phase);
         return this;
     }

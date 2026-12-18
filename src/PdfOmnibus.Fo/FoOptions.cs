@@ -38,7 +38,8 @@ public sealed record FoOptions
 
     /// <summary>
     /// Whether colors are written as gray: 0.3 red + 0.59 green + 0.11 blue, as Antenna House's "all RGB to DeviceGray"
-    /// (PdfRGBConversion 3) writes them. Default false. Images keep their colors.
+    /// (PdfRGBConversion 3) writes them; images too (<see cref="PdfOmnibus.Images.PdfImage.ToGrayscale"/>). Default false.
+    /// CMYK colors, and pages of other PDFs, stay as they are.
     /// </summary>
     public bool Grayscale { get; init; }
 

@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using PdfOmnibus.Fo;
 using PdfOmnibus.Fonts;
 using PdfOmnibus.Objects;
+using PdfOmnibus.Reading;
 
 namespace PdfOmnibus.Tests;
 
@@ -53,6 +54,37 @@ public partial class FoBlockTests
     // Horizontal and vertical strokes as (x1, y1, x2, y2, width).
     internal static List<(double X1, double Y1, double X2, double Y2, double Width)> Strokes(string content) =>
         [.. StrokePattern().Matches(content).Select(m => (D(m, 2), D(m, 3), D(m, 4), D(m, 5), D(m, 1)))];
+
+    // How far a coordinate may be from the exact one: the formatter writes hundredths (ContentBuilder.Compact), rounding
+    // once for the place and once for the corner of the clip it is in.
+    internal const double Hundredth = 0.0101;
+
+    /// <summary>The paths painted on a page, in its own coordinates, wherever the content moved its origin to.</summary>
+    private sealed class PathRecorder : IContentListener
+    {
+        public List<PathEvent> Paths { get; } = [];
+
+        public void PaintPath(PathEvent path) => Paths.Add(path);
+
+        public static List<PathEvent> Read(PdfPage page)
+        {
+            var recorder = new PathRecorder();
+            page.ReadContent(recorder);
+            return recorder.Paths;
+        }
+    }
+
+    // The rectangles the page's content is clipped to: left, bottom, width, height.
+    internal static List<double[]> Clips(PdfPage page) =>
+        [.. PathRecorder.Read(page).Where(p => p.Clip).Select(p => p.Segments.SelectMany(s => s.Points).ToList()).Select(points => new[]
+        {
+            points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X) - points.Min(p => p.X), points.Max(p => p.Y) - points.Min(p => p.Y),
+        })];
+
+    // The page's strokes of one line each, as Strokes has them, in the page's coordinates.
+    internal static List<(double X1, double Y1, double X2, double Y2, double Width)> Rules(PdfPage page) =>
+        [.. PathRecorder.Read(page).Where(p => p.Stroke).Select(p => (Points: p.Segments.SelectMany(s => s.Points).ToList(), p.LineWidth))
+            .Select(rule => (rule.Points[0].X, rule.Points[0].Y, rule.Points[1].X, rule.Points[1].Y, rule.LineWidth))];
 
     private static double D(Match match, int group) => double.Parse(match.Groups[group].Value, CultureInfo.InvariantCulture);
 
@@ -189,7 +221,7 @@ public partial class FoBlockTests
         PdfPage page = Format($"<fo:block text-align='{align}'>Word</fo:block>").Pages[0];
 
         double width = Helvetica.MeasureText("Word", 10, kerning: true); // kerned, as Antenna House kerns
-        Assert.Equal((200 - width) * share, Lines(page)[0].Left, 2);
+        Assert.Equal((200 - width) * share, Lines(page)[0].Left, Hundredth);
     }
 
     [Fact]
@@ -203,11 +235,9 @@ public partial class FoBlockTests
         Assert.True(Lines(wrapped.Pages[0]).Count > 1);
         Assert.Equal([words.Replace(" ", "", StringComparison.Ordinal)], Lines(whole.Pages[0]).Select(l => l.Text.Replace(" ", "", StringComparison.Ordinal)));
         Assert.True(whole.Pages[0].GetLetters().Max(letter => letter.X) > 200); // past the block's edge
-        Match clip = Regex.Match(whole.Content[0], @"(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) re\s+W\s+n");
-        Assert.True(clip.Success);
         // 3 + 12 + 3 high; with no margin given, the padding goes outside the content, which stays at the page's edge,
         // as Antenna House places it (XSL 1.1, 5.3.2).
-        Assert.Equal([-3, 200 - 18, 206, 18], Enumerable.Range(1, 4).Select(group => D(clip, group)), new ToleranceComparer(0.001));
+        Assert.Equal([-3, 200 - 18, 206, 18], Assert.Single(Clips(whole.Pages[0])), new ToleranceComparer(0.001));
     }
 
     [Fact]
@@ -320,9 +350,9 @@ public partial class FoBlockTests
     {
         Formatted formatted = Format("<fo:block text-align='center'><fo:leader leader-pattern='rule' leader-length='50pt' rule-thickness='2pt'/></fo:block><fo:block>After</fo:block>");
 
-        var rule = Assert.Single(Strokes(formatted.Content[0]));
+        var rule = Assert.Single(Rules(formatted.Pages[0]));
         double baseline = 200 - FirstBaseline;
-        Assert.Equal((75, baseline, 125, baseline, 2), rule); // centered on the baseline
+        Assert.Equal([75, baseline, 125, baseline, 2], [rule.X1, rule.Y1, rule.X2, rule.Y2, rule.Width], new ToleranceComparer(Hundredth)); // centered on the baseline
         Assert.Equal(200 - 12 - FirstBaseline, Lines(formatted.Pages[0])[0].Baseline, 3); // the rule's line is a line high
     }
 

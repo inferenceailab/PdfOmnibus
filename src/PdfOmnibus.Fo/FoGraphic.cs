@@ -66,7 +66,7 @@ internal sealed class FoGraphic
         bool clip = _graphic.Get("overflow") is "hidden" or "scroll" && (content.Width > viewport.Width || content.Height > viewport.Height);
         if (clip)
         {
-            output.SaveState().Rectangle(x, top - viewport.Height, viewport.Width, viewport.Height).Clip().EndPath();
+            output.SaveStateAndClip(x, top - viewport.Height, viewport.Width, viewport.Height);
         }
 
         // The content in its viewport, placed by the graphic's text-align and display-align (7.15.2), as Antenna House

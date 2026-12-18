@@ -26,7 +26,7 @@ Formatter and Apache FOP do, in the package **PdfOmnibus.Fo** (namespace `PdfOmn
   - `normal` line height (1.2)
   - border widths for thin, medium and thick (1, 3 and 5pt)
   - kerning (on), and images without a resolution at 96 dpi
-  - `Grayscale` writes RGB colors as gray; CMYK colors stay as they are.
+  - `Grayscale` writes RGB colors as gray, images too; CMYK colors, and pages of other PDFs, stay as they are.
 - **Fonts** are tried in order: a `FontRegistry` of files, the installed fonts. For fonts that aren't installed, pass
   a `SystemFontResolver` over their folder; families match whatever their case, and .otf fonts are embedded too.
 - **`Warning`** hears of what was left out or stood in for something.

@@ -273,8 +273,8 @@ public class HtmlLayoutTests
         var letters = pages[0].GetLetters();
         double baseline = letters.First(l => l.Text == "x").Y, small = 12.0 * 8 / 9;
         Assert.Equal(small, letters.First(l => l.Text == "2").FontSize, 3);
-        Assert.Equal(baseline + (small / 2), letters.First(l => l.Text == "2").Y, 3);
-        Assert.Equal(baseline - (small / 2), letters.First(l => l.Text == "3").Y, 3);
+        Assert.Equal(baseline + (small / 2), letters.First(l => l.Text == "2").Y, Hundredth);
+        Assert.Equal(baseline - (small / 2), letters.First(l => l.Text == "3").Y, Hundredth);
     }
 
     // Where WeasyPrint 70.0 puts the same document's text, in Noto Sans (12pt normal lines are 16.344 points): an
@@ -350,15 +350,15 @@ public class HtmlLayoutTests
         Assert.Equal(["A title that is longer than half the page1", "Ltext", "B", "LeftCentred"], lines.Select(l => l.Text));
         Assert.Equal(200 - 23.880, lines[0].Baseline, 2);
         Assert.Equal(30, lines[0].Left, 2);
-        Assert.Contains("1 0 0 1 264.28 176.12 Tm", content[0], StringComparison.Ordinal);
+        Assert.Contains("264.28 176.12 Td", content[0], StringComparison.Ordinal);
 
         // The centred box: its background from 126.265, 47.470 wide (its text 37.470 and 5pt of padding either side).
-        Assert.Contains("126.265 0 47.47 40 re", content[0], StringComparison.Ordinal);
-        Assert.Contains("1 0 0 1 131.265 16.12 Tm", content[0], StringComparison.Ordinal);
+        Assert.Contains("126.27 0 47.47 40 re", content[0], StringComparison.Ordinal);
+        Assert.Contains("131.27 16.12 Td", content[0], StringComparison.Ordinal);
 
         // Down the left side: "L" at the top of the upper half, "B" at the bottom of the lower half, centred across.
-        Assert.Contains("1 0 0 1 12.38 149.31 Tm", content[0], StringComparison.Ordinal);
-        Assert.Contains("1 0 0 1 11.75 42.93 Tm", content[0], StringComparison.Ordinal);
+        Assert.Contains("12.38 149.31 Td", content[0], StringComparison.Ordinal);
+        Assert.Contains("11.75 42.93 Td", content[0], StringComparison.Ordinal);
     }
 
     [Fact]

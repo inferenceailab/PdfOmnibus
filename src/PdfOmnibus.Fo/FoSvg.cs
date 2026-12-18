@@ -123,8 +123,7 @@ internal sealed partial class FoSvg : IFoDrawing
             sx = sy = scale;
         }
 
-        output.SaveState();
-        output.Rectangle(x, y, width, height).Clip().EndPath();
+        output.SaveStateAndClip(x, y, width, height);
         output.Transform(sx, 0, 0, -sy, x - (vx * sx), y + height + (vy * sy));
         foreach (Shape shape in _shapes)
         {

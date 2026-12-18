@@ -104,6 +104,7 @@ public sealed class FoFormatter
         Run(sequences, counts, counts.Sum(), master =>
         {
             PdfPage page = output.AddPage(new PageSize(master.Width, master.Height));
+            page.Content.Compact = true;
             pages.Add(page);
             return page;
         });
@@ -642,7 +643,7 @@ public sealed class FoFormatter
                 FoArea area = Area(master, region);
                 if (page is not null && region.Clip)
                 {
-                    page.Content.SaveState().Rectangle(area.Left, area.Top - area.Height, area.Width, area.Height).Clip().EndPath();
+                    page.Content.SaveStateAndClip(area.Left, area.Top - area.Height, area.Width, area.Height);
                 }
 
                 _state.References.Push(area);

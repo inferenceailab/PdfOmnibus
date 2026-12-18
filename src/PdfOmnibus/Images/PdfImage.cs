@@ -15,7 +15,7 @@ namespace PdfOmnibus.Images;
 /// Images have no size in points. Their pixels are stretched over whatever rectangle
 /// <see cref="ContentBuilder.DrawImage"/> is given, so the same image can be drawn small or large.
 /// </remarks>
-public sealed class PdfImage
+public sealed partial class PdfImage
 {
     // Adobe CMYK JPEGs store 255 - value. Decode maps each component's [0 1] range to [1 0] (8.9.5.2).
     private static readonly double[] InvertedCmyk = [1, 0, 1, 0, 1, 0, 1, 0];
@@ -244,7 +244,7 @@ public sealed class PdfImage
             ["Height"] = new PdfInteger(Height),
             ["ColorSpace"] = _palette is { } palette
                 // Indexed color space (8.6.6.3): base space, highest index, then the color table.
-                ? new PdfArray(new PdfName("Indexed"), new PdfName("DeviceRGB"), new PdfInteger((palette.Length / 3) - 1),
+                ? new PdfArray(new PdfName("Indexed"), DeviceColorSpaces.Name(ColorSpace), new PdfInteger((palette.Length / DeviceColorSpaces.ComponentCount(ColorSpace)) - 1),
                     new PdfString(palette, PdfStringFormat.Hexadecimal))
                 : DeviceColorSpaces.Name(ColorSpace),
             ["BitsPerComponent"] = new PdfInteger(BitsPerComponent),

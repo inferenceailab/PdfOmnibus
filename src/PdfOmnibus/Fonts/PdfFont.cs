@@ -46,6 +46,7 @@ public sealed class PdfFont : Font
     private readonly PdfDictionary _descriptor;
     private readonly PdfStream _fontFile = new([]);
     private readonly PdfStream _toUnicode = new([]);
+    private readonly PdfReference _reference;
     private readonly double _scale; // font units → PDF glyph space (1000 per em)
 
     internal PdfFont(PdfDocument document, FontSource source, TrueTypeFont font, PdfObjectTable objects)
@@ -107,7 +108,7 @@ public sealed class PdfFont : Font
             ["DescendantFonts"] = new PdfArray(objects.Add(_cidFont)),
             ["ToUnicode"] = objects.Add(_toUnicode),
         };
-        Reference = objects.Add(_type0);
+        _reference = objects.Add(_type0);
     }
 
     /// <exception cref="InvalidOperationException">The font's license forbids embedding.</exception>
@@ -163,8 +164,27 @@ public sealed class PdfFont : Font
 
     internal TrueTypeFont TrueType { get; }
 
-    /// <summary>The Type0 font dictionary, which page resources point to.</summary>
-    internal PdfReference Reference { get; }
+    /// <summary>The Type0 font dictionary, which page resources point to. Asking for it makes the font one the document uses.</summary>
+    internal PdfReference Reference
+    {
+        get
+        {
+            IsUsed = true;
+            return _reference;
+        }
+    }
+
+    /// <summary>
+    /// Whether anything refers to the font: a page's resources, an appearance's, a form's. A font that only measured text
+    /// isn't written to the file.
+    /// </summary>
+    internal bool IsUsed { get; private set; }
+
+    /// <summary>The numbers of the font's own objects.</summary>
+    internal IEnumerable<int> ObjectNumbers =>
+        ((PdfReference[])[_reference, (PdfReference)((PdfArray)_type0["DescendantFonts"]!)[0], (PdfReference)_type0["ToUnicode"]!,
+            (PdfReference)_cidFont["FontDescriptor"]!, (PdfReference)_descriptor[TrueType.HasCffOutlines ? "FontFile3" : "FontFile2"]!])
+        .Select(reference => reference.ObjectNumber);
 
     /// <summary>
     /// Turns text into 2-byte glyph IDs for a content stream, and records each glyph and the

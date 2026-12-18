@@ -35,6 +35,7 @@ public sealed partial class ContentBuilder
         Require(nameof(BeginText), Level.Page);
         _level = Level.Text;
         WriteOperator("BT");
+        StartText();
         return this;
     }
 
@@ -58,7 +59,7 @@ public sealed partial class ContentBuilder
     public ContentBuilder MoveTextPosition(double tx, double ty)
     {
         Require(nameof(MoveTextPosition), Level.Text);
-        WriteOperator("Td", tx, ty);
+        WriteTextMove(tx, ty);
         return this;
     }
 
@@ -70,7 +71,7 @@ public sealed partial class ContentBuilder
     public ContentBuilder SetTextMatrix(double a, double b, double c, double d, double e, double f)
     {
         Require(nameof(SetTextMatrix), Level.Text);
-        WriteOperator("Tm", a, b, c, d, e, f);
+        WriteTextMatrix(a, b, c, d, e, f);
         return this;
     }
 
@@ -81,7 +82,9 @@ public sealed partial class ContentBuilder
     public ContentBuilder NextLine()
     {
         Require(nameof(NextLine), Level.Text);
+        PlaceText();
         WriteOperator("T*");
+        _lineKnown = false;
         return this;
     }
 
@@ -140,7 +143,7 @@ public sealed partial class ContentBuilder
         {
             if (index > start)
             {
-                parts.Add((shift, Encode(text[start..index])));
+                parts.Add((Adjustment(shift), Encode(text[start..index])));
                 (start, shift) = (index, 0);
             }
 
@@ -149,7 +152,7 @@ public sealed partial class ContentBuilder
 
         if (start < text.Length || parts.Count == 0)
         {
-            parts.Add((shift, Encode(text[start..])));
+            parts.Add((Adjustment(shift), Encode(text[start..])));
             shift = 0;
         }
 
@@ -170,9 +173,9 @@ public sealed partial class ContentBuilder
             }
         }
 
-        if (shift != 0)
+        if (Adjustment(shift) is var last && last != 0)
         {
-            _output.Write($" {PdfFormat.Real(-shift)}");
+            _output.Write($" {PdfFormat.Real(-last)}");
         }
 
         _output.Write("] TJ\n");
@@ -187,10 +190,10 @@ public sealed partial class ContentBuilder
 
         // Encode first: a character the font can't show must not leave half an operator in the stream.
         PdfString codes = Encode(text);
+        _lineKnown &= op == "Tj"; // the others start a line of their own
         foreach (double operand in operands)
         {
-            _output.Write(PdfFormat.Real(operand));
-            _output.Write((byte)' ');
+            WriteNumber(operand);
         }
 
         codes.WriteTo(_output);
@@ -205,6 +208,8 @@ public sealed partial class ContentBuilder
         {
             throw new InvalidOperationException($"Call SetFont() before {operation}().");
         }
+
+        PlaceText();
     }
 
     // A PDF string holds character codes for the font, not Unicode. Standard fonts use one byte per

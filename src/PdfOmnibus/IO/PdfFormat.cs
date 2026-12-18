@@ -5,19 +5,27 @@ namespace PdfOmnibus.IO;
 /// <summary>Formatting rules for values that PDF writes as text.</summary>
 internal static class PdfFormat
 {
+    /// <summary>The most decimals a real number is written with.</summary>
+    public const int Decimals = 5;
+
+    private static readonly string[] Formats = ["0", "0.#", "0.##", "0.###", "0.####", "0.#####"];
+
     /// <summary>
     /// Formats a real number. PDF has no exponent notation (ISO 32000-1, 7.3.3),
     /// so 1E-05 must be written as 0.00001. Five decimals is far below what anyone can see:
     /// one point is 1/72 inch, so 0.00001 pt is about 0.0000035 mm.
     /// </summary>
-    public static string Real(double value)
+    public static string Real(double value) => Real(value, Decimals);
+
+    /// <summary>Formats a real number with at most <paramref name="decimals"/> decimals, 0 to 5.</summary>
+    public static string Real(double value, int decimals)
     {
         if (!double.IsFinite(value))
         {
             throw new ArgumentOutOfRangeException(nameof(value), value, "PDF numbers must be finite.");
         }
 
-        string text = value.ToString("0.#####", CultureInfo.InvariantCulture);
+        string text = value.ToString(Formats[decimals], CultureInfo.InvariantCulture);
         return text == "-0" ? "0" : text;
     }
 

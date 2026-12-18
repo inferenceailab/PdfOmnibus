@@ -21,3 +21,11 @@ Pixels you computed, as bytes: gray (one per pixel), RGB (three) or CMYK (four),
 [!code-csharp[](../../snippets/Images.cs#pixels)]
 
 An alpha channel, one byte per pixel, can be given too: it becomes the image's soft mask.
+
+## In gray
+
+`ToGrayscale` gives the image in gray, for output in black and white:
+
+[!code-csharp[](../../snippets/Images.cs#gray)]
+
+A color JPEG keeps its brightness as it was compressed, with no quality lost, and only drops its colors.

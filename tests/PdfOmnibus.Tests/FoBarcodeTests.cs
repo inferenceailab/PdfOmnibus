@@ -46,10 +46,10 @@ public class FoBarcodeTests
 
         // PDF-42 in code set B: start, six symbols, check, stop: 8 · 11 + 13 = 101 modules of 0.21 mm, after 10 of quiet zone.
         double module = 0.21 * Mm;
-        Assert.Equal(10 * module, points.Min(p => p.X), 3);
-        Assert.Equal((10 + 101) * module, points.Max(p => p.X), 3);
-        Assert.Equal(200, points.Max(p => p.Y), 3);
-        Assert.Equal(200 - (15 * Mm), points.Min(p => p.Y), 3); // 15 mm of bars, no text
+        Assert.Equal(10 * module, points.Min(p => p.X), Hundredth);
+        Assert.Equal((10 + 101) * module, points.Max(p => p.X), Hundredth);
+        Assert.Equal(200, points.Max(p => p.Y), Hundredth);
+        Assert.Equal(200 - (15 * Mm), points.Min(p => p.Y), Hundredth); // 15 mm of bars, no text
         Assert.Empty(formatted.Pages[0].GetLetters());
         Assert.Empty(formatted.Formatter.Warnings);
     }
@@ -63,8 +63,8 @@ public class FoBarcodeTests
         Assert.All(formatted.Pages[0].GetLetters(), l => Assert.Equal(10, l.FontSize, 3));
         // Bars 20 mm high above an 11-point text band (1.1 of the font size); the guards reach 55% into it.
         List<double> bottoms = [.. points.Select(p => p.Y).Where(y => y < 199).Distinct().Order()];
-        Assert.Equal(200 - (20 * Mm) - (11 * 0.55), bottoms[0], 3);
-        Assert.Equal(200 - (20 * Mm), bottoms[^1], 3);
+        Assert.Equal(200 - (20 * Mm) - (11 * 0.55), bottoms[0], Hundredth);
+        Assert.Equal(200 - (20 * Mm), bottoms[^1], Hundredth);
     }
 
     [Fact]
@@ -73,9 +73,9 @@ public class FoBarcodeTests
         var (points, _) = Bars(Barcode("<barcode:qr><barcode:module-width>1mm</barcode:module-width><barcode:ec-level>M</barcode:ec-level></barcode:qr>", "https://example.org"));
 
         // Version 2 at M: 25 modules, after 4 of quiet zone.
-        Assert.Equal(4 * Mm, points.Min(p => p.X), 3);
-        Assert.Equal(29 * Mm, points.Max(p => p.X), 3);
-        Assert.Equal(200 - (4 * Mm), points.Max(p => p.Y), 3);
+        Assert.Equal(4 * Mm, points.Min(p => p.X), Hundredth);
+        Assert.Equal(29 * Mm, points.Max(p => p.X), Hundredth);
+        Assert.Equal(200 - (4 * Mm), points.Max(p => p.Y), Hundredth);
     }
 
     [Fact]
@@ -83,9 +83,9 @@ public class FoBarcodeTests
     {
         var (points, _) = Bars(Barcode("<barcode:datamatrix><barcode:module-width>1mm</barcode:module-width><barcode:quiet-zone enabled='false'/><barcode:min-symbol-size>48x16</barcode:min-symbol-size><barcode:max-symbol-size>48x16</barcode:max-symbol-size></barcode:datamatrix>", "A"));
 
-        Assert.Equal(0, points.Min(p => p.X), 3);
-        Assert.Equal(48 * Mm, points.Max(p => p.X), 3); // 48 columns wide
-        Assert.Equal(200 - (16 * Mm), points.Min(p => p.Y), 3); // 16 rows high
+        Assert.Equal(0, points.Min(p => p.X), Hundredth);
+        Assert.Equal(48 * Mm, points.Max(p => p.X), Hundredth); // 48 columns wide
+        Assert.Equal(200 - (16 * Mm), points.Min(p => p.Y), Hundredth); // 16 rows high
     }
 
     [Fact]
@@ -94,11 +94,11 @@ public class FoBarcodeTests
         var (upright, _) = Bars(Barcode("<barcode:qr><barcode:module-width>1mm</barcode:module-width></barcode:qr>", "PDF"));
         var (turned, _) = Bars(Barcode("<barcode:code128><barcode:module-width>1pt</barcode:module-width><barcode:height>30pt</barcode:height><barcode:human-readable><barcode:placement>none</barcode:placement></barcode:human-readable></barcode:code128>", "1234", "orientation='90'"));
 
-        Assert.Equal(21 * Mm, upright.Max(p => p.X) - upright.Min(p => p.X), 3);
+        Assert.Equal(21 * Mm, upright.Max(p => p.X) - upright.Min(p => p.X), Hundredth);
 
         // Upright: 30 points high, start C, 12, 34, check, stop: 4 · 11 + 13 = 57 modules wide. Turned: 30 wide, 57 high.
-        Assert.Equal(30, turned.Max(p => p.X) - turned.Min(p => p.X), 3);
-        Assert.Equal(57, turned.Max(p => p.Y) - turned.Min(p => p.Y), 3);
+        Assert.Equal(30, turned.Max(p => p.X) - turned.Min(p => p.X), Hundredth);
+        Assert.Equal(57, turned.Max(p => p.Y) - turned.Min(p => p.Y), Hundredth);
     }
 
     [Theory]
