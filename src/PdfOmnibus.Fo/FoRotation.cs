@@ -49,6 +49,45 @@ internal static class FoRotation
         }
     }
 
+    // Only the content turns, not the border and padding (XSL 1.1, 7.21.3): the left border is on the page's left. These
+    // are the sides of the upright box that, turned, are on the page's sides.
+    private static FoBox Upright(FoBox box, int rotation) => rotation switch
+    {
+        90 => box with
+        {
+            Top = box.Left,
+            Right = box.Top,
+            Bottom = box.Right,
+            Left = box.Bottom,
+            PaddingTop = box.PaddingLeft,
+            PaddingRight = box.PaddingTop,
+            PaddingBottom = box.PaddingRight,
+            PaddingLeft = box.PaddingBottom,
+        },
+        180 => box with
+        {
+            Top = box.Bottom,
+            Right = box.Left,
+            Bottom = box.Top,
+            Left = box.Right,
+            PaddingTop = box.PaddingBottom,
+            PaddingRight = box.PaddingLeft,
+            PaddingBottom = box.PaddingTop,
+            PaddingLeft = box.PaddingRight,
+        },
+        _ => box with
+        {
+            Top = box.Right,
+            Right = box.Bottom,
+            Bottom = box.Left,
+            Left = box.Top,
+            PaddingTop = box.PaddingRight,
+            PaddingRight = box.PaddingBottom,
+            PaddingBottom = box.PaddingLeft,
+            PaddingLeft = box.PaddingTop,
+        },
+    };
+
     /// <summary>
     /// Draws a box as <see cref="FoContainer.DrawBox"/> does, turned: <paramref name="width"/> and
     /// <paramref name="height"/> are its content's, upright; the box it takes on the page has its top-left corner at
@@ -61,6 +100,8 @@ internal static class FoRotation
             FoContainer.DrawBox(canvas, box, content, width, height, displayAlign, state);
             return;
         }
+
+        box = Upright(box, rotation);
 
         // The upright box (its border box), and the box it takes on the page, whose bottom-left corner is (x0, y0).
         double frameWidth = box.Left.Width + box.PaddingLeft + width + box.PaddingRight + box.Right.Width;

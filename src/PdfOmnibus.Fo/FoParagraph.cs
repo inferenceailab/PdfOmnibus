@@ -390,8 +390,9 @@ internal sealed class FoParagraph : LayoutElement, IFoIntrinsic
     }
 
     // The backgrounds and borders of the decorated inlines on a line, behind its text: from the start edge, or the line's
-    // start, to the end edge, or the end of the inline's text there, and from the padding over the font's ascent to the
-    // padding under its descent. The left and right borders are drawn only where the inline starts and ends.
+    // start, to the end edge, or the end of the inline's text there, and from the padding over the inline's box to the
+    // padding under it: a box one em high, placed as FoStrut does, or in CSS lines from the font's ascent to its descent.
+    // The left and right borders are drawn only where the inline starts and ends.
     private void DrawDecorations(ContentBuilder output, RichTextBlock block, RichTextLine line, double left, double baseline)
     {
         foreach (var (inline, start, end) in _decorations)
@@ -418,6 +419,12 @@ internal sealed class FoParagraph : LayoutElement, IFoIntrinsic
             Font font = _state.Fonts.Select(inline.Get("font-family"), inline.FontStyle);
             double ascent = (font.UseTypoMetrics ? font.TypoAscender : font.Ascender) * inline.FontSize / 1000;
             double descent = -(font.UseTypoMetrics ? font.TypoDescender : font.Descender) * inline.FontSize / 1000;
+            if (!_cssLines)
+            {
+                ascent = FoStrut.Baseline(font, inline.FontSize, inline.FontSize);
+                descent = inline.FontSize - ascent;
+            }
+
             var box = FoBox.Of(inline);
             double y = baseline + Raised(inline);
             double top = y + ascent + box.PaddingTop + box.Top.Width, bottom = y - descent - box.PaddingBottom - box.Bottom.Width;

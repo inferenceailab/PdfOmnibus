@@ -22,7 +22,7 @@ public class FoRotationTests
         public void PaintPath(PathEvent path) => Paths.Add(path);
     }
 
-    private static (PdfPage Page, FoFormatter Formatter) Format(string flow, string master = "")
+    private static (PdfPage Page, FoFormatter Formatter) Format(string flow, string master = "", FoOptions? options = null)
     {
         string fo = $"""
             <fo:root xmlns:fo="http://www.w3.org/1999/XSL/Format" font-family="Helvetica" font-size="10pt">
@@ -33,7 +33,7 @@ public class FoRotationTests
             </fo:root>
             """;
         var document = new PdfDocument();
-        var formatter = new FoFormatter(FoDocument.Load(new MemoryStream(Encoding.UTF8.GetBytes(fo))));
+        var formatter = new FoFormatter(FoDocument.Load(new MemoryStream(Encoding.UTF8.GetBytes(fo)), options));
         formatter.Format(document);
         using var stream = new MemoryStream();
         document.Save(stream);
@@ -63,6 +63,60 @@ public class FoRotationTests
     [InlineData(-90, 100, 50, 120, 110)]
     public void The_box_takes_its_width_down_the_page_when_turned_a_quarter(int angle, double left, double top, double right, double bottom) =>
         Assert.Equal((left, top, right, bottom), Background(Format(Turned(angle)).Page));
+
+    private const string Edges = "padding-left='1pt' padding-top='2pt' padding-right='4pt' padding-bottom='8pt' " +
+        "border-left='1pt solid black' border-top='2pt solid black' border-right='4pt solid black' border-bottom='8pt solid black'";
+
+    // A 60 by 20 box at (100, 50), its right at 160 or 120, its bottom at 70 or 110; the page is 300 by 300.
+    [Theory]
+    [InlineData(0, "left='100pt' top='50pt'", 60, 20)]
+    [InlineData(0, "right='140pt' bottom='230pt'", 60, 20)]
+    [InlineData(90, "left='100pt' top='50pt'", 20, 60)]
+    [InlineData(90, "right='180pt' bottom='190pt'", 20, 60)]
+    [InlineData(180, "left='100pt' top='50pt'", 60, 20)]
+    [InlineData(270, "left='100pt' top='50pt'", 20, 60)]
+    [InlineData(270, "right='180pt' bottom='190pt'", 20, 60)]
+    public void Padding_and_border_go_outside_the_box_placed_and_dont_turn_with_its_content(int angle, string place, double across, double down)
+    {
+        PdfPage page = Format($"<fo:block-container absolute-position='absolute' {place} width='60pt' height='20pt' reference-orientation='{angle}' background-color='#ff0000' {Edges}><fo:block>AB</fo:block></fo:block-container>").Page;
+
+        // The background reaches to the borders: the left padding on the page's left, however the content is turned.
+        Assert.Equal((100 - 1, 50 - 2, 100 + across + 4, 50 + down + 8), Background(page));
+        Letter plain = Letter(Format($"<fo:block-container absolute-position='absolute' left='100pt' top='50pt' width='60pt' height='20pt' reference-orientation='{angle}'><fo:block>AB</fo:block></fo:block-container>").Page, "A");
+        Letter a = Letter(page, "A");
+        Assert.Equal((plain.X, plain.Y), (a.X, a.Y)); // the content is where it is without them
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(90)]
+    public void Without_a_size_the_content_reaches_from_side_to_side_and_padding_and_border_go_past_them(int angle)
+    {
+        PdfPage page = Format($"<fo:block-container absolute-position='absolute' left='100pt' top='50pt' right='140pt' bottom='190pt' reference-orientation='{angle}' background-color='#ff0000' {Edges}><fo:block>AB</fo:block></fo:block-container>").Page;
+
+        Assert.Equal((99, 48, 164, 118), Background(page));
+    }
+
+    [Theory]
+    [InlineData(0, 60, 20)]
+    [InlineData(90, 20, 60)]
+    public void With_css_positions_the_border_is_inside_the_box_placed(int angle, double across, double down)
+    {
+        PdfPage page = Format($"<fo:block-container absolute-position='absolute' left='100pt' top='50pt' width='60pt' height='20pt' reference-orientation='{angle}' background-color='#ff0000' {Edges}><fo:block>AB</fo:block></fo:block-container>",
+            options: new FoOptions { CssPositions = true }).Page;
+
+        Assert.Equal((101, 52, 101 + 1 + across + 4, 52 + 2 + down + 8), Background(page));
+    }
+
+    [Fact]
+    public void In_the_flow_a_turned_container_takes_its_borders_room_on_the_pages_sides()
+    {
+        PdfPage page = Format($"<fo:block-container width='60pt' height='20pt' reference-orientation='90' background-color='#ff0000' {Edges}><fo:block>AB</fo:block></fo:block-container><fo:block>C</fo:block>").Page;
+
+        Assert.Equal((1, 2, 1 + 1 + 20 + 4, 2 + 2 + 60 + 8), Background(page));
+        double line = Letter(Format("<fo:block>C</fo:block>").Page, "C").Y;
+        Assert.Equal(line - (60 + 4 + 16), Letter(page, "C").Y, 3); // under the box: its width, its top and bottom
+    }
 
     [Fact]
     public void At_90_text_runs_up_from_the_bottom_left()

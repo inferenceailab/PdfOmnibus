@@ -118,6 +118,20 @@ Measured with synthetic documents for `reference-orientation`: containers 60 poi
 - **Taller content is aligned too:** with `display-align` center or after, content taller than its box goes over the box's top, by half or all of the difference. PdfOmnibus put it at the top. This holds for upright containers too.
 - **No height:** an absolutely positioned container without `height` or `bottom` reaches the bottom of its reference area (at 90 or 270, its right edge), its background with it. PdfOmnibus made it as high as its content. This holds for upright containers too.
 
+### Borders of positioned containers and of inlines
+Measured with synthetic documents: containers of 100 by 40 points with even and uneven borders and padding, placed by
+`left` and `top`, by `right` and `bottom`, by all four and without a size, at 0, 90, 180 and 270; and inlines with a 1pt
+border above and below in Arial, Times New Roman, Courier New, Segoe UI and Calibri at 20pt, line-height normal and 30pt.
+- **Positioned containers:** `left`, `top`, `right`, `bottom`, `width` and `height` are the content's box. Padding and
+  border go outside it, as the border of a block without a margin does ("Indents and the box model"). PdfOmnibus drew
+  them inside.
+- **Turned containers:** only the content turns. `border-left` and `padding-left` stay on the page's left. PdfOmnibus
+  turned them with the content, which shows only where the sides differ.
+- **Inlines:** background, padding and border go around a box one em high, centered in the line as "Where the baseline
+  goes in a line" has it, in every font. PdfOmnibus took the font's ascent and descent.
+- **Not changed:** a container in the flow without a margin still has its border inside its place (Antenna House puts it
+  outside), and an absolute container without `left` and `top` too.
+
 ### Columns and blocks across them
 Measured with synthetic documents (a two-column body, Helvetica 10pt in 12-point lines), for `span="all"`. PdfOmnibus now places every word within 0.1pt of Antenna House's in each case.
 - **Balanced above a spanning block:** columns followed on the same page by a block with `span="all"` are balanced, the first as tall as any (seven lines: four and three; nine table rows: five and four). A forced column break is kept: the columns are as tall as it makes them. The spanning block goes under the tallest column.

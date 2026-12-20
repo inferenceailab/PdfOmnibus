@@ -19,6 +19,15 @@ incompatibly only in a major version.
   (`rgb-icc(#CMYK, 0, 0, 0, 1)`), and `#Grayscale` is DeviceGray. It works in SVG too.
 - **`TextSpan.HorizontalScaling`** sets the width of a span's letters in text of mixed styles, in percent.
 
+### Changed
+- **The border and padding of a positioned `block-container` go outside the box that `left`, `top`, `right`, `bottom`,
+  `width` and `height` describe,** as XSL-FO says and Antenna House does. PdfOmnibus drew them inside, so the content
+  was off by their width. HTML, which places the border's box, is drawn as before.
+- **`reference-orientation` turns only a container's content.** Its left border stays on the page's left. Containers with
+  the same border and padding on every side look as before.
+- **The border and background of an `fo:inline` enclose a box one font size high,** where Antenna House draws it, not
+  the font's ascent and descent. Inline boxes in HTML are drawn as before.
+
 ## [2.2.0] - 2026-12-19
 
 ### Added

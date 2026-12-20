@@ -176,6 +176,21 @@ public partial class FoBlockTests
         Assert.Equal(4, Strokes(content).Count); // its four borders, the line holding all of it
     }
 
+    [Theory]
+    [InlineData(false)] // a box one em high, the baseline in it where a line's is
+    [InlineData(true)] // as CSS draws it: from the font's ascent to its descent
+    public void An_inlines_borders_go_above_and_below_its_box(bool css)
+    {
+        Formatted formatted = Format($"<fo:block line-stacking-strategy='{(css ? "line-height" : "max-height")}'>x <fo:inline border-top='1pt solid black' border-bottom='1pt solid black' padding-top='2pt'>hi</fo:inline></fo:block>");
+
+        double baseline = formatted.Pages[0].GetLetters().First(l => l.Text == "x").Y;
+        double above = css ? Helvetica.Ascender / 100 : FirstBaseline - 1, below = css ? -Helvetica.Descender / 100 : 10 - above;
+        var strokes = Strokes(formatted.Content[0]);
+        Assert.Equal(2, strokes.Count);
+        Assert.Equal(baseline + above + 2 + 0.5, strokes.Max(s => s.Y1), Hundredth);
+        Assert.Equal(baseline - below - 0.5, strokes.Min(s => s.Y1), Hundredth);
+    }
+
     [Fact]
     public void Baseline_shift_raises_and_lowers_text_and_nested_shifts_add_up()
     {
