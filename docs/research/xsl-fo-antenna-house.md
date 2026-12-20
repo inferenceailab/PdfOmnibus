@@ -223,6 +223,45 @@ page. Compared in Liberation Sans (the stylesheet's `font` parameter):
   of the footnotes its own entries commit, and re-checks whether an entry ended when they took room.
 - Result: two pages, every word within 0.25pt of Antenna House's.
 
+### Squeezed text: overflow-condense
+Measured with Antenna House 7.0 on about 200 small boxes of one to seven lines, reading the `Tz` each was drawn with.
+- **What squeezes:** `overflow="condense"` does nothing alone. `axf:overflow-condense="font-stretch"`, which is inherited,
+  scales all text of a block-container with a height by one factor. `font-size` did nothing in these boxes.
+- **One line:** exactly the width there is over the width the text needs, its kerning included.
+- **Several lines:** the first try is the lines' width over the text's, at most 1; it is then divided by 1.05 until the
+  words, unbroken, fit. 86.38% is 1 divided three times.
+- **Text that can't fit,** as its first line is already higher than the box: each paragraph, from line feed to line
+  feed, is squeezed to one line. Text with `wrap-option="no-wrap"` is squeezed to the width whatever the box's height.
+- Result: the same factor to four digits in every box whose text ends on one line, and in 47 of 51 paragraphs squeezed
+  onto two to four lines. In the other four, Antenna House squeezes further, by up to 0.045. It depends on less than a
+  line of the box's height; no rule was found.
+- **Accepted:** boxes with indents, lists, leaders, images or several paragraphs of several lines end up to 0.05 apart.
+  Antenna House drops `space-before` at the top of a container, squeezed or not; PdfOmnibus keeps it, so it has less room
+  and squeezes further. Antenna House stretches the last line of squeezed text of several lines to the width; PdfOmnibus
+  aligns it as `text-align` says. It leaves tables, and containers without a height inside the box, as they are;
+  PdfOmnibus squeezes their text too. `letter-spacing` isn't supported in either kind of text.
+
+### Colors of a profile: rgb-icc
+- `rgb-icc(r, g, b, #CMYK, c, m, y, k)` is DeviceCMYK. The values are numbers from 0 to 1 or percentages; the sRGB
+  fallback may be left out, as in `rgb-icc(#CMYK, 0, 0, 0, 1)`; the name may be in quotes and in lower case.
+- `#Grayscale` with one value is DeviceGray. All of it holds in SVG's `fill` and `stroke` too.
+
+### SVG files
+Measured with `external-graphic` on 80 drawings of simple shapes: alone in a block, in the flow and in turned containers,
+with and without `scaling="uniform"`.
+- **Without a width and height** the drawing is as large as the area it is in: the page's body, or the block-container.
+  Its `viewBox` is fitted into that and centered. Without a `viewBox` a user unit is a pixel, from the area's top left,
+  cut where the area ends; `content-width="scale-to-fit"` then changes nothing.
+- **Percentages** are of the same area. With one side given and a `viewBox`, the other side follows its shape.
+- Result: every drawing at the same place and size.
+- **Accepted:** with `width="100%"` alone, and with only `content-height` for a file without a size in a line of text,
+  Antenna House ends up with other sizes than these rules give. SVG in `instream-foreign-object` without a size still
+  takes its `viewBox` in pixels, as before; Antenna House treats it as it does a file.
+
+### CMYK TIFF
+- Files of every kind PdfOmnibus reads, drawn by both: Antenna House writes the inks as they are in the file, as DeviceCMYK,
+  and so does PdfOmnibus.
+
 ## Accepted
 
 - **Hairline rules in three A5 pages,** about 0.54% of their pixels: 0.1pt leader rules.

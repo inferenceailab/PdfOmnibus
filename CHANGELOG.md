@@ -6,6 +6,19 @@ incompatibly only in a major version.
 
 ## [Unreleased]
 
+### Added
+- **TIFF images:** `PdfImage.FromTiff` and `PdfImage.Load` read gray, palette, RGB and CMYK TIFF files, with or without
+  alpha, uncompressed or compressed with LZW, Deflate or PackBits. CMYK stays CMYK, every ink as the file has it. Fax and
+  JPEG compression, tiles and 16 bits a color are refused by name.
+- **SVG files in `fo:external-graphic`,** and so in HTML's `img`. A file without a width and height takes them from the
+  area it is in, as Antenna House has it; in HTML from its `viewBox` and the width there is, as CSS has it.
+- **`overflow="condense"` with Antenna House's `axf:overflow-condense="font-stretch"`:** text that doesn't fit its
+  `block-container` is squeezed sideways until it does, as far as Antenna House squeezes it. Its other values, such as
+  `font-size`, give a warning.
+- **`rgb-icc()` as Antenna House reads it:** its values may be percentages, the sRGB fallback may be left out
+  (`rgb-icc(#CMYK, 0, 0, 0, 1)`), and `#Grayscale` is DeviceGray. It works in SVG too.
+- **`TextSpan.HorizontalScaling`** sets the width of a span's letters in text of mixed styles, in percent.
+
 ## [2.2.0] - 2026-12-19
 
 ### Added

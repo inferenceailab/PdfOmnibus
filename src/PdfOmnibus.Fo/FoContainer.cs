@@ -103,8 +103,8 @@ internal sealed class FoContainer : LayoutElement
 
     /// <summary>
     /// Draws a box of a known content size with its top-left border corner at the canvas's: the background, the content
-    /// (all of it, placed by display-align even when it overflows, clipped with overflow hidden), then the borders. The content rectangle is
-    /// the reference area for absolutely positioned containers inside.
+    /// (all of it, placed by display-align even when it overflows, clipped with overflow hidden, squeezed with condense), then the borders.
+    /// The content rectangle is the reference area for absolutely positioned containers inside.
     /// </summary>
     internal static void DrawBox(LayoutCanvas canvas, FoBox box, LayoutElement content, double width, double height, string displayAlign, FoState state)
     {
@@ -122,8 +122,10 @@ internal sealed class FoContainer : LayoutElement
         // height (an image's height="100%") is of it.
         var space = new Size(width, Unbounded);
         LayoutCanvas inside = canvas.Offset(box.Left.Width + box.PaddingLeft, box.Top.Width + box.PaddingTop);
+        FoCondenser? around = state.Condenser;
+        state.Condenser = box.Condense ? new FoCondenser() : null;
         state.References.Push(new FoArea(inside.Left, inside.Top, width, height));
-        SpacePlan plan = content.Measure(space);
+        SpacePlan plan = state.Condenser?.Fit(content, space, height) ?? content.Measure(space);
         state.References.Pop();
         // Content taller than the box is aligned too, going over its top: Antenna House centers it, or ends it at the bottom.
         double free = height - (plan.Draws ? plan.Height : 0);
@@ -140,6 +142,7 @@ internal sealed class FoContainer : LayoutElement
             state.References.Pop();
         }
 
+        state.Condenser = around;
         if (output is not null && box.Clip)
         {
             output.RestoreState();

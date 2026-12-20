@@ -10,7 +10,7 @@ namespace PdfOmnibus.Fo;
 /// </summary>
 /// <remarks>
 /// <para><b>Size</b> (7.15): the graphic's own: an image's from its pixels and resolution (or the options' when it
-/// gives none), an SVG drawing's from its width and height;
+/// gives none), an SVG drawing's from its width and height, a file's without them from where it is (<see cref="FoSvgFile"/>);
 /// content-width and content-height as lengths, percentages of that size, or scale-to-fit, scale-down-to-fit and
 /// scale-up-to-fit against width and height, which size the viewport. Scaling is uniform unless scaling says
 /// non-uniform. With overflow hidden, content larger than the viewport is clipped to it.</para>
@@ -20,16 +20,18 @@ internal sealed class FoGraphic
     private readonly FoElement _graphic;
     private readonly FoState _state;
     private readonly PdfOmnibus.Images.PdfImage? _image;
-    private readonly IFoDrawing? _svg;
+    private readonly IFoDrawing? _drawing;
+    private readonly FoSvgFile? _file;
+    private readonly Dictionary<Size, IFoDrawing> _sized = []; // a file's drawing for each size its content has been given
     private readonly PdfPageForm? _page;
 
     public FoGraphic(FoElement graphic, FoState state)
     {
         _graphic = graphic;
         _state = state;
-        _svg = graphic.Drawing;
-        _svg?.Prepare(state);
-        (_image, _page) = _svg is null ? state.Graphic(graphic.Get("src"), graphic.Path) : (null, null);
+        _drawing = graphic.Drawing;
+        _drawing?.Prepare(state);
+        (_image, _page, _file) = _drawing is null ? state.Graphic(graphic.Get("src"), graphic.Path) : (null, null, null);
     }
 
     /// <summary>The formatting object.</summary>
@@ -38,12 +40,12 @@ internal sealed class FoGraphic
     /// <summary>The viewport's size and the content's in it, in a line <paramref name="available"/> wide.</summary>
     public (Size Viewport, Size Content) Size(double available)
     {
-        (double intrinsicWidth, double intrinsicHeight) = _svg is not null ? (_svg.Width, _svg.Height) : _page is not null ? (_page.Width, _page.Height) : ImageSize(_image!);
-
         // A height in percent is of the reference area's (a block-container's, a region's), as Antenna House takes it.
         double? viewportWidth = _graphic.Length("width")?.Resolve(available);
         double? viewportHeight = _graphic.Length("height") is { } given && (!given.IsPercent || _state.References.Count > 0)
             ? given.Resolve(_state.References.Count > 0 ? _state.References.Peek().Height : 0) : null;
+        IFoDrawing? drawing = _drawing ?? _file?.In(viewportWidth ?? available, viewportHeight ?? (_state.References.Count > 0 ? _state.References.Peek() : _state.Page).Height);
+        (double intrinsicWidth, double intrinsicHeight) = drawing is not null ? (drawing.Width, drawing.Height) : _page is not null ? (_page.Width, _page.Height) : ImageSize(_image!);
         double? width = Dimension(_graphic.Get("content-width"), intrinsicWidth, viewportWidth, "content-width");
         double? height = Dimension(_graphic.Get("content-height"), intrinsicHeight, viewportHeight, "content-height");
         // Scaling uniformly from a side the graphic doesn't have (an SVG of zero width or height) leaves the other side
@@ -57,7 +59,13 @@ internal sealed class FoGraphic
             ({ } both, { } and) when uniform => Scale(both, and, intrinsicWidth, intrinsicHeight) is var scale ? (intrinsicWidth * scale, intrinsicHeight * scale) : default,
             ({ } both, { } and) => (both, and),
         };
-        return (new Size(viewportWidth ?? w, viewportHeight ?? h), new Size(w, h));
+        var content = new Size(w, h);
+        if (drawing is not null)
+        {
+            _sized[content] = drawing;
+        }
+
+        return (new Size(viewportWidth ?? w, viewportHeight ?? h), content);
     }
 
     /// <summary>Draws the graphic, its viewport's top left corner at (<paramref name="x"/>, <paramref name="top"/>).</summary>
@@ -75,9 +83,9 @@ internal sealed class FoGraphic
         x += _graphic.Get("text-align") switch { "center" => spareWidth / 2, "end" or "right" => spareWidth, _ => 0 };
         top -= _graphic.Get("display-align") switch { "center" => spareHeight / 2, "after" => spareHeight, _ => 0 };
 
-        if (_svg is not null)
+        if (_sized.TryGetValue(content, out IFoDrawing? drawing))
         {
-            _svg.Draw(output, x, top - content.Height, content.Width, content.Height, _graphic.Output);
+            drawing.Draw(output, x, top - content.Height, content.Width, content.Height, _graphic.Output);
         }
         else if (_page is not null)
         {

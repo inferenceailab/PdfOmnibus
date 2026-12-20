@@ -44,8 +44,14 @@ public sealed class SvgDrawing
     public static SvgDrawing Load(Stream svg)
     {
         ArgumentNullException.ThrowIfNull(svg);
+        return Load(Parse(svg));
+    }
+
+    /// <summary>The root element of an SVG file. A document type is skipped, and nothing outside the file is read.</summary>
+    internal static XElement Parse(Stream svg)
+    {
         using var reader = XmlReader.Create(svg, new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null });
-        return Load(XDocument.Load(reader).Root!);
+        return XDocument.Load(reader).Root!;
     }
 
     /// <summary>

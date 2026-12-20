@@ -55,7 +55,8 @@ public sealed partial class PdfImage
 
     /// <summary>
     /// How many pixels the file puts in an inch, when it says: a BMP's pixels per meter, a PNG's pHYs chunk, a JPEG's
-    /// JFIF density. Null when it gives none. Layout that sizes images by their own resolution starts from this.
+    /// JFIF density, a TIFF's XResolution and YResolution. Null when it gives none. Layout that sizes images by their own
+    /// resolution starts from this.
     /// </summary>
     public ImageResolution? Resolution { get; private init; }
 
@@ -203,7 +204,28 @@ public sealed partial class PdfImage
     /// <summary>A BMP image read from a stream. See <see cref="FromBmp(byte[])"/>.</summary>
     public static PdfImage FromBmp(Stream stream) => FromBmp(ReadAll(stream));
 
-    /// <summary>A JPEG, PNG or BMP image, whichever the data is, as its first bytes say.</summary>
+    /// <summary>
+    /// A TIFF image, its first when it has several: gray, palette, RGB or CMYK, with or without alpha, uncompressed or
+    /// compressed with LZW, Deflate or PackBits. CMYK stays CMYK, each ink as the file has it. It is decoded to 8-bit samples.
+    /// </summary>
+    /// <remarks>Color profiles in the file are ignored, as is its orientation.</remarks>
+    /// <exception cref="FormatException">The data is not a TIFF file, or it is damaged.</exception>
+    /// <exception cref="NotSupportedException">A kind of TIFF that isn't decoded, such as fax or JPEG compression, tiles, or 16 bits a color.</exception>
+    /// <example><code>
+    /// page.Content.DrawImage(PdfImage.FromTiff(File.ReadAllBytes("cover-cmyk.tif")), 0, 0, 595, 842);
+    /// </code></example>
+    public static PdfImage FromTiff(byte[] data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        TiffPixels tiff = TiffDecoder.Decode(data);
+        return new PdfImage(tiff.Width, tiff.Height, tiff.Space, tiff.Samples, Encoding.Raw, alpha: tiff.Alpha is null ? null : TransparentOrNull(tiff.Alpha))
+        { Resolution = tiff.Resolution };
+    }
+
+    /// <summary>A TIFF image read from a stream. See <see cref="FromTiff(byte[])"/>.</summary>
+    public static PdfImage FromTiff(Stream stream) => FromTiff(ReadAll(stream));
+
+    /// <summary>A JPEG, PNG, BMP or TIFF image, whichever the data is, as its first bytes say.</summary>
     /// <exception cref="FormatException">The data is none of them, or it is damaged.</exception>
     /// <exception cref="NotSupportedException">A variant PDF can't hold or PdfOmnibus doesn't decode.</exception>
     public static PdfImage Load(byte[] data)
@@ -214,11 +236,12 @@ public sealed partial class PdfImage
             [0xFF, 0xD8, ..] => FromJpeg(data),
             [0x89, (byte)'P', (byte)'N', (byte)'G', ..] => FromPng(data),
             _ when BmpDecoder.IsBmp(data) => FromBmp(data),
-            _ => throw new FormatException("The image is not JPEG, PNG or BMP."),
+            _ when TiffDecoder.IsTiff(data) => FromTiff(data),
+            _ => throw new FormatException("The image is not JPEG, PNG, BMP or TIFF."),
         };
     }
 
-    /// <summary>A JPEG, PNG or BMP image read from a stream. See <see cref="Load(byte[])"/>.</summary>
+    /// <summary>A JPEG, PNG, BMP or TIFF image read from a stream. See <see cref="Load(byte[])"/>.</summary>
     public static PdfImage Load(Stream stream) => Load(ReadAll(stream));
 
     /// <summary>

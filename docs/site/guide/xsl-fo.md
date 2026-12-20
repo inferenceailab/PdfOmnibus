@@ -13,7 +13,7 @@ Formatter and Apache FOP do, in the package **PdfOmnibus.Fo** (namespace `PdfOmn
   Relative paths resolve against the stylesheet that refers to them.
 - **Fonts** are found among the installed fonts by the family the stylesheet names, and embedded. A family that
   isn't there falls back to a standard font with a warning.
-- **Images** (JPEG, PNG and BMP) given as relative paths resolve against the current directory, as Antenna House
+- **Images** (JPEG, PNG, BMP, TIFF and SVG) given as relative paths resolve against the current directory, as Antenna House
   resolves them, or the folder you give.
 - **Calls may run in parallel**, as a render service makes them.
 
@@ -54,15 +54,17 @@ To measure your own stylesheets the same way, run `tools/fo-compare` against an 
 | Lists | `list-block` with its items, labels and bodies; `provisional-distance-between-starts`, `provisional-label-separation`, `label-end()` and `body-start()`; nested lists; items across pages and kept together |
 | Text | `fo:inline` for fonts, sizes, weights, styles and colors; leaders as rules |
 | Tables | the fixed layout: column widths in lengths, percentages and proportions; spans across columns and rows; headers repeated; footers repeated or only at the end; borders collapsed |
-| Containers | `block-container` in the flow at a fixed height, or placed absolutely; `overflow="hidden"`; turned by `reference-orientation` |
-| Images | `external-graphic` in JPEG, PNG and BMP, and pages of PDFs (`file.pdf#page=2`); [SVG](#svg) in `instream-foreign-object`; sized by `content-width`, `content-height` and `scaling` |
+| Containers | `block-container` in the flow at a fixed height, or placed absolutely; `overflow="hidden"` and `"condense"`; turned by `reference-orientation` |
+| Images | `external-graphic` in JPEG, PNG, BMP and TIFF, CMYK included, pages of PDFs (`file.pdf#page=2`) and [SVG](#svg) files; SVG also in `instream-foreign-object`; sized by `content-width`, `content-height` and `scaling` |
 | Barcodes | Barcode4J's XML in `instream-foreign-object`, as Apache FOP reads it: Code 128, GS1-128, Code 39, EAN, UPC, ITF, QR and DataMatrix ([Barcodes](barcodes.md#in-xsl-fo)) |
-| Colors | names, `#rgb`, `rgb()`, and Antenna House's `cmyk()` for DeviceCMYK |
+| Colors | names, `#rgb`, `rgb()`, and Antenna House's `cmyk()` and `rgb-icc(#CMYK, ...)` for DeviceCMYK |
 
 **Written for Antenna House:** `axf:document-info` sets the document's title, subject, author, keywords, creator
-and producer; `fo:declarations` and its color profiles are accepted, and `rgb-icc()` is drawn by its CMYK values (or
-its sRGB fallback); XSL 1.0's `position="absolute"` places a container as `absolute-position` does;
-`axf:kerning-mode="none"` or `"pair"` turns kerning off or on for a formatting object's text.
+and producer; `fo:declarations` and its color profiles are accepted, and `rgb-icc()` is drawn by its CMYK or
+`#Grayscale` values, numbers or percentages (or its sRGB fallback); XSL 1.0's `position="absolute"` places a container
+as `absolute-position` does; `axf:kerning-mode="none"` or `"pair"` turns kerning off or on for a formatting object's text;
+`axf:overflow-condense="font-stretch"` squeezes the text of a `block-container` with `overflow="condense"` sideways until
+it fits.
 
 **What isn't formatted is refused by name:** an `FoException` names the element and its place. A document never
 comes out with a part silently missing. Properties PdfOmnibus doesn't know are left out with a warning.
@@ -74,8 +76,12 @@ comes out with a part silently missing. Properties PdfOmnibus doesn't know are l
 | Shapes | paths and the basic shapes, in lengths and percentages; fill, stroke and their opacities, `currentColor`, dashes, transforms, `display` and `visibility`, clip paths |
 | Text | `text` and `tspan` with positions and angles per character, also in percentages and `em`; `text-anchor`, `baseline-shift` in lengths and percentages, letter and word spacing, outlined text, `xml:space`; fallback per character through the families named, as in the rest of the document |
 | Structure | nested `svg` elements with their `viewBox` and `preserveAspectRatio`, `use`, `symbol` |
-| Images | embedded as `data:` URLs, in the formats `external-graphic` reads |
+| Images | embedded as `data:` URLs: JPEG, PNG, BMP and TIFF |
 | Patterns | `pattern` on fills and strokes, turned and scaled, up to 250,000 tiles in a shape |
+
+An SVG file in `external-graphic` is as large as its `width` and `height`. Without them, or with percentages, it depends on
+the area it is in: a `viewBox` is fitted into the area and centered; a drawing without one keeps its size and is cut where
+the area ends.
 
 Gradients, filters, masks, style sheets, text on a path and text in right-to-left or shaped scripts are refused by name.
 

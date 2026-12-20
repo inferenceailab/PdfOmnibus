@@ -5,7 +5,8 @@ using PdfOmnibus.Content;
 namespace PdfOmnibus.Fo;
 
 /// <summary>
-/// SVG, inline in fo:instream-foreign-object (XSL 1.1, 6.6.6) or on its own (<see cref="SvgDrawing"/>): the part of
+/// SVG, inline in fo:instream-foreign-object (XSL 1.1, 6.6.6), in a file an fo:external-graphic names
+/// (<see cref="FoSvgFile"/>) or on its own (<see cref="SvgDrawing"/>): the part of
 /// SVG 1.1 that draws shapes, text and images, read once and drawn as PDF paths, text and images. Its elements may be in
 /// the SVG namespace or in none, as Antenna House accepts both.
 /// </summary>
@@ -18,7 +19,7 @@ namespace PdfOmnibus.Fo;
 /// <para><b>Painting:</b> fill, fill-opacity, fill-rule, stroke, stroke-width, stroke-opacity, stroke-linecap,
 /// stroke-linejoin, stroke-miterlimit, stroke-dasharray, stroke-dashoffset, opacity, transform, display, visibility and
 /// clip-path, as attributes or in style, inherited through g as SVG inherits them. Colors are XSL-FO's: names, #rgb,
-/// rgb() and cmyk() for DeviceCMYK; and currentColor, the color property. Fill is black and stroke none unless set, as in
+/// rgb(), and cmyk() and rgb-icc() for DeviceCMYK; and currentColor, the color property. Fill is black and stroke none unless set, as in
 /// SVG. A font property PdfOmnibus can't draw is refused where text has it, not on a shape, where drawing programs write
 /// them too.</para>
 /// <para><b>Units:</b> a user unit is a CSS pixel (0.75pt); lengths may carry pt, pc, in, cm, mm or px, or be
@@ -81,12 +82,35 @@ internal sealed partial class FoSvg : IFoDrawing
         element.Name.LocalName == "svg" && (element.Name.Namespace == XNamespace.None || element.Name.NamespaceName == SvgNamespace);
 
     /// <summary>Reads an svg element.</summary>
+    /// <param name="svg">The element.</param>
+    /// <param name="path">Where it is, for messages.</param>
+    /// <param name="area">What a file's width and height are percentages of, in points (<see cref="FoSvgFile"/>). Without it they are lengths.</param>
+    /// <param name="css">Whether a file without a size of its own gets the one CSS gives an image (CSS 2.1, 10.3.2 and 10.6.2).</param>
     /// <exception cref="FoException">An element or value this reader doesn't know.</exception>
-    public static FoSvg Read(XElement svg, string path)
+    public static FoSvg Read(XElement svg, string path, (double Width, double Height)? area = null, bool css = false)
     {
-        double? width = Attribute(svg, "width") is { } w ? Length(w, $"{path}/svg width") : null;
-        double? height = Attribute(svg, "height") is { } h ? Length(h, $"{path}/svg height") : null;
         (double X, double Y, double Width, double Height)? viewBox = ViewBoxOf(svg, $"{path}/svg");
+        double? width = Side("width", area?.Width), height = Side("height", area?.Height);
+        if (area is { } around && (width is null || height is null))
+        {
+            if (css && width is null && height is null)
+            {
+                (width, height) = (viewBox is null ? 300 : around.Width / PointsPerPixel, viewBox is null ? 150 : null);
+            }
+
+            (width, height) = (width, height, viewBox) switch
+            {
+                ({ } across, null, { } box) => (across, across * box.Height / box.Width),
+                (null, { } down, { } box) => (down * box.Width / box.Height, down),
+                _ => (width ?? around.Width / PointsPerPixel, height ?? around.Height / PointsPerPixel),
+            };
+        }
+
+        // A side in pixels; null when the svg doesn't give it, and for CSS when it is a percentage.
+        double? Side(string name, double? whole) => Attribute(svg, name) is not { } value ? null
+            : whole is { } points && value.Trim().EndsWith('%') ? css ? null : Extent(value, points / PointsPerPixel, $"{path}/svg {name}")
+            : Length(value, $"{path}/svg {name}");
+
         if (width < 0 || height < 0)
         {
             throw new FoException($"The svg's width and height can't be negative (at {path}); SVG 1.1, 5.1.2.");

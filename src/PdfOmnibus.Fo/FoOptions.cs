@@ -75,8 +75,9 @@ public sealed record FoOptions
 
     /// <summary>
     /// Whether an absolutely positioned or fixed block-container without a width or height takes its content's (CSS 2.1,
-    /// 10.3.7 and 10.6.4): as wide as its content wants, within the room it has, and as high as its content. Default
-    /// false: it reaches the reference area's edges, as Antenna House makes it.
+    /// 10.3.7 and 10.6.4): as wide as its content wants, within the room it has, and as high as its content. Also whether
+    /// an SVG file without a width and height is as wide as the room and as high as its viewBox then makes it (10.3.2 and
+    /// 10.6.2). Default false: both reach the reference area's edges, as Antenna House makes them.
     /// </summary>
     public bool CssPositions { get; init; }
 

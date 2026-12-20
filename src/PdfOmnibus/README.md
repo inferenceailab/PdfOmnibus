@@ -29,7 +29,7 @@ document.Save("hello.pdf");
 ## What it does
 
 - **Creating:** text in the 14 standard fonts or embedded TrueType fonts (subset, copyable), paragraphs broken by
-  Unicode's rules, images (JPEG, PNG with transparency), vector graphics, links, bookmarks, metadata.
+  Unicode's rules, images (JPEG, PNG, BMP and TIFF, with transparency), vector graphics, links, bookmarks, metadata.
 - **Layout:** columns, rows, tables with repeated header rows, headers and footers, "Page X of Y", through a fluent API.
 - **Opening and editing:** real-world and damaged files, encrypted ones, merging, stamping, incremental saves.
 - **Reading:** text in reading order, with positions.

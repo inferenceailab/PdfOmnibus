@@ -169,16 +169,23 @@ public static class FoValues
             }
         }
 
-        // rgb-icc(r, g, b, profile, values...) (5.10.2): the profile's values when they are four, which Antenna House's
-        // #CMYK and CMYK profiles take as CMYK; otherwise the sRGB fallback.
+        // rgb-icc(r, g, b, profile, values...) (5.10.2), or without the fallback as Antenna House also reads it,
+        // rgb-icc(#CMYK, values...): the profile's values, from 0 to 1 or in percentages, when they are four, which its
+        // #CMYK and CMYK profiles take as CMYK, or one of its #Grayscale; otherwise the sRGB fallback.
         if (value.StartsWith("rgb-icc(", StringComparison.OrdinalIgnoreCase) && value.EndsWith(')'))
         {
             string[] parts = value[8..^1].Split(',', StringSplitOptions.TrimEntries);
+            int profile = parts[0].Trim('\'', '"').StartsWith('#') ? 0 : 3;
             double?[] rgb = parts.Length >= 3 ? [.. parts.Take(3).Select(part => part.EndsWith('%') ? Number(part[..^1]) * 2.55 : Number(part))] : [];
-            double?[] values = parts.Length > 4 ? [.. parts.Skip(4).Select(Number)] : [];
+            double?[] values = [.. parts.Skip(profile + 1).Select(part => part.EndsWith('%') ? Number(part[..^1]) / 100 : Number(part))];
             if (values is [double c, double m, double y, double k])
             {
                 return PdfOmnibus.Content.Color.Cmyk(Math.Clamp(c, 0, 1), Math.Clamp(m, 0, 1), Math.Clamp(y, 0, 1), Math.Clamp(k, 0, 1));
+            }
+
+            if (values is [double gray] && parts[profile].Trim('\'', '"').Equals("#Grayscale", StringComparison.OrdinalIgnoreCase))
+            {
+                return PdfOmnibus.Content.Color.Gray(Math.Clamp(gray, 0, 1));
             }
 
             if (rgb is [double r, double g, double b])
