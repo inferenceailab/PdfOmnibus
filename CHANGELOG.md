@@ -6,6 +6,8 @@ incompatibly only in a major version.
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-21
+
 ### Added
 - **TIFF images:** `PdfImage.FromTiff` and `PdfImage.Load` read gray, palette, RGB and CMYK TIFF files, with or without
   alpha, uncompressed or compressed with LZW, Deflate or PackBits. CMYK stays CMYK, every ink as the file has it. Fax and
@@ -571,7 +573,8 @@ dependencies; `PdfOmnibus.Shaping.HarfBuzz` adds text shaping with HarfBuzz. The
   shaping and right-to-left text need `TextBlock`, which has one style.
 - Some public members have no XML documentation yet.
 
-[Unreleased]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.2.0...main
+[Unreleased]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.3.0...main
+[2.3.0]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.1.1...v2.2.0
 [2.1.1]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/inferenceailab/PdfOmnibus/compare/v2.0.0...v2.1.0
