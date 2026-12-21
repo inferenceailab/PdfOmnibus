@@ -118,6 +118,20 @@ Measured with synthetic documents for `reference-orientation`: containers 60 poi
 - **Taller content is aligned too:** with `display-align` center or after, content taller than its box goes over the box's top, by half or all of the difference. PdfOmnibus put it at the top. This holds for upright containers too.
 - **No height:** an absolutely positioned container without `height` or `bottom` reaches the bottom of its reference area (at 90 or 270, its right edge), its background with it. PdfOmnibus made it as high as its content. This holds for upright containers too.
 
+### Borders of positioned containers and of inlines
+Measured with synthetic documents: containers of 100 by 40 points with even and uneven borders and padding, placed by
+`left` and `top`, by `right` and `bottom`, by all four and without a size, at 0, 90, 180 and 270; and inlines with a 1pt
+border above and below in Arial, Times New Roman, Courier New, Segoe UI and Calibri at 20pt, line-height normal and 30pt.
+- **Positioned containers:** `left`, `top`, `right`, `bottom`, `width` and `height` are the content's box. Padding and
+  border go outside it, as the border of a block without a margin does ("Indents and the box model"). PdfOmnibus drew
+  them inside.
+- **Turned containers:** only the content turns. `border-left` and `padding-left` stay on the page's left. PdfOmnibus
+  turned them with the content, which shows only where the sides differ.
+- **Inlines:** background, padding and border go around a box one em high, centered in the line as "Where the baseline
+  goes in a line" has it, in every font. PdfOmnibus took the font's ascent and descent.
+- **Not changed:** a container in the flow without a margin still has its border inside its place (Antenna House puts it
+  outside), and an absolute container without `left` and `top` too.
+
 ### Columns and blocks across them
 Measured with synthetic documents (a two-column body, Helvetica 10pt in 12-point lines), for `span="all"`. PdfOmnibus now places every word within 0.1pt of Antenna House's in each case.
 - **Balanced above a spanning block:** columns followed on the same page by a block with `span="all"` are balanced, the first as tall as any (seven lines: four and three; nine table rows: five and four). A forced column break is kept: the columns are as tall as it makes them. The spanning block goes under the tallest column.
@@ -222,6 +236,45 @@ page. Compared in Liberation Sans (the stylesheet's `font` parameter):
   the same block; the table under such a paragraph ran 4 points into the footnotes. Every stack now gives up the room
   of the footnotes its own entries commit, and re-checks whether an entry ended when they took room.
 - Result: two pages, every word within 0.25pt of Antenna House's.
+
+### Squeezed text: overflow-condense
+Measured with Antenna House 7.0 on about 200 small boxes of one to seven lines, reading the `Tz` each was drawn with.
+- **What squeezes:** `overflow="condense"` does nothing alone. `axf:overflow-condense="font-stretch"`, which is inherited,
+  scales all text of a block-container with a height by one factor. `font-size` did nothing in these boxes.
+- **One line:** exactly the width there is over the width the text needs, its kerning included.
+- **Several lines:** the first try is the lines' width over the text's, at most 1; it is then divided by 1.05 until the
+  words, unbroken, fit. 86.38% is 1 divided three times.
+- **Text that can't fit,** as its first line is already higher than the box: each paragraph, from line feed to line
+  feed, is squeezed to one line. Text with `wrap-option="no-wrap"` is squeezed to the width whatever the box's height.
+- Result: the same factor to four digits in every box whose text ends on one line, and in 47 of 51 paragraphs squeezed
+  onto two to four lines. In the other four, Antenna House squeezes further, by up to 0.045. It depends on less than a
+  line of the box's height; no rule was found.
+- **Accepted:** boxes with indents, lists, leaders, images or several paragraphs of several lines end up to 0.05 apart.
+  Antenna House drops `space-before` at the top of a container, squeezed or not; PdfOmnibus keeps it, so it has less room
+  and squeezes further. Antenna House stretches the last line of squeezed text of several lines to the width; PdfOmnibus
+  aligns it as `text-align` says. It leaves tables, and containers without a height inside the box, as they are;
+  PdfOmnibus squeezes their text too. `letter-spacing` isn't supported in either kind of text.
+
+### Colors of a profile: rgb-icc
+- `rgb-icc(r, g, b, #CMYK, c, m, y, k)` is DeviceCMYK. The values are numbers from 0 to 1 or percentages; the sRGB
+  fallback may be left out, as in `rgb-icc(#CMYK, 0, 0, 0, 1)`; the name may be in quotes and in lower case.
+- `#Grayscale` with one value is DeviceGray. All of it holds in SVG's `fill` and `stroke` too.
+
+### SVG files
+Measured with `external-graphic` on 80 drawings of simple shapes: alone in a block, in the flow and in turned containers,
+with and without `scaling="uniform"`.
+- **Without a width and height** the drawing is as large as the area it is in: the page's body, or the block-container.
+  Its `viewBox` is fitted into that and centered. Without a `viewBox` a user unit is a pixel, from the area's top left,
+  cut where the area ends; `content-width="scale-to-fit"` then changes nothing.
+- **Percentages** are of the same area. With one side given and a `viewBox`, the other side follows its shape.
+- Result: every drawing at the same place and size.
+- **Accepted:** with `width="100%"` alone, and with only `content-height` for a file without a size in a line of text,
+  Antenna House ends up with other sizes than these rules give. SVG in `instream-foreign-object` without a size still
+  takes its `viewBox` in pixels, as before; Antenna House treats it as it does a file.
+
+### CMYK TIFF
+- Files of every kind PdfOmnibus reads, drawn by both: Antenna House writes the inks as they are in the file, as DeviceCMYK,
+  and so does PdfOmnibus.
 
 ## Accepted
 

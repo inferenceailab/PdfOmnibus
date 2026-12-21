@@ -71,6 +71,16 @@ public class FoExtensionTests
     [Theory]
     [InlineData("rgb-icc(255, 0, 0, #CMYK, 0, 1, 1, 0)", "DeviceCMYK", new double[] { 0, 1, 1, 0 })]
     [InlineData("rgb-icc(255, 0, 0, some-profile)", "DeviceRGB", new double[] { 1, 0, 0 })]
+    [InlineData("rgb-icc(12,34,56,#CMYK,10%,90%,80%,5%)", "DeviceCMYK", new double[] { 0.1, 0.9, 0.8, 0.05 })]
+    [InlineData("rgb-icc(12,34,56,#CMYK,12.5%,0%,100%,0)", "DeviceCMYK", new double[] { 0.125, 0, 1, 0 })]
+    [InlineData("rgb-icc(12,34,56,#CMYK,-10%,150%,0.5,2)", "DeviceCMYK", new double[] { 0, 1, 0.5, 1 })]
+    [InlineData("rgb-icc(#CMYK,0,0,0,0.6)", "DeviceCMYK", new double[] { 0, 0, 0, 0.6 })] // without the fallback
+    [InlineData("rgb-icc( #cmyk , 0%, 20%, 100%, 0% )", "DeviceCMYK", new double[] { 0, 0.2, 1, 0 })]
+    [InlineData("rgb-icc(&quot;#CMYK&quot;,0,0,0,1)", "DeviceCMYK", new double[] { 0, 0, 0, 1 })]
+    [InlineData("rgb-icc(#Grayscale,0.25)", "DeviceGray", new double[] { 0.25 })]
+    [InlineData("rgb-icc(255,0,0,#Grayscale,40%)", "DeviceGray", new double[] { 0.4 })]
+    [InlineData("rgb-icc(255,0,0,some-profile,0.4)", "DeviceRGB", new double[] { 1, 0, 0 })] // one value of an unknown profile
+    [InlineData("rgb-icc(255,0,0,#CMYK,0,1,1,x)", "DeviceRGB", new double[] { 1, 0, 0 })]
     public void Rgb_icc_colors_are_their_cmyk_values_or_their_fallback(string color, string space, double[] components)
     {
         var recorder = new Recorder();

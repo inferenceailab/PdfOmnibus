@@ -94,7 +94,7 @@ internal sealed class FoContainer : LayoutElement
         double vertical = _box.Top.Width + _box.PaddingTop + _box.PaddingBottom + _box.Bottom.Width;
         if (FoRotation.Turns(_rotation))
         {
-            return new Size(_height!.Value.Resolve(0) + vertical + margins, ContentWidth(available) + horizontal);
+            return new Size(_height!.Value.Resolve(0) + horizontal + margins, ContentWidth(available) + vertical);
         }
 
         double width = _width is null ? available.Width : ContentWidth(available) + horizontal + margins;
@@ -103,8 +103,8 @@ internal sealed class FoContainer : LayoutElement
 
     /// <summary>
     /// Draws a box of a known content size with its top-left border corner at the canvas's: the background, the content
-    /// (all of it, placed by display-align even when it overflows, clipped with overflow hidden), then the borders. The content rectangle is
-    /// the reference area for absolutely positioned containers inside.
+    /// (all of it, placed by display-align even when it overflows, clipped with overflow hidden, squeezed with condense), then the borders.
+    /// The content rectangle is the reference area for absolutely positioned containers inside.
     /// </summary>
     internal static void DrawBox(LayoutCanvas canvas, FoBox box, LayoutElement content, double width, double height, string displayAlign, FoState state)
     {
@@ -122,8 +122,10 @@ internal sealed class FoContainer : LayoutElement
         // height (an image's height="100%") is of it.
         var space = new Size(width, Unbounded);
         LayoutCanvas inside = canvas.Offset(box.Left.Width + box.PaddingLeft, box.Top.Width + box.PaddingTop);
+        FoCondenser? around = state.Condenser;
+        state.Condenser = box.Condense ? new FoCondenser() : null;
         state.References.Push(new FoArea(inside.Left, inside.Top, width, height));
-        SpacePlan plan = content.Measure(space);
+        SpacePlan plan = state.Condenser?.Fit(content, space, height) ?? content.Measure(space);
         state.References.Pop();
         // Content taller than the box is aligned too, going over its top: Antenna House centers it, or ends it at the bottom.
         double free = height - (plan.Draws ? plan.Height : 0);
@@ -140,6 +142,7 @@ internal sealed class FoContainer : LayoutElement
             state.References.Pop();
         }
 
+        state.Condenser = around;
         if (output is not null && box.Clip)
         {
             output.RestoreState();
@@ -161,7 +164,8 @@ internal sealed class FoContainer : LayoutElement
 /// table cell), or against the page for fixed. Without a height (or a bottom), it reaches the reference area's bottom,
 /// as Antenna House makes it. Turned by reference-orientation (<see cref="FoRotation"/>), its width and height are
 /// its own, across and down its turned content: at 90 or 270 its width runs down the page and its height across, and
-/// left and top place the box it takes on the page.
+/// left and top place the box it takes on the page. They place its content's box, with its padding and border outside it
+/// (XSL 1.1, 4.4.2 and 5.3.2); with CSS positions, its border's.
 /// </summary>
 internal sealed class FoAbsolute(FoElement element, LayoutElement content, FoState state) : LayoutElement
 {
@@ -186,6 +190,11 @@ internal sealed class FoAbsolute(FoElement element, LayoutElement content, FoSta
         bool turns = FoRotation.Turns(rotation);
         double horizontal = box.Left.Width + box.PaddingLeft + box.PaddingRight + box.Right.Width;
         double vertical = box.Top.Width + box.PaddingTop + box.PaddingBottom + box.Bottom.Width;
+
+        // The padding and border outside the box that left, top, right and bottom place.
+        bool outside = !state.Options.CssPositions;
+        double outsideLeft = outside ? box.Left.Width + box.PaddingLeft : 0, outsideRight = outside ? box.PaddingRight + box.Right.Width : 0;
+        double outsideTop = outside ? box.Top.Width + box.PaddingTop : 0, outsideBottom = outside ? box.PaddingBottom + box.Bottom.Width : 0;
         double? left = element.Length("left")?.Resolve(reference.Width), right = element.Length("right")?.Resolve(reference.Width);
         double? top = element.Length("top")?.Resolve(reference.Height), bottom = element.Length("bottom")?.Resolve(reference.Height);
 
@@ -196,18 +205,18 @@ internal sealed class FoAbsolute(FoElement element, LayoutElement content, FoSta
         // Its width and height, its own: given, or the room it has along each (down the page for a width turned a quarter);
         // with CSS positions, unturned, its content's.
         bool css = state.Options.CssPositions && !turns;
-        double room = Math.Max(0, (turns ? down : across) - horizontal);
+        double room = Math.Max(0, (turns ? down : across) - (outside ? 0 : turns ? vertical : horizontal));
         double width = Math.Max(0, element.Length("width")?.Resolve(turns ? reference.Height : reference.Width)
             ?? (css ? Math.Min(FoIntrinsic.Of(_content) ?? room, room) : room));
         double height = Math.Max(0, element.Length("height")?.Resolve(turns ? reference.Width : reference.Height)
-            ?? (css ? ContentHeight(width) : (turns ? across : down) - vertical));
-        double pageWidth = turns ? height + vertical : width + horizontal, pageHeight = turns ? width + horizontal : height + vertical;
+            ?? (css ? ContentHeight(width) : (turns ? across : down) - (outside ? 0 : turns ? horizontal : vertical)));
+        double pageWidth = (turns ? height : width) + horizontal, pageHeight = (turns ? width : height) + vertical;
 
-        double x = left is { } fromLeft ? reference.Left + fromLeft
-            : right is { } fromRight ? reference.Left + reference.Width - fromRight - pageWidth
+        double x = left is { } fromLeft ? reference.Left + fromLeft - outsideLeft
+            : right is { } fromRight ? reference.Left + reference.Width - fromRight - pageWidth + outsideRight
             : canvas.Left;
-        double y = top is { } fromTop ? reference.Top - fromTop
-            : bottom is { } fromBottom ? reference.Top - reference.Height + fromBottom + pageHeight
+        double y = top is { } fromTop ? reference.Top - fromTop + outsideTop
+            : bottom is { } fromBottom ? reference.Top - reference.Height + fromBottom + pageHeight - outsideBottom
             : canvas.Top;
         FoRotation.Draw(LayoutCanvas.For(canvas.Page, x, y, canvas.Context), rotation, box, _content, width, height, element.Get("display-align"), state);
     }

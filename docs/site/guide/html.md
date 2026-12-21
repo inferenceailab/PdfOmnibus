@@ -63,7 +63,7 @@ header { position: running(header) }  /* shown with content: element(header) */
 |---|---|
 | Blocks | margins (collapsing as CSS says, kept or truncated at page breaks), padding, borders, backgrounds, widths and heights, `box-sizing`, centering with `auto` margins |
 | Text | fonts from `@font-face` (TrueType, OpenType) and installed fonts, weights and styles matched as CSS matches them, fallback per character; `line-height` as CSS stacks lines; white space; `text-align`, `text-transform`, `letter-spacing`, `vertical-align` for `sup` and `sub`; kerning, which `font-kerning` and `font-feature-settings` turn off |
-| Inline content | images (PNG, JPEG, BMP, SVG; files and `data:` URLs), inline SVG, `display: inline-block`, inline backgrounds and borders, links within the document and out of it |
+| Inline content | images (PNG, JPEG, BMP, TIFF, SVG; files and `data:` URLs), inline SVG, `display: inline-block`, inline backgrounds and borders, links within the document and out of it |
 | Lists | markers from `list-style` and `::marker`, `@counter-style`, `ol start` and `reversed`, `li value` |
 | Tables | separate and collapsed borders, `border-spacing`, header and footer groups repeated on each page, column and row spans, columns sized from their content or fixed |
 | Generated content | `::before` and `::after`, counters, `attr()`, quotes |

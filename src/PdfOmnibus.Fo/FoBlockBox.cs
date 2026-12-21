@@ -22,7 +22,7 @@ internal sealed record FoBox(
     FoLength MarginLeft, FoLength MarginRight,
     double PaddingTop, double PaddingRight, double PaddingBottom, double PaddingLeft,
     FoBorderSide Top, FoBorderSide Right, FoBorderSide Bottom, FoBorderSide Left,
-    Color? Background, bool Clip, bool KeepTogether)
+    Color? Background, bool Clip, bool Condense, bool KeepTogether)
 {
     // A side's margin (5.3.2): set by a specified start-indent or end-indent, measured from the parent's content; else the
     // margin given; else, for a block or list block, the one that keeps its content where its parent's is, its border
@@ -37,6 +37,7 @@ internal sealed record FoBox(
             element.Points("padding-top"), element.Points("padding-right"), element.Points("padding-bottom"), element.Points("padding-left"),
             sides.Top, sides.Right, sides.Bottom, sides.Left,
             element.Color("background-color"), element.Get("overflow") is "hidden" or "scroll" or "error-if-overflow",
+            element.Get("overflow") == "condense" && element.Get("axf:overflow-condense") == "font-stretch",
             FoContent.Keeps(element, "keep-together"));
     }
 

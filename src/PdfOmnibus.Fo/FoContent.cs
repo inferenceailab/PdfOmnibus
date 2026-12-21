@@ -11,7 +11,7 @@ internal readonly record struct FoArea(double Left, double Top, double Width, do
 /// </summary>
 internal sealed class FoState(FoFontSelector fonts, FoOptions options)
 {
-    private readonly Dictionary<string, (PdfOmnibus.Images.PdfImage? Image, PdfPageForm? Page)> _graphics = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (PdfOmnibus.Images.PdfImage? Image, PdfPageForm? Page, FoSvgFile? Svg)> _graphics = new(StringComparer.Ordinal);
     private readonly Dictionary<PdfOmnibus.Images.PdfImage, PdfOmnibus.Images.PdfImage> _shades = []; // in color → in gray
     private readonly Dictionary<string, PdfDocument> _pdfs = new(StringComparer.Ordinal);
 
@@ -51,6 +51,9 @@ internal sealed class FoState(FoFontSelector fonts, FoOptions options)
     /// (XSL 1.1, 4.2.2). An absolutely positioned container places itself against the innermost.
     /// </summary>
     public Stack<FoArea> References { get; } = new();
+
+    /// <summary>What squeezes the text of the block-container being laid out; null when nothing does.</summary>
+    public FoCondenser? Condenser { get; set; }
 
     public List<string> Warnings { get; } = [];
 
@@ -204,14 +207,15 @@ internal sealed class FoState(FoFontSelector fonts, FoOptions options)
     /// </summary>
     /// <exception cref="FoException">The image can't be found or read.</exception>
     public PdfOmnibus.Images.PdfImage Image(string src, string where) =>
-        Graphic(src, where) is { Image: { } image } ? image : throw new FoException($"{where}: \"{src}\" is a PDF, not an image.");
+        Graphic(src, where) is var graphic && graphic.Image is { } image ? image
+            : throw new FoException($"{where}: \"{src}\" is {(graphic.Page is null ? "an SVG drawing" : "a PDF")}, not an image.");
 
     /// <summary>
-    /// The graphic an src names, as <see cref="Image"/> finds it: an image, or a page of a PDF made a form of the output
-    /// document, the first or the one <c>#page=n</c> names (as Antenna House reads it). Each is read once.
+    /// The graphic an src names, as <see cref="Image"/> finds it: an image; a page of a PDF made a form of the output
+    /// document, the first or the one <c>#page=n</c> names (as Antenna House reads it); or an SVG drawing. Each is read once.
     /// </summary>
-    /// <exception cref="FoException">The file can't be found or read, or has no such page.</exception>
-    public (PdfOmnibus.Images.PdfImage? Image, PdfPageForm? Page) Graphic(string src, string where)
+    /// <exception cref="FoException">The file can't be found or read, has no such page, or is SVG PdfOmnibus can't draw.</exception>
+    public (PdfOmnibus.Images.PdfImage? Image, PdfPageForm? Page, FoSvgFile? Svg) Graphic(string src, string where)
     {
         string uri = src.Trim();
         if (uri.StartsWith("url(", StringComparison.OrdinalIgnoreCase) && uri.EndsWith(')'))
@@ -263,14 +267,36 @@ internal sealed class FoState(FoFontSelector fonts, FoOptions options)
                 }
             }
 
-            var graphic = data.AsSpan().StartsWith("%PDF"u8) ? ((PdfOmnibus.Images.PdfImage?)null, FormOf(file, data, pageNumber, src, where)) : (Shade(PdfOmnibus.Images.PdfImage.Load(data)), null);
+            (PdfOmnibus.Images.PdfImage?, PdfPageForm?, FoSvgFile?) graphic = data.AsSpan().StartsWith("%PDF"u8) ? (null, FormOf(file, data, pageNumber, src, where), null)
+                : IsMarkup(data) ? (null, null, Svg(data, src, where))
+                : (Shade(PdfOmnibus.Images.PdfImage.Load(data)), null, null);
             _graphics[uri] = graphic;
             return graphic;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or NotSupportedException or PdfOmnibus.Parsing.PdfParseException)
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or FormatException or NotSupportedException or System.Xml.XmlException or PdfOmnibus.Parsing.PdfParseException)
         {
             throw new FoException($"{where}: the image \"{src}\" can't be read: {e.Message}", e);
         }
+    }
+
+    // Whether a file starts as XML does, in UTF-8 or UTF-16: with "<", after a byte order mark and white space if any.
+    private static bool IsMarkup(byte[] data)
+    {
+        foreach (byte b in data)
+        {
+            if (b is not (0xEF or 0xBB or 0xBF or 0xFE or 0xFF or 0 or (byte)' ' or (byte)'\t' or (byte)'\r' or (byte)'\n'))
+            {
+                return b == '<';
+            }
+        }
+
+        return false;
+    }
+
+    private FoSvgFile Svg(byte[] data, string src, string where)
+    {
+        System.Xml.Linq.XElement root = SvgDrawing.Parse(new MemoryStream(data));
+        return FoSvg.IsSvg(root) ? new FoSvgFile(root, where, this) : throw new FoException($"{where}: \"{src}\" is {root.Name}, not svg.");
     }
 
     /// <summary>
@@ -437,10 +463,12 @@ internal static class FoContent
                     break;
                 case FoElement { Name: "block-container" } element when element.Get("absolute-position") is "absolute" or "fixed":
                     Flush();
+                    FoCondenser.Check(element, state);
                     items.Add(new Item(new FoAbsolute(element, Cell(element, state), state), 0, 0, false, false, Ids: Own(element)));
                     break;
                 case FoElement { Name: "block-container" } element:
                     Flush();
+                    FoCondenser.Check(element, state);
                     items.Add(Level(Marked(new FoContainer(element, Cell(element, state), state), element, state), element, state)
                         with
                     { Ids = Own(element), Spans = Spans(element), BeforeIsSpace = !element.IsSpecified("margin-top") });

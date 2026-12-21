@@ -33,6 +33,12 @@ public sealed record TextSpan(string Text, TextStyle Style)
     public double Rise { get; init; }
 
     /// <summary>
+    /// How wide the letters and the spaces between them are, in percent of the font's own (<c>Tz</c>, 9.3.4): 80 for text
+    /// squeezed to four fifths of its width, as high as before. Lines break by the widths this gives. Default 100.
+    /// </summary>
+    public double HorizontalScaling { get; init; } = 100;
+
+    /// <summary>
     /// Whether the spaces a line ends with in this span count when the line is aligned, as preserved white space does:
     /// XSL's <c>white-space-treatment="preserve"</c> in Antenna House, CSS's <c>pre</c> and <c>pre-wrap</c> in WeasyPrint.
     /// Otherwise a line leaves them out, as it leaves them out of whether its words fit. Default false.
@@ -241,7 +247,7 @@ public sealed class RichTextBlock
             if (spanOf[at] == spanOf[at - 1] && spans[spanOf[at]].Kerning)
             {
                 TextStyle style = spans[spanOf[at]].Style;
-                visible += Kern(style.Font, Rune.GetRuneAt(text, char.IsLowSurrogate(text[at - 1]) && at > 1 ? at - 2 : at - 1), Rune.GetRuneAt(text, at)) * style.Size / 1000;
+                visible += Kern(style.Font, Rune.GetRuneAt(text, char.IsLowSurrogate(text[at - 1]) && at > 1 ? at - 2 : at - 1), Rune.GetRuneAt(text, at)) * style.Size / 1000 * spans[spanOf[at]].HorizontalScaling / 100;
             }
         }
 
@@ -267,7 +273,7 @@ public sealed class RichTextBlock
                     if (kerning && pieces.Count > 0 && pieces[^1].Span == s && pieces[^1].Text.Length > 0)
                     {
                         // The pair across two words of the span, as within a word.
-                        x += Kern(style.Font, Rune.GetRuneAt(pieces[^1].Text, LastRune(pieces[^1].Text)), Rune.GetRuneAt(piece, 0)) * style.Size / 1000;
+                        x += Kern(style.Font, Rune.GetRuneAt(pieces[^1].Text, LastRune(pieces[^1].Text)), Rune.GetRuneAt(piece, 0)) * style.Size / 1000 * spans[s].HorizontalScaling / 100;
                     }
 
                     double full = SpanWidth(spans[s], piece) + (spans[s].Object is { Stretches: true } ? stretch * piece.Length : 0);
@@ -327,7 +333,7 @@ public sealed class RichTextBlock
 
     // A piece of a span's width: its objects', or its text's.
     private static double SpanWidth(TextSpan span, string text) =>
-        span.Object is { } item ? item.Width * text.Count(c => c == ObjectCharacter) : TextWidth(span.Style, text, span.Kerning);
+        span.Object is { } item ? item.Width * text.Count(c => c == ObjectCharacter) : TextWidth(span.Style, text, span.Kerning) * span.HorizontalScaling / 100;
 
     // A text's width, with the kerning between its letters when the span is kerned.
     private static double TextWidth(TextStyle style, string text, bool kerning)

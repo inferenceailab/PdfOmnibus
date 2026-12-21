@@ -59,6 +59,7 @@ internal static class FoProperties
 
         // Antenna House's extensions (axf:), read from their namespace
         ["axf:kerning-mode"] = (Inherited, "auto"), // none, pair, or auto: FoOptions.Kerning
+        ["axf:overflow-condense"] = (Inherited, "auto"), // how overflow="condense" does it: font-stretch, or auto, which leaves the text as it is
 
         // Leaders
         ["leader-pattern"] = (Inherited, "space"),

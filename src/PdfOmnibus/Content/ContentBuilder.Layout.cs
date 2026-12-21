@@ -102,7 +102,7 @@ public sealed partial class ContentBuilder
         SaveState();
         BeginText();
         Font? font = null;
-        double size = 0;
+        double size = 0, scaling = 100;
         Color? color = null;
         foreach (RichTextLine line in lines)
         {
@@ -118,6 +118,12 @@ public sealed partial class ContentBuilder
                 {
                     (font, size) = (span.Style.Font, span.Style.Size);
                     SetFont(font, size);
+                }
+
+                if (span.HorizontalScaling != scaling)
+                {
+                    scaling = span.HorizontalScaling;
+                    SetHorizontalScaling(scaling);
                 }
 
                 if (color != span.Color)

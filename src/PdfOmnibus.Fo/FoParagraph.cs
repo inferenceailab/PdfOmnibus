@@ -41,7 +41,7 @@ internal sealed class FoParagraph : LayoutElement, IFoIntrinsic
     private int _spansFor; // the page the spans were made for
     private int _position; // where the text not yet drawn starts
     private bool _started;
-    private (double Width, int Position, RichTextBlock Block, LineBox[] Boxes)? _layout;
+    private (double Width, int Position, double Scale, RichTextBlock Block, LineBox[] Boxes)? _layout;
     private readonly bool _cssLines; // line-stacking-strategy="line-height": lines as CSS stacks them
 
     private FoParagraph(FoElement block, List<FoNode> items, FoState state)
@@ -286,7 +286,8 @@ internal sealed class FoParagraph : LayoutElement, IFoIntrinsic
     private RichTextBlock? Layout(double width)
     {
         List<TextSpan> spans = Spans();
-        if (_layout is { } cached && cached.Width == width && cached.Position == _position)
+        double scale = _state.Condenser?.Scale ?? 1;
+        if (_layout is { } cached && cached.Width == width && cached.Position == _position && cached.Scale == scale)
         {
             return cached.Block.Lines.Count == 0 ? null : cached.Block;
         }
@@ -301,9 +302,29 @@ internal sealed class FoParagraph : LayoutElement, IFoIntrinsic
         double natural = _state.Fonts.Select(_block.Get("font-family"), _block.FontStyle).GetLineHeight(_block.FontSize);
         double spacing = natural > 0 ? _block.LineHeight / natural : 1;
         _spacing = spacing;
-        RichTextBlock block = RichTextBlock.Create(rest, _noWrap ? Unbounded : width, _noWrap ? TextAlignment.Start : _alignment, spacing);
-        _layout = (width, _position, block, Boxes(block));
+        RichTextBlock block = RichTextBlock.Create(scale == 1 ? rest : [.. rest.Select(span => span with { HorizontalScaling = scale * 100 })],
+            _noWrap ? Unbounded : width, _noWrap ? TextAlignment.Start : _alignment, spacing);
+        LineBox[] boxes = Boxes(block);
+        _layout = (width, _position, scale, block, boxes);
+        if (_state.Condenser is { } condenser && scale == 1)
+        {
+            condenser.Note(this, boxes.Length == 0 ? 0 : Bottom(boxes, boxes.Length), Whole(rest, width, spacing));
+        }
+
         return block.Lines.Count == 0 ? null : block;
+    }
+
+    // The text between its line feeds, as long as it is: what it and the objects in it need, for FoCondenser.
+    private FoCondenser.Line[] Whole(IReadOnlyList<TextSpan> spans, double width, double spacing)
+    {
+        RichTextBlock block = RichTextBlock.Create(spans, Unbounded, TextAlignment.Start, spacing);
+        LineBox[] boxes = Boxes(block);
+        return [.. block.Lines.Select((line, i) =>
+        {
+            List<RichTextPiece> objects = [.. line.Pieces.Where(piece => block.Spans[piece.Span].Object is not null)];
+            return new FoCondenser.Line(line.Width - objects.Sum(piece => piece.Width), objects.Sum(piece => block.Spans[piece.Span].Object!.Width * piece.Text.Length),
+                boxes[i].Height, width, !_noWrap);
+        })];
     }
 
     // How many lines to draw in the height: those that fit, less any that would leave too few on either side of a page.
@@ -369,8 +390,9 @@ internal sealed class FoParagraph : LayoutElement, IFoIntrinsic
     }
 
     // The backgrounds and borders of the decorated inlines on a line, behind its text: from the start edge, or the line's
-    // start, to the end edge, or the end of the inline's text there, and from the padding over the font's ascent to the
-    // padding under its descent. The left and right borders are drawn only where the inline starts and ends.
+    // start, to the end edge, or the end of the inline's text there, and from the padding over the inline's box to the
+    // padding under it: a box one em high, placed as FoStrut does, or in CSS lines from the font's ascent to its descent.
+    // The left and right borders are drawn only where the inline starts and ends.
     private void DrawDecorations(ContentBuilder output, RichTextBlock block, RichTextLine line, double left, double baseline)
     {
         foreach (var (inline, start, end) in _decorations)
@@ -397,6 +419,12 @@ internal sealed class FoParagraph : LayoutElement, IFoIntrinsic
             Font font = _state.Fonts.Select(inline.Get("font-family"), inline.FontStyle);
             double ascent = (font.UseTypoMetrics ? font.TypoAscender : font.Ascender) * inline.FontSize / 1000;
             double descent = -(font.UseTypoMetrics ? font.TypoDescender : font.Descender) * inline.FontSize / 1000;
+            if (!_cssLines)
+            {
+                ascent = FoStrut.Baseline(font, inline.FontSize, inline.FontSize);
+                descent = inline.FontSize - ascent;
+            }
+
             var box = FoBox.Of(inline);
             double y = baseline + Raised(inline);
             double top = y + ascent + box.PaddingTop + box.Top.Width, bottom = y - descent - box.PaddingBottom - box.Bottom.Width;

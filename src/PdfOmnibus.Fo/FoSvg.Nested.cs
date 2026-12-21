@@ -11,7 +11,7 @@ namespace PdfOmnibus.Fo;
 /// <remarks>
 /// <para><b>use</b> draws the element it refers to again, which inherits the use element's paint; only elements of the
 /// same svg can be referred to.</para>
-/// <para><b>image</b> takes JPEG, PNG and BMP given in the file as base64 data: URIs; links to other files are refused.</para>
+/// <para><b>image</b> takes JPEG, PNG, BMP and TIFF given in the file as base64 data: URIs; links to other files are refused.</para>
 /// <para><b>pattern</b> is drawn tile by tile, clipped to the shape it fills or to the area of the stroke it paints
 /// (FoSvg.Stroke.cs). It isn't written as a PDF pattern (ISO 32000-1, 8.7.3): viewers draw thin lines between the tiles
 /// of a turned one, stronger than between tiles drawn one by one. Gradients, and patterns on text or dashed strokes, are

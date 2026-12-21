@@ -244,6 +244,35 @@ public class HtmlLayoutTests
     // Rectangles stroked as four sides: the table's and each cell's borders.
     private static int BorderBoxes(string content) => System.Text.RegularExpressions.Regex.Matches(content, @" l\s+S").Count / 4;
 
+    // SVG files as images, sized as CSS 2.1 does (10.3.2, 10.6.2) and WeasyPrint with it: their own size in pixels; from
+    // a viewBox alone the width there is, and its shape; without either 300 by 150 pixels, as browsers have it.
+    [Theory]
+    [InlineData("width='80' height='40'", "", 60, 30)]
+    [InlineData("width='80' height='40' viewBox='0 0 100 50'", "width: 40px", 30, 15)]
+    [InlineData("viewBox='0 0 100 50'", "", 150, 75)]
+    [InlineData("width='100%' height='100%' viewBox='0 0 100 50'", "", 150, 75)]
+    [InlineData("viewBox='0 0 100 50'", "width: 40px", 30, 15)]
+    [InlineData("height='40' viewBox='0 0 100 50'", "", 60, 30)]
+    public void Svg_files_are_images_of_their_own_size_or_the_one_css_gives_them(string size, string style, double width, double height)
+    {
+        string svg = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes($"<svg xmlns='http://www.w3.org/2000/svg' {size}><rect width='100%' height='100%' fill='red'/></svg>"));
+        var (pages, _, _, _) = RenderWithContent($"""<div style="width: 200px"><img src="data:image/svg+xml;base64,{svg}" style="{style}"></div>""");
+
+        var recorder = new PathRecorder();
+        pages[0].ReadContent(recorder);
+        List<(double X, double Y)> red = [.. Assert.Single(recorder.Paths, p => p.Fill).Segments.SelectMany(s => s.Points)];
+        Assert.Equal(width, red.Max(p => p.X) - red.Min(p => p.X), 0.02);
+        Assert.Equal(height, red.Max(p => p.Y) - red.Min(p => p.Y), 0.02);
+        Assert.Equal(778.44, red.Max(p => p.Y), 0.02); // the top of the first line, where any image is
+    }
+
+    private sealed class PathRecorder : PdfOmnibus.Reading.IContentListener
+    {
+        public List<PdfOmnibus.Reading.PathEvent> Paths { get; } = [];
+
+        public void PaintPath(PdfOmnibus.Reading.PathEvent path) => Paths.Add(path);
+    }
+
     [Fact]
     public void Images_from_data_urls_and_inline_svg_are_graphics_in_the_line()
     {

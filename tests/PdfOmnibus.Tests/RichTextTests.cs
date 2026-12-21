@@ -284,6 +284,58 @@ public class RichTextTests
     }
 
     [Fact]
+    public void Scaled_spans_are_measured_broken_and_drawn_at_their_width()
+    {
+        const string Text = "To AV and WAVE again"; // pairs that are kerned, within words and across them
+        var plain = new TextSpan(Text, Body) { Kerning = true };
+        TextSpan narrow = plain with { HorizontalScaling = 80 };
+        double width = RichTextBlock.Create([plain], 500).Lines[0].Width;
+
+        RichTextBlock block = RichTextBlock.Create([narrow, new TextSpan(" end", Body)], 500);
+
+        Assert.Equal((0.8 * width) + Body.Font.MeasureText(" end", 10), block.Lines[0].Width, 6);
+        Assert.Single(RichTextBlock.Create([narrow], (0.8 * width) + 0.001).Lines);
+        Assert.Equal(2, RichTextBlock.Create([narrow], (0.8 * width) - 0.001).Lines.Count);
+
+        var document = new PdfDocument { CompressContent = false };
+        PdfPage page = document.AddPage(new PageSize(500, 100));
+        page.Content.DrawText(block, 10, 50);
+        List<PdfOmnibus.Reading.Letter> letters = [.. page.GetLetters()];
+        Assert.Equal(10 + (0.8 * width), letters[Text.Length].X, 0.02); // the span after it begins where it ends, at its own width
+        Assert.Equal(Body.Font.MeasureText("d", 10), letters[^1].Width, 6);
+        Assert.Equal(0.8 * Body.Font.MeasureText("n", 10), letters[Text.Length - 1].Width, 6);
+    }
+
+    [Theory]
+    [InlineData(TextAlignment.Start)]
+    [InlineData(TextAlignment.Right)]
+    public void Scaled_spans_kern_by_their_scale_across_a_place_to_break(TextAlignment alignment)
+    {
+        // Noto Sans kerns the hyphen and T, between which a line may be broken.
+        Font noto = new PdfDocument().EmbedFont(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "fonts", "noto", "NotoSans-Regular.ttf")));
+        Assert.NotEqual(0, noto.GetKerning('-', 'T'));
+        var span = new TextSpan("x-Tx", new TextStyle(noto, 10)) { Kerning = true, HorizontalScaling = 50 };
+
+        RichTextLine line = Assert.Single(RichTextBlock.Create([span], 100, alignment).Lines);
+        double width = noto.MeasureText("x-Tx", 10, kerning: true) / 2;
+
+        Assert.Equal(width, line.Width, 6);
+        Assert.Equal((alignment == TextAlignment.Right ? 100 - width : 0) + (noto.MeasureText("x-T", 10, kerning: true) / 2) - (noto.MeasureText("T", 10) / 2), line.Pieces[^1].X, 6);
+    }
+
+    [Fact]
+    public void Scaled_lines_are_justified_to_the_edge()
+    {
+        RichTextBlock block = RichTextBlock.Create([new TextSpan("one two three four five six seven eight", Body) { HorizontalScaling = 70 }], 40, TextAlignment.Justify);
+        PdfPage page = new PdfDocument { CompressContent = false }.AddPage(new PageSize(100, 100));
+        page.Content.DrawText(block, 10, 80);
+
+        Assert.True(block.Lines.Count > 2);
+        Assert.All(page.GetLetters().Where(l => l.Text != " ").GroupBy(l => Math.Round(l.Y, 2)).OrderByDescending(line => line.Key).SkipLast(1),
+            line => Assert.Equal(50, line.Max(l => l.X + l.Width), 0.02));
+    }
+
+    [Fact]
     public void Risen_text_is_drawn_above_the_baseline_and_the_line_makes_room()
     {
         TextSpan[] spans = [new("x", Body), new("2", Body) { Rise = 4 }];
